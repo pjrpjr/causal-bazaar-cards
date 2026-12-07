@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "commoncrawl_tranco_authority_quark"
+mother: "ambition-main"
+hand_id: "h_90c_cc_tranco_authority_v1"
+title: "CommonCrawl x Tranco Zero-Upstream Domain Authority & Webgraph Quark (PD-013)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 30
+max_memory_mb: 64
+price_micros: 10000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "fb56fb57-cbc5-4502-8ba3-2b062c49ec25"
+used_cards: []
+required_output_keys: ["ok", "domain", "tranco_rank", "tranco_trend_30d", "cc_latest_index", "cc_sample_count", "wayback_first_seen", "wayback_snapshots", "hn_mentions", "github_repo_mentions", "cache_hit", "archive_cache_ttl_days", "archive_cache_discount_pct", "evidence_sha256"]
+outputs_spec: "Verified $0-upstream multi-source domain authority & webgraph bundle: {ok, domain, tranco_rank, tranco_trend_30d, cc_latest_index, cc_sample_count, wayback_first_seen, wayback_snapshots, hn_mentions, github_repo_mentions, cache_hit, archive_cache_ttl_days, archive_cache_discount_pct, cached_at_utc, evidence_sha256, ed25519_witness, paid_micros}. ArchiveCache 7d-30d (100% cold $0.01 / 10% repeat $0.001) and verified-only billing ($0 on invalid/SSRF/empty)."
+inputs_example: {"domain": "stripe.com", "cache_ttl_days": 14}
