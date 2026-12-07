@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "cash_mouth_pain_poach_converter"
+mother: "ambition-expansion"
+hand_id: "h_cash_mouth_pain_poach_v1"
+title: "Angry-Buyer SaaS Price-Hike Interceptor & Myerson Checkout Converter"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 96
+price_micros: 50000
+archive_cache_ttl_sec: 180
+external_egress: true
+owner_session_id: "42558380-c2b1-4a6b-aec7-d559b209b328"
+used_cards: ["cash_mouth_myerson_menu_escrow"]
+required_output_keys: ["ok", "card_id", "incumbent", "signals_count", "counter_offer_packet", "billing", "evidence_sha256"]
+outputs_spec: "Intercepts live HN Algolia & GitHub incumbent price-hike / outage / bounce complaints, compiles an IC/IR Myerson 3-tier replacement menu, and attaches non-expiring Creem + Base USDC x402 checkout links & compliant contextual outreach copy."
+inputs_example: {"incumbent": "Arcade.dev", "include_github": true}

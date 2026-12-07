@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "cash_mouth_locked_bounty_radar"
+mother: "ambition-expansion"
+hand_id: "h_cash_mouth_bounty_radar_v1"
+title: "Honeypot-Shielded Funded Cash-Pool & USDC Bounty EV Radar"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 96
+price_micros: 20000
+archive_cache_ttl_sec: 300
+external_egress: true
+owner_session_id: "42558380-c2b1-4a6b-aec7-d559b209b328"
+used_cards: []
+required_output_keys: ["ok", "card_id", "total_funded_found", "total_ev_usd", "top_bounties", "billing", "evidence_sha256"]
+outputs_spec: "Live EV-ranked open cash-pool dossiers across Superteam Earn USDC, Algora, Polar, and Opire with automated honeypot/prompt-injection/fake-mirror filtering and verified-only $0 fail-closed guard."
+inputs_example: {"min_usd": 50.0, "include_superteam": true, "verify_top_repos": 3}

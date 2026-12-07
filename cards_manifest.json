@@ -1,18 +1,18 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 60,
+  "cards_total": 63,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 39,
-    "L2_sovereign_organism": 15
+    "L1_meta_routed": 41,
+    "L2_sovereign_organism": 16
   },
   "counts_by_tier": {
-    "curated": 54,
+    "curated": 57,
     "lab": 6
   },
   "counts_by_mother": {
-    "ambition-expansion": 18,
+    "ambition-expansion": 21,
     "ambition-main": 8,
     "ambition-wilder": 6,
     "bazaar-meta": 15,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 58
+    "stateless_inline": 61
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -45,6 +45,9 @@
     "h_bazaar_seo_publisher_v2": "bazaar_seo_geo_live_publisher_v2",
     "h_bazaar_seo_serp_waterfall_v1": "bazaar_seo_serp_waterfall_live",
     "h_c01_audit_anything_v1": "c01_audit_anything",
+    "h_cash_mouth_bounty_radar_v1": "cash_mouth_locked_bounty_radar",
+    "h_cash_mouth_myerson_v1": "cash_mouth_myerson_menu_escrow",
+    "h_cash_mouth_pain_poach_v1": "cash_mouth_pain_poach_converter",
     "h_cloud_cost_arb_oracle_v1": "cloud_cost_arbitrage_oracle",
     "h_eu_nis2_24h_sla_witness_v1": "eu_nis2_24h_sla_witness",
     "h_fork_industry_deployer_v2": "fork_any_industry_live_deployer_v2",
@@ -86,7 +89,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "06a70bd524579d4907f7df0b8f451836722ceae0ee234f7a71cc1252c30c6f12",
+  "manifest_sha256": "25ddeb2b2e2d7ce061ebbdc7884be3caca901f125d0e6d6351696a666fe06321",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -626,6 +629,126 @@
       },
       "card_yaml_sha256": "0f2fb5dd8dba5aabfc773b87009a26478ee7e9181b124df4ca1a434cb4c0308f",
       "handler_sha256": "bf0bdcc14d11c54113b8f7621cc8cefda4c1f882f8e630a7baff5a1d51b53026"
+    },
+    {
+      "card_id": "cash_mouth_locked_bounty_radar",
+      "mother": "ambition-expansion",
+      "hand_id": "h_cash_mouth_bounty_radar_v1",
+      "title": "Honeypot-Shielded Funded Cash-Pool & USDC Bounty EV Radar",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/cash_mouth_locked_bounty_radar",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 96,
+      "price_micros": 20000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "42558380-c2b1-4a6b-aec7-d559b209b328",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "total_funded_found",
+        "total_ev_usd",
+        "top_bounties",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Live EV-ranked open cash-pool dossiers across Superteam Earn USDC, Algora, Polar, and Opire with automated honeypot/prompt-injection/fake-mirror filtering and verified-only $0 fail-closed guard.",
+      "inputs_example": {
+        "min_usd": 50.0,
+        "include_superteam": true,
+        "verify_top_repos": 3
+      },
+      "card_yaml_sha256": "a0bb6d3d4b1660119abfc8813acf2874c0bd1e09ceb9104c96309958664db28f",
+      "handler_sha256": "eeb69d8968f1a97345788d2bfc0e8ca2fcadaeeee672ee0a6d94fe084f2df778"
+    },
+    {
+      "card_id": "cash_mouth_myerson_menu_escrow",
+      "mother": "ambition-expansion",
+      "hand_id": "h_cash_mouth_myerson_v1",
+      "title": "Myerson Optimal 3-Tier Menu & Exact-Fraction Waterfall Escrow Compiler",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/cash_mouth_myerson_menu_escrow",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 15,
+      "max_memory_mb": 64,
+      "price_micros": 25000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": false,
+      "used_cards": [],
+      "owner_session_id": "42558380-c2b1-4a6b-aec7-d559b209b328",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "myerson_menu",
+        "waterfall_allocation",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Exact-Fraction Myerson (1981) PAVA-ironed 3-tier IC/IR screening menu, Found-AnyCompany integer-cent solvency UNSAT compiler, Creem/x402 processor fee bounds, and 10,000-bps Hamilton exact-conservation waterfall payout allocation.",
+      "inputs_example": {
+        "product_name": "IronGate Cleanroom",
+        "incumbent_name": "Arcade.dev",
+        "incumbent_monthly_cents": 2500,
+        "unit_cogs_cents": 150,
+        "rail": "creem",
+        "gross_micros": 49000000
+      },
+      "card_yaml_sha256": "c8f8b86d8094d4215bfefc1dfec7f540b2b3f618457cfae6b02ed3279d73109c",
+      "handler_sha256": "711174de70a633b9e74d3ecbb1c9f7ab10adbcca050ca056ad8384bcc4cf4a42"
+    },
+    {
+      "card_id": "cash_mouth_pain_poach_converter",
+      "mother": "ambition-expansion",
+      "hand_id": "h_cash_mouth_pain_poach_v1",
+      "title": "Angry-Buyer SaaS Price-Hike Interceptor & Myerson Checkout Converter",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/cash_mouth_pain_poach_converter",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 96,
+      "price_micros": 50000,
+      "archive_cache_ttl_sec": 180,
+      "external_egress": true,
+      "used_cards": [
+        "cash_mouth_myerson_menu_escrow"
+      ],
+      "owner_session_id": "42558380-c2b1-4a6b-aec7-d559b209b328",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "incumbent",
+        "signals_count",
+        "counter_offer_packet",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Intercepts live HN Algolia & GitHub incumbent price-hike / outage / bounce complaints, compiles an IC/IR Myerson 3-tier replacement menu, and attaches non-expiring Creem + Base USDC x402 checkout links & compliant contextual outreach copy.",
+      "inputs_example": {
+        "incumbent": "Arcade.dev",
+        "include_github": true
+      },
+      "card_yaml_sha256": "ad1ad800ea2c4ff2473ffada82e9b28eba96abcb0dbffd7f99d0637805f4716b",
+      "handler_sha256": "3de5de56ad2e0b9523dff2c3ed64b17f8816ea631fc04f7d007a7a7f1c1e24e8"
     },
     {
       "card_id": "fda_505b2_paragraph_iv_litigation_molecule",

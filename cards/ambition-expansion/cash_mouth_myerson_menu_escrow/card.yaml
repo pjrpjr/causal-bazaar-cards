@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "cash_mouth_myerson_menu_escrow"
+mother: "ambition-expansion"
+hand_id: "h_cash_mouth_myerson_v1"
+title: "Myerson Optimal 3-Tier Menu & Exact-Fraction Waterfall Escrow Compiler"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 25000
+archive_cache_ttl_sec: 300
+external_egress: false
+owner_session_id: "42558380-c2b1-4a6b-aec7-d559b209b328"
+used_cards: []
+required_output_keys: ["ok", "card_id", "myerson_menu", "waterfall_allocation", "billing", "evidence_sha256"]
+outputs_spec: "Exact-Fraction Myerson (1981) PAVA-ironed 3-tier IC/IR screening menu, Found-AnyCompany integer-cent solvency UNSAT compiler, Creem/x402 processor fee bounds, and 10,000-bps Hamilton exact-conservation waterfall payout allocation."
+inputs_example: {"product_name": "IronGate Cleanroom", "incumbent_name": "Arcade.dev", "incumbent_monthly_cents": 2500, "unit_cogs_cents": 150, "rail": "creem", "gross_micros": 49000000}
