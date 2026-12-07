@@ -64,7 +64,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "8ebf0d28ae1bb8a8d575061a4b096d84be787641647f8c8662165d2485435afb",
+  "manifest_sha256": "c4fd7a5b94669cb01174fa2e3947e4bf4420f8e32ecbac96093137d83cdc0930",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -875,6 +875,8 @@
       "external_egress": true,
       "used_cards": [
         "bazaar_seo_serp_waterfall_live",
+        "ai_visibility_citation_gap_molecule",
+        "commoncrawl_tranco_authority_quark",
         "us_zero_ram_web_markdown_fetch_live",
         "rfc3161_sha256_merkle_witness"
       ],
@@ -905,8 +907,8 @@
         ],
         "emit_html": true
       },
-      "card_yaml_sha256": "4f733156c469633b8ab168128a0ed2e1cf52912aec07e9d91aef9b80bc0e6403",
-      "handler_sha256": "fdee75eec6d4a427546a1568a7efd696f7675dd454434f57cfe87a74f1831993"
+      "card_yaml_sha256": "41223b8412fd7e556397c98722c86e450787e52750ddcfb12edd3683d18d7927",
+      "handler_sha256": "ca68ad0f8d4d21a21d663f455768dc82181c40e6d045208d9cd677bdfd018271"
     },
     {
       "card_id": "bazaar_seo_serp_waterfall_live",

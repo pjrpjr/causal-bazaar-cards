@@ -11,13 +11,16 @@ Recursively composes `bazaar_seo_serp_waterfall_live` + `us_zero_ram_web_markdow
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import html as html_lib
 import ipaddress
 import json
 import os
+from pathlib import Path
 import re
 import socket
+import threading
 import time
 from typing import Any, Callable
 import urllib.error
@@ -26,6 +29,10 @@ import urllib.request
 
 TransportFn = Callable[[str, float], tuple[int, str]]
 DnsResolverFn = Callable[[str, int], list[Any]]
+SiblingInvokerFn = Callable[[str, dict[str, Any]], dict[str, Any] | None]
+
+_RUNNER_URL = "http://127.0.0.1:18890"
+_RUNNER_TOKEN_FILE = Path("/root/ainaive-work/bazaar-hand-runner/state/.runner_auth_token")
 
 AI_BOTS: tuple[str, ...] = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "Google-Extended")
 _DOMAIN_RE = re.compile(r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
@@ -112,6 +119,26 @@ def _merkle_root(hashes: list[str]) -> str:
     return layer[0].decode("ascii")
 
 
+def _default_sibling_invoke(card_id: str, inputs: dict[str, Any], timeout: float = 12.0) -> dict[str, Any] | None:
+    if not _RUNNER_TOKEN_FILE.is_file():
+        return None
+    try:
+        tok = _RUNNER_TOKEN_FILE.read_text(encoding="utf-8").strip()
+        req = urllib.request.Request(
+            f"{_RUNNER_URL}/invoke/{card_id}",
+            data=json.dumps({"inputs": inputs}, ensure_ascii=False).encode("utf-8"),
+            method="POST",
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {tok}"},
+        )
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=timeout) as resp:
+            env = json.loads(resp.read(262_144).decode("utf-8", errors="replace"))
+        res = env.get("result") if isinstance(env.get("result"), dict) else env
+        return res if isinstance(res, dict) else None
+    except Exception:
+        return None
+
+
 def _audit_peer(
     name: str,
     domain: str,
@@ -122,12 +149,30 @@ def _audit_peer(
 ) -> dict[str, Any]:
     dom = _normalize_domain(domain, dns_resolver=dns_resolver)
     base = f"https://{dom}"
-    st_home, body_home = getter(f"{base}/", timeout)
+    urls = {
+        "home": f"{base}/",
+        "llms": f"{base}/llms.txt",
+        "robots": f"{base}/robots.txt",
+        "sitemap": f"{base}/sitemap.xml",
+        "tranco": f"https://tranco-list.eu/api/ranks/domain/{dom}",
+        "hn": f"https://hn.algolia.com/api/v1/search?query={urllib.parse.quote(dom)}&hitsPerPage=1",
+    }
+    try:
+        threading.stack_size(512 * 1024)
+    except Exception:
+        pass
+    fetched: dict[str, tuple[int, str]] = {}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futs = {k: pool.submit(getter, u, timeout) for k, u in urls.items()}
+        for k, fut in futs.items():
+            fetched[k] = fut.result()
+
+    st_home, body_home = fetched["home"]
     waf_blocked = st_home == 200 and bool(_WAF_RE.search(body_home[:8192]))
-    st_llms, body_llms = getter(f"{base}/llms.txt", timeout)
+    st_llms, body_llms = fetched["llms"]
     llms_live = (200 <= st_llms < 300) and "<html" not in body_llms[:256].lower() and len(body_llms.strip()) > 20
-    st_rob, body_rob = getter(f"{base}/robots.txt", timeout)
-    st_sm, body_sm = getter(f"{base}/sitemap.xml", timeout)
+    st_rob, body_rob = fetched["robots"]
+    st_sm, body_sm = fetched["sitemap"]
     has_compare = bool(200 <= st_sm < 300 and ("/compare" in body_sm.lower() or "/vs" in body_sm.lower()))
     jsonld_cnt = len(_JSONLD_RE.findall(body_home)) if st_home == 200 and not waf_blocked else 0
 
@@ -146,7 +191,7 @@ def _audit_peer(
                         blocked_bots.append(b)
 
     tranco_rank: int | None = None
-    st_tr, body_tr = getter(f"https://tranco-list.eu/api/ranks/domain/{dom}", timeout)
+    st_tr, body_tr = fetched["tranco"]
     if st_tr == 200:
         try:
             ranks = json.loads(body_tr).get("ranks") or []
@@ -156,7 +201,7 @@ def _audit_peer(
             pass
 
     hn_mentions: int | None = None
-    st_hn, body_hn = getter(f"https://hn.algolia.com/api/v1/search?query={urllib.parse.quote(dom)}&hitsPerPage=1", timeout)
+    st_hn, body_hn = fetched["hn"]
     if st_hn == 200:
         try:
             hn_mentions = int(json.loads(body_hn).get("nbHits") or 0)
@@ -314,13 +359,14 @@ def run_geo_dominator(
     install_cmd: str = "uvx --from git+https://github.com/pjrpjr/bazaar-seo-geo bazaar-seo-geo --help",
     peers: list[dict[str, str]] | None = None,
     emit_html: bool = True,
-    timeout: float = 8.0,
+    timeout: float = 5.0,
     transport: TransportFn | None = None,
     dns_resolver: DnsResolverFn | None = None,
+    sibling_invoker: SiblingInvokerFn | None = None,
 ) -> dict[str, Any]:
     t0 = time.monotonic()
     getter = transport or _default_get
-    target_peers = peers or [{"name": "treg.to", "domain": "treg.to"}, {"name": "Serper", "domain": "serper.dev"}]
+    target_peers = peers or [{"name": "Stripe", "domain": "stripe.com"}, {"name": "Serper", "domain": "serper.dev"}]
     if not isinstance(target_peers, list) or len(target_peers) == 0:
         return {"ok": False, "outcome": "fail", "error": "NO_PEERS_SUPPLIED"}
 
@@ -332,24 +378,45 @@ def run_geo_dominator(
         pname = str(item.get("name") or item.get("domain") or "").strip()
         pdom = str(item.get("domain") or pname).strip()
         try:
-            rec = _audit_peer(pname, pdom, timeout=timeout, getter=getter, dns_resolver=dns_resolver)
-            audits.append(rec)
+            audits.append(_audit_peer(pname, pdom, timeout=timeout, getter=getter, dns_resolver=dns_resolver))
         except Exception as exc:
             errors.append({"peer": pdom, "error": str(exc)})
 
     if not audits:
         return {"ok": False, "outcome": "fail", "card_id": "bazaar_seo_geo_dominator_live", "error": "ALL_PEERS_FAILED", "errors": errors}
 
-    # Check if local store-v2 / sibling Demand-Pull nodes (PD-013, PD-014) are configured for recursive hook reporting
+    # Compose PD-013 (authority quark) & PD-014 (AI citation gap molecule) + SERP waterfall cleanly
+    invoker = sibling_invoker or _default_sibling_invoke
+    lead_dom = audits[0]["domain"]
+    sibling_telemetry: dict[str, Any] = {}
     recursive_nodes = [
         "bazaar_seo_serp_waterfall_live",
         "us_zero_ram_web_markdown_fetch_live",
         "rfc3161_sha256_merkle_witness",
     ]
-    if os.environ.get("BAZAAR_ENABLE_PD013"):
-        recursive_nodes.append("commoncrawl_tranco_authority_quark")
-    if os.environ.get("BAZAAR_ENABLE_PD014"):
-        recursive_nodes.append("ai_visibility_citation_gap_molecule")
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        sib_jobs = {
+            "commoncrawl_tranco_authority_quark": pool.submit(invoker, "commoncrawl_tranco_authority_quark", {"domain": lead_dom}),
+            "ai_visibility_citation_gap_molecule": pool.submit(invoker, "ai_visibility_citation_gap_molecule", {"domain": lead_dom, "competitors": [a["domain"] for a in audits[1:3]]}),
+            "bazaar_seo_serp_waterfall_live": pool.submit(invoker, "bazaar_seo_serp_waterfall_live", {"query": f"{lead_dom} alternative", "max_results": 3, "max_keywords": 4}),
+        }
+        for cid, fut in sib_jobs.items():
+            try:
+                sres = fut.result()
+                if isinstance(sres, dict) and sres.get("ok"):
+                    if cid not in recursive_nodes:
+                        recursive_nodes.append(cid)
+                    sibling_telemetry[cid] = {
+                        "ok": True,
+                        "evidence_sha256": sres.get("evidence_sha256") or sres.get("dossier_sha256") or "",
+                        "summary": {
+                            k: sres.get(k)
+                            for k in ("tranco_rank", "cc_sample_count", "readiness_score", "citation_share_pct", "serp_count", "keywords_count")
+                            if sres.get(k) is not None
+                        },
+                    }
+            except Exception:
+                pass
 
     gaps_detected = {a["domain"]: a["gaps"] for a in audits}
     artifacts = _compile_index_and_discovery(brand_name, brand_url, summary, install_cmd, audits) if emit_html else {"compare_pages": {}, "index_bytes": 0}
@@ -360,6 +427,7 @@ def run_geo_dominator(
         "card_id": "bazaar_seo_geo_dominator_live",
         "brand": {"name": brand_name, "url": brand_url},
         "recursive_nodes": recursive_nodes,
+        "sibling_telemetry": sibling_telemetry,
         "peer_count": len(audits),
         "peer_audits": audits,
         "gaps_detected": gaps_detected,

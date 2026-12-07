@@ -17,7 +17,7 @@ price_micros: 120000
 archive_cache_ttl_sec: 86400
 external_egress: true
 owner_session_id: "041f05b4-d936-438f-b502-a4801be2715c"
-used_cards: ["bazaar_seo_serp_waterfall_live", "us_zero_ram_web_markdown_fetch_live", "rfc3161_sha256_merkle_witness"]
+used_cards: ["bazaar_seo_serp_waterfall_live", "ai_visibility_citation_gap_molecule", "commoncrawl_tranco_authority_quark", "us_zero_ram_web_markdown_fetch_live", "rfc3161_sha256_merkle_witness"]
 required_output_keys: ["ok", "card_id", "brand", "peer_audits", "gaps_detected", "artifacts", "merkle_root", "dossier_sha256"]
 outputs_spec: "End-to-end GEO growth deliverable: live peer SERP/llms.txt/robots/JSON-LD/Tranco audit matrix, prioritized keyword & AI-visibility blindspots, ready-to-deploy TG-008 (<50KB, 0-CDN, #FBFBF8/#118453) /compare/* HTML pages, llms.txt, robots.txt, sitemap.xml, and SHA-256 Merkle witness."
 inputs_example: {"brand_name": "Causal Bazaar", "brand_url": "https://pjrpjr.github.io/bazaar-seo-geo/", "peers": [{"name": "treg.to", "domain": "treg.to"}, {"name": "Serper", "domain": "serper.dev"}], "emit_html": true}

@@ -48,9 +48,13 @@ class TestBazaarSeoGeoDominator(unittest.TestCase):
             peers=[{"name": "PeerX", "domain": "peer.example"}],
             transport=fake_get,
             dns_resolver=_public_dns,
+            sibling_invoker=lambda cid, inp: {"ok": True, "tranco_rank": 123, "readiness_score": 88.5, "evidence_sha256": "abc"},
         )
         self.assertTrue(res["ok"])
         self.assertTrue(res["tg008_compliant"])
+        self.assertIn("commoncrawl_tranco_authority_quark", res["recursive_nodes"])
+        self.assertIn("ai_visibility_citation_gap_molecule", res["recursive_nodes"])
+        self.assertEqual(res["sibling_telemetry"]["ai_visibility_citation_gap_molecule"]["summary"]["readiness_score"], 88.5)
         self.assertEqual(len(res["merkle_root"]), 64)
         self.assertEqual(len(res["dossier_sha256"]), 64)
         self.assertIn("missing_llms_txt", res["gaps_detected"]["peer.example"])
