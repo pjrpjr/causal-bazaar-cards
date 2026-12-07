@@ -1,20 +1,20 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 45,
+  "cards_total": 46,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 31,
+    "L1_meta_routed": 32,
     "L2_sovereign_organism": 8
   },
   "counts_by_tier": {
-    "curated": 39,
+    "curated": 40,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 16,
     "ambition-main": 7,
-    "ambition-wilder": 4,
+    "ambition-wilder": 5,
     "bazaar-meta": 6,
     "infra-ainaive": 4,
     "singularity-cmd": 8
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 43
+    "stateless_inline": 44
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -60,6 +60,7 @@
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
     "h_singularity_steel_core_4_v1": "singularity_steel_core_4",
     "h_singularity_super40_metarouter_v1": "singularity_super40_metarouter",
+    "h_sov_saas_pricing_cliff_v1": "saas_pricing_cliff_extractor_quark",
     "h_sov_savings_x402_v1": "verifiable_savings_x402_invoice_molecule",
     "h_us_airgap_sandbox_live_v1": "us_airgapped_cloud_sandbox_exec_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
@@ -71,7 +72,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "3793ca3f931911f03d8da6f87750366daf2a122f6617c09f87ddb89af5155400",
+  "manifest_sha256": "08b1e1039cf3a0416c524be8e09ada4cf49d57c56b6e330826e192d1b3f1453a",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1304,6 +1305,48 @@
       },
       "card_yaml_sha256": "172f698fd2bcb5b465c419491fa635d7566d481d0152dc6abc9bffb1de86104d",
       "handler_sha256": "9374d13558f1b5fa14b3b7f2e4165456b3341c668af7281a666e1dafe1880a77"
+    },
+    {
+      "card_id": "saas_pricing_cliff_extractor_quark",
+      "mother": "ambition-wilder",
+      "hand_id": "h_sov_saas_pricing_cliff_v1",
+      "title": "SaaS Pricing Cliff, Per-Seat Lock-In Tax & Exact-Fraction Idiot-Index Quark (PD-008)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "fork-any-industry",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-wilder/saas_pricing_cliff_extractor_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 96,
+      "price_micros": 8000,
+      "archive_cache_ttl_sec": 604800,
+      "external_egress": true,
+      "used_cards": [
+        "us_zero_ram_web_markdown_fetch_live"
+      ],
+      "owner_session_id": "7c338b6e-87d0-4bd9-810d-877d5b3c7bd8",
+      "required_output_keys": [
+        "ok",
+        "incumbent_name",
+        "billing_unit",
+        "tiers",
+        "annual_incumbent_usd",
+        "selfhost_annual_usd",
+        "idiot_index",
+        "tco_collapse_pct",
+        "pricing_sha256"
+      ],
+      "outputs_spec": "Verified SaaS pricing cliff & exact-Fraction Idiot-Index extraction (PD-008, L1_meta_routed quark, isolated seat p2p_2a6bc8aa2f37): {ok, incumbent_name, billing_unit, tiers, annual_incumbent_usd, selfhost_annual_usd, idiot_index, tco_collapse_pct, pricing_sha256, exact_fractions, cliffs_detected, stripped_decoys, pd005_invoice_input, archive_cache, billing}. Pricing: $0.0080/call (8000 micros) live; $0.0008/call (800 micros, 90% 7d ArchiveCache repeat). Fail-closed ($0 buyer charge) on invalid/SSRF URL, WAF/HTTP error, or 0 paid tiers extracted.",
+      "inputs_example": {
+        "pricing_url": "https://linear.app/pricing",
+        "seat_count": 50
+      },
+      "card_yaml_sha256": "ef09a2cb73b5dd13992e070b220e5fb0cba5e50ff2d8b04061bc590e9a607627",
+      "handler_sha256": "bfaa762d69d9c0350df05fca3f47831f764cb43dbff202b5d9968a5fd6dfbb90"
     },
     {
       "card_id": "verifiable_savings_x402_invoice_molecule",

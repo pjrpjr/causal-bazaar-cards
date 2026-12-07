@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "saas_pricing_cliff_extractor_quark"
+mother: "ambition-wilder"
+hand_id: "h_sov_saas_pricing_cliff_v1"
+title: "SaaS Pricing Cliff, Per-Seat Lock-In Tax & Exact-Fraction Idiot-Index Quark (PD-008)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "fork-any-industry"
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 96
+price_micros: 8000
+archive_cache_ttl_sec: 604800
+external_egress: true
+owner_session_id: "7c338b6e-87d0-4bd9-810d-877d5b3c7bd8"
+used_cards: ["us_zero_ram_web_markdown_fetch_live"]
+required_output_keys: ["ok", "incumbent_name", "billing_unit", "tiers", "annual_incumbent_usd", "selfhost_annual_usd", "idiot_index", "tco_collapse_pct", "pricing_sha256"]
+outputs_spec: "Verified SaaS pricing cliff & exact-Fraction Idiot-Index extraction (PD-008, L1_meta_routed quark, isolated seat p2p_2a6bc8aa2f37): {ok, incumbent_name, billing_unit, tiers, annual_incumbent_usd, selfhost_annual_usd, idiot_index, tco_collapse_pct, pricing_sha256, exact_fractions, cliffs_detected, stripped_decoys, pd005_invoice_input, archive_cache, billing}. Pricing: $0.0080/call (8000 micros) live; $0.0008/call (800 micros, 90% 7d ArchiveCache repeat). Fail-closed ($0 buyer charge) on invalid/SSRF URL, WAF/HTTP error, or 0 paid tiers extracted."
+inputs_example: {"pricing_url": "https://linear.app/pricing", "seat_count": 50}
