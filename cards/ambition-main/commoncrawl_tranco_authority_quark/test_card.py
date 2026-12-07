@@ -212,6 +212,34 @@ class TestCommonCrawlTrancoAuthorityQuark(unittest.TestCase):
             self.assertTrue(sig["self_verified"])
             self.assertEqual(sig["algorithm"], "Ed25519")
 
+    def test_permission_error_on_unreadable_root_paths(self) -> None:
+        mod = _load_handler()
+
+        class DeniedPath:
+            def __init__(self, *_a, **_kw) -> None:
+                pass
+
+            def __truediv__(self, _other: str):
+                return self
+
+            def is_file(self) -> bool:
+                raise PermissionError(13, "Permission denied")
+
+            def is_dir(self) -> bool:
+                raise PermissionError(13, "Permission denied")
+
+        sig = mod._sign_ed25519("a" * 64, DeniedPath())  # type: ignore[arg-type]
+        self.assertFalse(sig["signed"])
+        self.assertEqual(sig["reason"], "ed25519_key_unavailable")
+
+        orig_state_dir = mod.DEFAULT_RACKNERD_STATE_DIR
+        try:
+            mod.DEFAULT_RACKNERD_STATE_DIR = DeniedPath()  # type: ignore[assignment]
+            resolved = mod._resolve_cache_db_path(None)
+            self.assertTrue(str(resolved).endswith("commoncrawl_tranco_archive_cache.sqlite3"))
+        finally:
+            mod.DEFAULT_RACKNERD_STATE_DIR = orig_state_dir
+
 
 if __name__ == "__main__":
     unittest.main()

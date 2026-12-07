@@ -53,7 +53,7 @@
     "h_us_airgap_sandbox_live_v1": "us_airgapped_cloud_sandbox_exec_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live"
   },
-  "manifest_sha256": "3eebcb9c67d0f4929a05f6088cad10a3bf1cf5db0a80ab9025e75a1d92d271df",
+  "manifest_sha256": "02d379414d35ecaa12be551d19e560d79255a35180c491fb5372246e80dd49c9",
   "cards": [
     {
       "card_id": "atom1_cliff_arb",
@@ -519,7 +519,7 @@
         "cache_ttl_days": 14
       },
       "card_yaml_sha256": "d60434a375244b9739393c34f3ec9f51e77c11f02a773fbfb09a6f5a9e474c43",
-      "handler_sha256": "41a17a22c24c155bf3a98c5ed26e00ae65dd880c7d81e8e1c2a436023e158415"
+      "handler_sha256": "de93cced40477d5c57fd8b895db83cd433c80f75687576612805e6cd1fbffe85"
     },
     {
       "card_id": "multi_tsa_rfc3161_failover_molecule",
