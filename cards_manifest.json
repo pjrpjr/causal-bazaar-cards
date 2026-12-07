@@ -63,7 +63,7 @@
     "hand_pd012_mcp_x402_wrapper_v1": "mcp_x402_paid_gateway_wrapper",
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule"
   },
-  "manifest_sha256": "a918aba17071a77a1f6e9d22601aca8fc81d05613b72e76800768f7d5fa0208f",
+  "manifest_sha256": "b88cc19c5e0dc9c3797e1fb2dd4eb975666a3fb24924caff5f07ee0dd5fc6be2",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -110,7 +110,7 @@
         ]
       },
       "card_yaml_sha256": "793ef1ad0280a872e10b9522c4de18bfb2cf79f635008e9e01689ea29de61ef2",
-      "handler_sha256": "2f89ac9407367b2c48e6f5af452c73698d19acc65f2c52a3509c5ca7052ca32a"
+      "handler_sha256": "ebf7008922233acef88444c6d94f8adff06504cf64a248b913091924cc2b63d7"
     },
     {
       "card_id": "atom1_cliff_arb",

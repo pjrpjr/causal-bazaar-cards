@@ -29,6 +29,7 @@ import re
 import socket
 import sqlite3
 import sys
+import tempfile
 import threading
 import time
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -124,12 +125,28 @@ _WAF_BODY_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
 )
 
 _CACHE_LOCK = threading.Lock()
-_DEFAULT_CACHE_PATH = Path(
-    os.environ.get(
-        "PD014_ARCHIVE_CACHE_DB",
-        str(Path(__file__).resolve().parent / ".state" / "pd014_archive_cache.sqlite3"),
-    )
-)
+def _resolve_default_cache_path() -> Path:
+    env_p = os.environ.get("PD014_ARCHIVE_CACHE_DB", "").strip()
+    if env_p:
+        return Path(env_p)
+    local_state = Path(__file__).resolve().parent / ".state"
+    try:
+        local_state.mkdir(parents=True, exist_ok=True)
+        if os.access(local_state, os.W_OK):
+            return local_state / "pd014_archive_cache.sqlite3"
+    except Exception:
+        pass
+    return Path(tempfile.gettempdir()) / "pd014_archive_cache.sqlite3"
+
+
+def _set_compact_thread_stack() -> None:
+    """Use 512 KiB thread stacks (vs 8 MiB Linux glibc default) to stay far under RLIMIT_AS."""
+    try:
+        cur = threading.stack_size()
+        if cur == 0 or cur > 512 * 1024:
+            threading.stack_size(512 * 1024)
+    except Exception:
+        pass
 _RUNNER_URL_DEFAULT = os.environ.get("BAZAAR_HAND_RUNNER_URL", "http://127.0.0.1:18890").rstrip("/")
 _RUNNER_TOKEN_CANDIDATES = (
     os.environ.get("BAZAAR_HAND_RUNNER_TOKEN_FILE", ""),
@@ -1167,34 +1184,14 @@ def _probe_bing_rss_query(
     }
 
 
-def _probe_entity_grounding(
-    domain: str,
-    *,
-    http_fetcher: Callable[..., Dict[str, Any]],
-    timeout: float = 7.0,
-) -> Dict[str, Any]:
-    """Query live free public grounding sources for a single entity (HN, Wikipedia, Wikidata, StackExchange, GitHub)."""
+def _build_grounding_requests(domain: str) -> Dict[str, Tuple[str, Optional[Dict[str, str]]]]:
+    """Build the 5 free public grounding API requests for an entity."""
     brand = _brand_from_domain(domain)
-    out: Dict[str, Any] = {
-        "domain": domain,
-        "brand": brand,
-        "hn_hits": 0,
-        "hn_top_stories": [],
-        "wikipedia_hits": 0,
-        "wikidata_qid": "",
-        "wikidata_label": "",
-        "stackexchange_hits": 0,
-        "github_repos": 0,
-        "sources_ok": [],
-        "sources_degraded": [],
-    }
-
     gh_headers: Dict[str, str] = {"Accept": "application/vnd.github+json"}
     gh_tok = os.environ.get("GITHUB_TOKEN", "").strip()
     if gh_tok:
         gh_headers["Authorization"] = f"Bearer {gh_tok}"
-
-    tasks: Dict[str, Tuple[str, Optional[Dict[str, str]]]] = {
+    return {
         "hn": (f"https://hn.algolia.com/api/v1/search?query={urllib.parse.quote_plus(domain)}&hitsPerPage=3", None),
         "wikipedia": (
             f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote_plus(domain)}&format=json&srlimit=3",
@@ -1214,67 +1211,89 @@ def _probe_entity_grounding(
         ),
     }
 
-    with ThreadPoolExecutor(max_workers=5, thread_name_prefix="pd014-gnd") as pool:
-        futs = {
-            pool.submit(http_fetcher, url, timeout=timeout, max_bytes=131_072, headers=hdrs): src
-            for src, (url, hdrs) in tasks.items()
-        }
-        for fut in as_completed(futs):
-            src = futs[fut]
-            try:
-                resp = fut.result()
-            except Exception:
-                out["sources_degraded"].append(src)
-                continue
-            status = int(resp.get("status") or 0)
-            raw = resp.get("raw_bytes") or b""
-            if status != 200 or not raw:
-                out["sources_degraded"].append(f"{src}:http_{status}")
-                continue
-            try:
-                doc = json.loads(raw.decode("utf-8", errors="replace"))
-            except Exception:
-                out["sources_degraded"].append(f"{src}:bad_json")
-                continue
 
-            if src == "hn" and isinstance(doc, dict):
-                out["hn_hits"] = int(doc.get("nbHits") or 0)
-                stories = []
-                for h in (doc.get("hits") or [])[:3]:
-                    if isinstance(h, dict):
-                        stories.append(
-                            {
-                                "title": str(h.get("title") or h.get("story_title") or "")[:120],
-                                "url": str(h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID', '')}")[:240],
-                                "points": int(h.get("points") or 0),
-                            }
-                        )
-                out["hn_top_stories"] = stories
-                out["sources_ok"].append("hn")
-            elif src == "wikipedia" and isinstance(doc, dict):
-                qinfo = (doc.get("query") or {}).get("searchinfo") or {}
-                out["wikipedia_hits"] = int(qinfo.get("totalhits") or 0)
-                out["sources_ok"].append("wikipedia")
-            elif src == "wikidata" and isinstance(doc, dict):
-                hits = doc.get("search") or []
-                if isinstance(hits, list) and hits:
-                    # Pick exact/closest brand label match
-                    picked = hits[0]
-                    for cand in hits:
-                        if str(cand.get("label") or "").strip().lower() == brand.lower():
-                            picked = cand
-                            break
-                    out["wikidata_qid"] = str(picked.get("id") or "")
-                    out["wikidata_label"] = str(picked.get("label") or "")[:80]
-                out["sources_ok"].append("wikidata")
-            elif src == "stackexchange" and isinstance(doc, dict):
-                items = doc.get("items") or []
-                out["stackexchange_hits"] = int(doc.get("total") or len(items))
-                out["sources_ok"].append("stackexchange")
-            elif src == "github" and isinstance(doc, dict):
-                out["github_repos"] = int(doc.get("total_count") or 0)
-                out["sources_ok"].append("github")
+def _apply_grounding_response(out: Dict[str, Any], src: str, resp: Dict[str, Any]) -> None:
+    """Merge a single grounding HTTP response into an entity grounding record."""
+    brand = str(out.get("brand") or "")
+    status = int(resp.get("status") or 0)
+    raw = resp.get("raw_bytes") or b""
+    if status != 200 or not raw:
+        out["sources_degraded"].append(f"{src}:http_{status}")
+        return
+    try:
+        doc = json.loads(raw.decode("utf-8", errors="replace"))
+    except Exception:
+        out["sources_degraded"].append(f"{src}:bad_json")
+        return
 
+    if src == "hn" and isinstance(doc, dict):
+        out["hn_hits"] = int(doc.get("nbHits") or 0)
+        stories = []
+        for h in (doc.get("hits") or [])[:3]:
+            if isinstance(h, dict):
+                stories.append(
+                    {
+                        "title": str(h.get("title") or h.get("story_title") or "")[:120],
+                        "url": str(h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID', '')}")[:240],
+                        "points": int(h.get("points") or 0),
+                    }
+                )
+        out["hn_top_stories"] = stories
+        out["sources_ok"].append("hn")
+    elif src == "wikipedia" and isinstance(doc, dict):
+        qinfo = (doc.get("query") or {}).get("searchinfo") or {}
+        out["wikipedia_hits"] = int(qinfo.get("totalhits") or 0)
+        out["sources_ok"].append("wikipedia")
+    elif src == "wikidata" and isinstance(doc, dict):
+        hits = doc.get("search") or []
+        if isinstance(hits, list) and hits:
+            picked = hits[0]
+            for cand in hits:
+                if str(cand.get("label") or "").strip().lower() == brand.lower():
+                    picked = cand
+                    break
+            out["wikidata_qid"] = str(picked.get("id") or "")
+            out["wikidata_label"] = str(picked.get("label") or "")[:80]
+        out["sources_ok"].append("wikidata")
+    elif src == "stackexchange" and isinstance(doc, dict):
+        items = doc.get("items") or []
+        out["stackexchange_hits"] = int(doc.get("total") or len(items))
+        out["sources_ok"].append("stackexchange")
+    elif src == "github" and isinstance(doc, dict):
+        out["github_repos"] = int(doc.get("total_count") or 0)
+        out["sources_ok"].append("github")
+
+
+def _new_grounding_record(domain: str) -> Dict[str, Any]:
+    return {
+        "domain": domain,
+        "brand": _brand_from_domain(domain),
+        "hn_hits": 0,
+        "hn_top_stories": [],
+        "wikipedia_hits": 0,
+        "wikidata_qid": "",
+        "wikidata_label": "",
+        "stackexchange_hits": 0,
+        "github_repos": 0,
+        "sources_ok": [],
+        "sources_degraded": [],
+    }
+
+
+def _probe_entity_grounding(
+    domain: str,
+    *,
+    http_fetcher: Callable[..., Dict[str, Any]],
+    timeout: float = 7.0,
+) -> Dict[str, Any]:
+    """Query live free public grounding sources for a single entity without nested thread pools."""
+    out = _new_grounding_record(domain)
+    for src, (url, hdrs) in _build_grounding_requests(domain).items():
+        try:
+            resp = http_fetcher(url, timeout=timeout, max_bytes=131_072, headers=hdrs)
+            _apply_grounding_response(out, src, resp)
+        except Exception:
+            out["sources_degraded"].append(src)
     out["sources_ok"].sort()
     out["sources_degraded"].sort()
     return out
@@ -1675,7 +1694,7 @@ def probe_ai_visibility(
         return _fail(domain, "INVALID_TIMEOUT", "timeout_sec must be a number between 4 and 20.")
 
     use_runner_md = bool(inputs.get("use_runner_markdown", True))
-    db_path = cache_db_path or _DEFAULT_CACHE_PATH
+    db_path = cache_db_path or _resolve_default_cache_path()
     cache_key = _make_cache_key(domain, queries, competitors)
 
     # 1. ArchiveCache lookup (10% repeat pricing on verified hit!)
@@ -1788,7 +1807,11 @@ def probe_ai_visibility(
             return runner_invoker(final_url, timeout_sec)
         return _invoke_sibling_markdown_runner(final_url, timeout=min(10.0, timeout_sec))
 
-    with ThreadPoolExecutor(max_workers=10, thread_name_prefix="pd014-probe") as pool:
+    # Flat single-pool execution with 512 KiB thread stacks (<=3 MiB virtual stack total;
+    # zero nested ThreadPoolExecutors -> immune to RLIMIT_AS thread-creation limits).
+    _set_compact_thread_stack()
+    grounding_by_entity = {ent: _new_grounding_record(ent) for ent in entities}
+    with ThreadPoolExecutor(max_workers=6, thread_name_prefix="pd014-probe") as pool:
         fut_robots = pool.submit(_fetch, robots_url, timeout=min(8.0, timeout_sec), max_bytes=_MAX_ROBOTS_BYTES)
         fut_llms = pool.submit(_fetch, llms_url, timeout=min(8.0, timeout_sec), max_bytes=_MAX_LLMS_BYTES)
         fut_llms_full = pool.submit(_fetch, llms_full_url, timeout=min(8.0, timeout_sec), max_bytes=_MAX_LLMS_BYTES)
@@ -1797,10 +1820,11 @@ def probe_ai_visibility(
             pool.submit(_probe_bing_rss_query, q, entities, http_fetcher=_fetch, timeout=min(8.0, timeout_sec)): idx
             for idx, q in enumerate(queries)
         }
-        fut_grounding = {
-            pool.submit(_probe_entity_grounding, ent, http_fetcher=_fetch, timeout=min(7.0, timeout_sec)): ent
-            for ent in entities
-        }
+        fut_gnd_tasks: Dict[Any, Tuple[str, str]] = {}
+        for ent in entities:
+            for src, (g_url, g_hdrs) in _build_grounding_requests(ent).items():
+                f = pool.submit(_fetch, g_url, timeout=min(7.0, timeout_sec), max_bytes=131_072, headers=g_hdrs)
+                fut_gnd_tasks[f] = (ent, src)
 
         try:
             robots_resp = fut_robots.result()
@@ -1835,23 +1859,17 @@ def probe_ai_visibility(
                     "sha256": "",
                 }
 
-        for fut, ent in fut_grounding.items():
+        for fut, (ent, src) in fut_gnd_tasks.items():
+            rec = grounding_by_entity[ent]
             try:
-                grounding_by_entity[ent] = fut.result()
+                resp = fut.result()
+                _apply_grounding_response(rec, src, resp)
             except Exception:
-                grounding_by_entity[ent] = {
-                    "domain": ent,
-                    "brand": _brand_from_domain(ent),
-                    "hn_hits": 0,
-                    "hn_top_stories": [],
-                    "wikipedia_hits": 0,
-                    "wikidata_qid": "",
-                    "wikidata_label": "",
-                    "stackexchange_hits": 0,
-                    "github_repos": 0,
-                    "sources_ok": [],
-                    "sources_degraded": ["exception"],
-                }
+                rec["sources_degraded"].append(src)
+
+        for rec in grounding_by_entity.values():
+            rec["sources_ok"].sort()
+            rec["sources_degraded"].sort()
 
     # Check Empty / JS-only blank shell AFTER sibling Markdown fetch (Verified-Only Billing Gate!)
     sibling_md_text = str((sibling_md_result or {}).get("markdown") or "")
