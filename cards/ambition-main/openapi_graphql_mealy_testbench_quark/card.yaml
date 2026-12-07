@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "openapi_graphql_mealy_testbench_quark"
+mother: "ambition-main"
+hand_id: "h_pd006_openapi_graphql_mealy_v1"
+title: "OpenAPI 3.x / Swagger / GraphQL SDL -> Active L* & Chow W-Method Mealy Testbench Quark (PD-006)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 96
+price_micros: 15000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "43150d4f-c76c-4b2e-a763-34adf1f4e795"
+used_cards: ["multi_tsa_rfc3161_failover_molecule", "us_zero_ram_web_markdown_fetch_live"]
+required_output_keys: ["ok", "spec_kind", "alphabet", "initial_state", "states_count", "w_set_size", "test_sequences", "http_harness", "harness_sha256", "cache_hit", "archive_cache_discount_pct"]
+outputs_spec: "Deterministic Active Mealy L* + bounded Chow W-Method conformance testbench compiled from OpenAPI 3.x / Swagger 2.0 JSON/YAML or GraphQL SDL: {ok, card_id, spec_kind, spec_version, spec_title, alphabet, initial_state, states_count, w_set_size, test_sequences, http_harness, harness_sha256, cache_hit, archive_cache_discount_pct, archive_cache_ttl_days, cached_at_utc, paid_micros, used_cards, rfc3161_tsr?, rfc3161_witness?}. Pricing: $0.0150/call (15000 micros) cold, $0.0015/call (1500 micros, 90% 7d SQLite WAL ArchiveCache repeat discount), $0 fail-closed on empty/malformed/SSRF input."
+inputs_example: {"openapi_url": "https://petstore3.swagger.io/api/v3/openapi.json", "extra_depth": 1}
