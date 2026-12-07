@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "c01_audit_anything"
+mother: "singularity-cmd"
+hand_id: "h_c01_audit_anything_v1"
+title: "Audit-Anything: Polymorphic SBOM CVE, Privacy ToS Poison-Pill, Secret & Config Auditor"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 15000
+archive_cache_ttl_sec: 600
+external_egress: false
+owner_session_id: "b0d4db46-a0c8-4445-8527-600e67dcd394"
+used_cards: ["singularity_steel_core_4", "rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "domain", "findings_count", "risk_score", "dossier_sha256"]
+outputs_spec: "Polymorphic deterministic security & compliance audit across sbom_license (CVE version thresholds + copyleft check), privacy_tos (negation-aware poison-pill scanner), secret_scan (zero-plaintext redacted), and compliance_config."
+inputs_example: {"domain": "sbom_license", "format": "requirements.txt", "content": "urllib3==1.26.5\npyyaml==5.3.1\n"}

@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "m02_solve_anybounty"
+mother: "singularity-cmd"
+hand_id: "h_m02_solve_anybounty_v1"
+title: "Solve-AnyBounty: OSS Bounty USD Extractor, EV Ranker & Unified-Diff Safety Verifier"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "civilization"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 15000
+archive_cache_ttl_sec: 600
+external_egress: false
+owner_session_id: "b0d4db46-a0c8-4445-8527-600e67dcd394"
+used_cards: ["rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "action", "receipt_sha256"]
+outputs_spec: "Deterministic OSS bounty triage & patch verification: USD payout parsing (Algora/IssueHunt/Polar), EV/hour scoring, issue file/symbol extraction, unified-diff hunk/path-traversal/secret verification, and SHA-256 proof."
+inputs_example: {"action": "score_bounty", "title": "[Bounty $1,500] Fix SQLite lock race in src/store.py", "issue_body": "See `Store.commit` in src/store.py with reproduction steps.", "labels": ["algora", "bug"], "language": "python"}

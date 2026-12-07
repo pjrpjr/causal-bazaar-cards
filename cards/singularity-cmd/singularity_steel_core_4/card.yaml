@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "singularity_steel_core_4"
+mother: "singularity-cmd"
+hand_id: "h_singularity_steel_core_4_v1"
+title: "Steel Core 4: Anti-Fake-200 Gate, Canonical ArchiveCache Hasher & 2-Source Consensus Verifier"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 2000
+archive_cache_ttl_sec: 3600
+external_egress: false
+owner_session_id: "b0d4db46-a0c8-4445-8527-600e67dcd394"
+used_cards: []
+required_output_keys: ["ok", "action", "receipt_sha256"]
+outputs_spec: "Deterministic Steel Core 4 composite verification verdict: normalized inputs, unbilled 422 junk/SSRF guard, fake-200 bot-wall detection, canonical ArchiveCache key hash, multi-source field consensus, and SHA-256 receipt."
+inputs_example: {"action": "inspect_response", "capability": "company.enrich", "params": {"email": "Alice@Example.com"}, "response": {"status_code": 200, "body": {"domain": "example.com", "company": "Example Inc"}}, "required_fields": ["domain", "company"]}
