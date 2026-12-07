@@ -2,8 +2,8 @@ schema_version: "causal-hand/1.0"
 card_id: "bazaar_people_verified_outreach_v2"
 mother: "ambition-expansion"
 hand_id: "h_bazaar_people_outreach_v2"
-title: "Bazaar People V2 Verified Decision-Maker DNS/MX & Live AgentMail Actuator"
-version: "2.0.0"
+title: "Bazaar People V2 Recursive Outcome + Verified AgentMail Outreach Actuator"
+version: "2.1.0"
 layer: "L2_sovereign_organism"
 tier: "curated"
 parent_meta: ""
@@ -11,13 +11,13 @@ scale: "organism"
 runtime: "python3.12-stdlib"
 entrypoint: "handler.py:handle"
 execution_class: "stateless_inline"
-timeout_sec: 25
-max_memory_mb: 64
+timeout_sec: 75
+max_memory_mb: 96
 price_micros: 200000
 archive_cache_ttl_sec: 900
 external_egress: true
 owner_session_id: "5737b5c1-24e0-46f2-a61f-9f330776635a"
-used_cards: []
-required_output_keys: ["ok", "domain", "mx_deliverable", "verification_sha256"]
-outputs_spec: "Verifies domain MX/SPF deliverability via DoH, extracts public GitHub commit author leads, and dispatches live AgentMail outreach messages."
-inputs_example: {"domain": "fastmesh.dev", "github_repo": "pjrpjr/causal-bazaar"}
+used_cards: ["bazaar_people_outcome_v1", "agentmail_mailbox_io"]
+required_output_keys: ["ok", "domain", "message_id", "receipt_sha256"]
+outputs_spec: "Recursively invokes live bazaar_people_outcome_v1 and dispatches real external email via agentmail_mailbox_io / AgentMail returning verified RFC message_id."
+inputs_example: {"domain": "fastmesh.dev", "send_live": true}
