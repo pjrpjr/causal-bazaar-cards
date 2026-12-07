@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 93,
+  "cards_total": 94,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 58,
+    "L1_meta_routed": 59,
     "L2_sovereign_organism": 29
   },
   "counts_by_tier": {
-    "curated": 87,
+    "curated": 88,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 25,
-    "ambition-main": 12,
+    "ambition-main": 13,
     "ambition-wilder": 8,
     "bazaar-meta": 27,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 91
+    "stateless_inline": 92
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -78,6 +78,7 @@
     "h_pd004_llm_probe_v1": "llm_endpoint_latency_ratelimit_probe_quark",
     "h_pd006_openapi_graphql_mealy_v1": "openapi_graphql_mealy_testbench_quark",
     "h_pd015_sec_ats_trigger_v1": "sec_form_d_funding_and_ats_trigger_quark",
+    "h_pd018_nih_nsf_grant_v1": "nih_nsf_federal_grant_resolver_quark",
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
     "h_singularity_steel_core_4_v1": "singularity_steel_core_4",
     "h_singularity_super40_metarouter_v1": "singularity_super40_metarouter",
@@ -119,7 +120,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "635d717d12272d99a53c446277a06d0bfa8974f81b492a2337df206c3a52cfd3",
+  "manifest_sha256": "6fe6f65076ba630f2516511e33b9950dc1470dcd5f3a5213513217657262ec07",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1562,6 +1563,43 @@
       },
       "card_yaml_sha256": "be0447d5bd44bd6efd803bfd063ec3ab34034109cb366b64decb075ad9ec4589",
       "handler_sha256": "bce7af85f2c665a7685558161d060be2d0d7a6e38b1ed2ee54fb8592cbdea619"
+    },
+    {
+      "card_id": "nih_nsf_federal_grant_resolver_quark",
+      "mother": "ambition-main",
+      "hand_id": "h_pd018_nih_nsf_grant_v1",
+      "title": "Live Official NIH RePORTER v2 & NSF Awards Federal Grant Resolver Quark (PD-018)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "academic-sota-falsifier-viral-engine",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/nih_nsf_federal_grant_resolver_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 30,
+      "max_memory_mb": 96,
+      "price_micros": 10000,
+      "archive_cache_ttl_sec": 0,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "59d9943e-8344-436f-88d5-2c31d738ce29",
+      "required_output_keys": [
+        "ok",
+        "awards",
+        "capture_sha256",
+        "cache_hit",
+        "archive_cache_discount_pct"
+      ],
+      "outputs_spec": "Verified $0-upstream official NIH RePORTER v2 & NSF Awards federal grant witness: {ok, card_id, agency, query, awards_count, total_award_amount_usd, awards: [{agency, grant_id, core_project_num, project_title, org_name, pi_names, award_amount_usd, start_date, end_date, fiscal_year, funding_ic_or_program, pmids, evidence_url}], capture_sha256, measured_at_utc, cache_hit, archive_cache_discount_pct, paid_micros}. Pricing: $0.0100/call (10000 micros) cold / $0.0010/call (1000 micros, 90% 7d SQLite WAL ArchiveCache repeat) / $0 fail-closed on empty/invalid query or zero matched grants.",
+      "inputs_example": {
+        "min_award_usd": 2000000,
+        "agency": "nih",
+        "limit": 3
+      },
+      "card_yaml_sha256": "be73aa6477dae28fa11ca0d523ddf92e67a715c903e0f69f37717d8c79d73f49",
+      "handler_sha256": "8065ded1c6d5d419ce19a9dc27e3f35c3bfe65e1aa3fce6da514d77c2c45634a"
     },
     {
       "card_id": "openapi_graphql_mealy_testbench_quark",
