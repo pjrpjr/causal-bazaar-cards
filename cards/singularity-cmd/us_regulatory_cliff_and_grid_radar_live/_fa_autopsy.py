@@ -21,15 +21,23 @@ _UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML
 
 _SCRIPT_SRC_RE = re.compile(r'<script[^>]+src=["\']([^"\']+\.(?:js|mjs)(?:\?[^"\']*)?)["\']', re.I)
 _INLINE_NEXT_CHUNK_RE = re.compile(r'["\'](/_next/static/[^"\']+\.js(?:\?[^"\']*)?)["\']')
+_BUILD_MANIFEST_CHUNK_RE = re.compile(r'["\']((?:static/)?chunks/[^"\']+\.js(?:\?[^"\']*)?)["\']')
+_WASM_SRC_RE = re.compile(r'["\']([^"\']+\.wasm(?:\?[^"\']*)?)["\']', re.I)
 _API_ROUTE_RE = re.compile(r'["\'](/api/[a-zA-Z0-9_./${}:-]{2,96})["\']')
 _GQL_TRPC_RE = re.compile(r'["\'](/(?:graphql|trpc/[a-zA-Z0-9_.-]{1,64}))["\']')
 _ECON_CONST_RE = re.compile(
-    r'["\']?(instantBuyback|buyback(?:Rate|Pct|Percent|Fee)?|takeRate|feeBps|platformFee|commission(?:Rate)?|'
-    r'pricePer\w*|monthlyPrice|annualPrice|turboMode|public\s*:\s*false|houseEdge|payoutRate)["\']?\s*[:=]\s*'
+    r'["\']?(instantBuyback|buyback(?:Rate|Pct|Percent|Fee)?|percentageOfValue|takeRate|feeBps|platformFee|commission(?:Rate)?|'
+    r'pricePer\w*|monthlyPrice|annualPrice|turboMode|public\s*:\s*false|houseEdge|payoutRate|maxSpin\w*)["\']?\s*[:=]\s*'
     r'([0-9]+(?:\.[0-9]+)?|true|false|"[0-9.$%]+")',
     re.I,
 )
 _DOLLAR_RE = re.compile(r'\$([0-9]{1,4}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:/\s*(?:mo|month|yr|year|seat|user|1k|spin))?', re.I)
+_PRICING_DOLLAR_RE = re.compile(
+    r'\$([0-9]{1,4}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(/\s*(?:mo|month|yr|year|seat|user|1k|spin|credit|gb))?',
+    re.I,
+)
+_TAG_STRIP_BLOCK_RE = re.compile(r'<(script|style|svg|noscript)\b[^>]*>.*?</\1>', re.I | re.S)
+_HTML_TAG_RE = re.compile(r'<[^>]+>')
 
 _STACK_SIGNATURES: dict[str, tuple[str, ...]] = {
     "privy": ("privy.io", "auth.privy.io", "usePrivy"),
@@ -86,13 +94,32 @@ def _fetch_text(url: str, *, max_bytes: int = 1_200_000, timeout: float = 10.0) 
         return status, ctype, raw.decode("utf-8", errors="replace")
 
 
+def _extract_visible_pricing_points(html_text: str) -> list[float]:
+    """Extract clean pricing dollar figures from visible HTML text, stripping JS/CSS/SVG noise."""
+    no_blocks = _TAG_STRIP_BLOCK_RE.sub(" ", str(html_text or ""))
+    visible = re.sub(r"\s+", " ", _HTML_TAG_RE.sub(" ", no_blocks))
+    points: set[float] = set()
+    for m in _PRICING_DOLLAR_RE.finditer(visible):
+        try:
+            val = float(m.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        if not (1.0 <= val <= 50_000.0):
+            continue
+        has_unit = bool(m.group(2))
+        ctx = visible[max(0, m.start() - 45): min(len(visible), m.end() + 45)].lower()
+        if has_unit or (val >= 5.0 and any(k in ctx for k in ("plan", "pricing", "tier", "month", "year", "annual", "pro", "team", "starter", "enterprise", "pack", "spin"))):
+            points.add(val)
+    return sorted(points)[:16]
+
+
 def extract_bundle_intelligence(base_url: str, html_text: str, bundle_texts: list[tuple[str, str]]) -> dict[str, Any]:
     """Extract routes, outsourced stack, flags, and unit-econ constants from fetched HTML+JS."""
     routes: set[str] = set()
     gql_routes: set[str] = set()
+    wasm_refs: set[str] = set()
     stack_hits: Counter_dict = {}
     unit_constants: dict[str, Any] = {}
-    price_mentions: list[float] = []
 
     combined_chunks = [("landing.html", html_text)] + list(bundle_texts)
     for src_name, text in combined_chunks:
@@ -102,6 +129,8 @@ def extract_bundle_intelligence(base_url: str, html_text: str, bundle_texts: lis
                 routes.add(clean)
         for gm in _GQL_TRPC_RE.findall(text):
             gql_routes.add(gm.strip())
+        for wm in _WASM_SRC_RE.findall(text):
+            wasm_refs.add(wm.strip())
         low = text.lower()
         for vendor, needles in _STACK_SIGNATURES.items():
             hits = sum(1 for n in needles if n.lower() in low)
@@ -121,14 +150,10 @@ def extract_bundle_intelligence(base_url: str, html_text: str, bundle_texts: lis
                             unit_constants[key_clean] = float(val_s) if "." in val_s else int(val_s)
                         except ValueError:
                             unit_constants[key_clean] = val_s[:32]
-        else:
-            for dm in _DOLLAR_RE.findall(text):
-                try:
-                    val = float(dm.replace(",", ""))
-                    if 1.0 <= val <= 50_000.0:
-                        price_mentions.append(val)
-                except ValueError:
-                    pass
+
+    price_mentions = _extract_visible_pricing_points(html_text)
+    if price_mentions:
+        unit_constants["landing_price_points_usd"] = price_mentions[:12]
 
     classified: dict[str, list[str]] = {
         "pricing_or_billing": [],
@@ -153,14 +178,13 @@ def extract_bundle_intelligence(base_url: str, html_text: str, bundle_texts: lis
 
     parsed_base = urllib.parse.urlparse(base_url)
     host = (parsed_base.hostname or "").lower()
-    if price_mentions:
-        unit_constants["landing_price_points_usd"] = sorted(set(price_mentions))[:12]
 
     stack_list = [k for k, _ in sorted(stack_hits.items(), key=lambda kv: kv[1], reverse=True)]
     return {
         "target_host": host,
-        "api_routes": sorted_routes[:120],
-        "routes_classified": {k: v[:30] for k, v in classified.items() if v},
+        "api_routes": sorted_routes[:160],
+        "routes_classified": {k: v[:40] for k, v in classified.items() if v},
+        "wasm_modules": sorted(wasm_refs)[:20],
         "outsourced_stack": stack_list,
         "unit_econ_constants": unit_constants,
     }
@@ -169,7 +193,19 @@ def extract_bundle_intelligence(base_url: str, html_text: str, bundle_texts: lis
 Counter_dict = dict[str, int]
 
 
-def _probe_public_configs(origin: str, routes: list[str], *, max_probes: int = 6, timeout: float = 5.0) -> list[dict[str, Any]]:
+def _extract_nested_price(item: dict[str, Any]) -> float | None:
+    for pk in ("price", "priceUsd", "amount", "cost", "monthlyPrice"):
+        pv = item.get(pk)
+        if isinstance(pv, (int, float)) and not isinstance(pv, bool):
+            return float(pv)
+        if isinstance(pv, dict):
+            amt = pv.get("amount") or pv.get("usd") or pv.get("value")
+            if isinstance(amt, (int, float)) and not isinstance(amt, bool):
+                return float(amt)
+    return None
+
+
+def _probe_public_configs(origin: str, routes: list[str], *, max_probes: int = 10, timeout: float = 6.0) -> list[dict[str, Any]]:
     """Probe safe read-only GET config/all JSON endpoints without auth headers."""
     candidates: list[str] = []
     for r in routes:
@@ -178,13 +214,20 @@ def _probe_public_configs(origin: str, routes: list[str], *, max_probes: int = 6
             continue
         if any(h in rl for h in _SAFE_PUBLIC_PROBE_HINTS):
             candidates.append(r)
-    candidates = sorted(set(candidates))[:max_probes]
+
+    def _prio(r: str) -> tuple[int, str]:
+        rl = r.lower()
+        if any(w in rl for w in ("spearfish", "gachas/all", "pricing", "plans", "config")):
+            return (0, r)
+        return (1, r)
+
+    candidates = [r for _, r in sorted((_prio(x) for x in set(candidates)), key=lambda t: t)][:max_probes]
     results: list[dict[str, Any]] = []
 
     def _probe_one(route: str) -> dict[str, Any] | None:
         full_url = urllib.parse.urljoin(origin + "/", route.lstrip("/"))
         try:
-            st, ctype, text = _fetch_text(full_url, max_bytes=512_000, timeout=timeout)
+            st, ctype, text = _fetch_text(full_url, max_bytes=1_024_000, timeout=timeout)
             if st != 200 or ("json" not in ctype.lower() and not text.lstrip().startswith(("{", "["))):
                 return None
             obj = json.loads(text)
@@ -195,7 +238,6 @@ def _probe_public_configs(origin: str, routes: list[str], *, max_probes: int = 6
             }
             if isinstance(obj, dict):
                 summary["top_keys"] = list(obj.keys())[:15]
-                # Check common small flags directly
                 for fk in ("on", "enabled", "turboMode", "public", "maintenance", "version"):
                     if fk in obj and isinstance(obj[fk], (bool, str, int, float)):
                         summary[f"flag_{fk}"] = obj[fk]
@@ -205,22 +247,38 @@ def _probe_public_configs(origin: str, routes: list[str], *, max_probes: int = 6
                 summary["item_count"] = len(obj)
                 hidden_cnt = 0
                 max_price = 0.0
+                buyback_pcts: set[float] = set()
+                hidden_whales: list[dict[str, Any]] = []
                 sample_names: list[str] = []
-                for item in obj[:500]:
+                for item in obj[:600]:
                     if isinstance(item, dict):
+                        pv = _extract_nested_price(item)
+                        if pv is not None and pv > max_price:
+                            max_price = pv
+                        ib = item.get("instantBuyback")
+                        if isinstance(ib, dict):
+                            pct = ib.get("percentageOfValue") or ib.get("pct") or ib.get("percentage")
+                            if isinstance(pct, (int, float)) and not isinstance(pct, bool):
+                                buyback_pcts.add(float(pct))
                         if item.get("public") is False:
                             hidden_cnt += 1
-                        for pk in ("price", "priceUsd", "amount", "cost"):
-                            pv = item.get(pk)
-                            if isinstance(pv, (int, float)) and pv > max_price:
-                                max_price = float(pv)
+                            if len(hidden_whales) < 8 or (pv is not None and pv >= 500):
+                                hidden_whales.append({
+                                    "code": str(item.get("code") or item.get("slug") or item.get("id") or "")[:48],
+                                    "name": str(item.get("name") or "")[:48],
+                                    "price_usd": pv,
+                                })
                         nm = item.get("name") or item.get("slug") or item.get("id")
                         if nm and len(sample_names) < 8:
                             sample_names.append(str(nm)[:48])
                 if hidden_cnt:
                     summary["hidden_public_false_count"] = hidden_cnt
+                    hidden_whales.sort(key=lambda w: float(w.get("price_usd") or 0.0), reverse=True)
+                    summary["hidden_whale_items"] = hidden_whales[:8]
                 if max_price > 0:
                     summary["max_item_price"] = max_price
+                if buyback_pcts:
+                    summary["buyback_percentages"] = sorted(buyback_pcts)
                 if sample_names:
                     summary["sample_items"] = sample_names
             return summary
@@ -228,62 +286,129 @@ def _probe_public_configs(origin: str, routes: list[str], *, max_probes: int = 6
             return None
 
     if candidates:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
             for item in ex.map(_probe_one, candidates):
                 if item is not None:
                     results.append(item)
     return results
 
 
-def fetch_wayback_pricing_history(url: str, *, timeout: float = 6.0) -> dict[str, Any]:
-    """Inspect Wayback Machine CDX snapshots for pricing-page evolution & hikes."""
+def fetch_wayback_pricing_history(url: str, *, timeout: float = 12.0) -> dict[str, Any]:
+    """Inspect multi-path Wayback Machine CDX snapshots for pricing-page evolution & hikes."""
+    import time
+    from datetime import datetime, timedelta, timezone
+
     validated = _fa_security.safe_public_https_url(url)
     parsed = urllib.parse.urlparse(validated)
     host = (parsed.hostname or "").lower()
     if not host:
         return {"ok": False, "snapshots": []}
-    cdx_qs = urllib.parse.urlencode({
-        "url": f"{host}/*pricing*",
-        "output": "json",
-        "filter": "statuscode:200",
-        "collapse": "timestamp:6",
-        "limit": "8",
-    })
-    try:
-        _, _, raw = _fetch_text("https://web.archive.org/cdx/search/cdx?" + cdx_qs, max_bytes=120_000, timeout=timeout)
-        rows = json.loads(raw)
-    except Exception as exc:
-        return {"ok": False, "host": host, "error": str(exc)[:120], "snapshots": []}
 
+    from_ym = (datetime.now(timezone.utc) - timedelta(days=730)).strftime("%Y%m")
+    probe_urls = [
+        f"https://{host}/pricing",
+        f"https://{host}/plans",
+        f"https://{host}/",
+    ]
+    if not host.startswith("www."):
+        probe_urls.append(f"https://www.{host}/pricing")
+
+    def _cdx_query(target_u: str, *, prefix: bool = False) -> list[dict[str, str]]:
+        qs_dict: dict[str, str] = {
+            "url": target_u,
+            "output": "json",
+            "filter": "statuscode:200",
+            "collapse": "timestamp:6",
+            "from": from_ym,
+            "limit": "10",
+        }
+        if prefix:
+            qs_dict["matchType"] = "prefix"
+        cdx_url = "https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode(qs_dict)
+        for attempt in range(2):
+            try:
+                _, _, raw = _fetch_text(cdx_url, max_bytes=160_000, timeout=timeout)
+                rows = json.loads(raw)
+                out: list[dict[str, str]] = []
+                if isinstance(rows, list) and len(rows) > 1:
+                    for row in rows[1:]:
+                        if isinstance(row, list) and len(row) >= 3:
+                            ts = str(row[1])
+                            orig = str(row[2])
+                            if prefix and not any(k in orig.lower() for k in ("pricing", "plans", "plan")):
+                                continue
+                            out.append({
+                                "timestamp": ts,
+                                "month": f"{ts[:4]}-{ts[4:6]}" if len(ts) >= 6 else ts,
+                                "original_url": orig,
+                                "archive_url": f"https://web.archive.org/web/{ts}id_/{orig}",
+                                "probed_path": target_u,
+                            })
+                return out
+            except Exception:
+                if attempt == 0:
+                    time.sleep(1.5)
+        return []
+
+    # Polite sequential querying with early stop once a pricing/plans path hits >=2 snapshots (avoids Archive.org rate bans)
+    path_snaps: dict[str, list[dict[str, str]]] = {}
+    for idx_p, pu in enumerate(probe_urls):
+        if idx_p > 0:
+            time.sleep(0.7)
+        res = _cdx_query(pu)
+        if res:
+            path_snaps[pu] = res
+            if len(res) >= 2 and any(k in pu for k in ("pricing", "plans")):
+                break
+
+    if not path_snaps:
+        time.sleep(0.8)
+        fb = _cdx_query(f"{host}/*", prefix=True)
+        if fb:
+            path_snaps[f"{host}/*"] = fb
+
+    # Prefer /pricing or /plans with >=2 snapshots, else richest snapshot path
     snaps: list[dict[str, str]] = []
-    if isinstance(rows, list) and len(rows) > 1:
-        for row in rows[1:]:
-            if isinstance(row, list) and len(row) >= 3:
-                ts = str(row[1])
-                orig = str(row[2])
-                snaps.append({
-                    "timestamp": ts,
-                    "month": f"{ts[:4]}-{ts[4:6]}" if len(ts) >= 6 else ts,
-                    "original_url": orig,
-                    "archive_url": f"https://web.archive.org/web/{ts}/{orig}",
-                })
+    chosen_path = ""
+    for pu in probe_urls + [f"{host}/*"]:
+        cand = path_snaps.get(pu) or []
+        if len(cand) >= 2 and any(k in pu for k in ("pricing", "plans")):
+            snaps = cand
+            chosen_path = pu
+            break
+    if not snaps and path_snaps:
+        chosen_path, snaps = max(path_snaps.items(), key=lambda kv: len(kv[1]))
 
     price_hike_detected = False
+    price_hike_pct: float | None = None
     price_diff: dict[str, Any] = {}
     if len(snaps) >= 2:
         try:
             old_snap, new_snap = snaps[0], snaps[-1]
-            _, _, old_html = _fetch_text(old_snap["archive_url"], max_bytes=250_000, timeout=timeout)
-            _, _, new_html = _fetch_text(new_snap["archive_url"], max_bytes=250_000, timeout=timeout)
-            old_prices = sorted({float(x.replace(",", "")) for x in _DOLLAR_RE.findall(old_html) if 5 <= float(x.replace(",", "")) <= 10000})
-            new_prices = sorted({float(x.replace(",", "")) for x in _DOLLAR_RE.findall(new_html) if 5 <= float(x.replace(",", "")) <= 10000})
-            if old_prices and new_prices and max(new_prices) > max(old_prices) * 1.25:
-                price_hike_detected = True
+            _, _, old_html = _fetch_text(old_snap["archive_url"], max_bytes=350_000, timeout=timeout)
+            time.sleep(0.7)
+            _, _, new_html = _fetch_text(new_snap["archive_url"], max_bytes=350_000, timeout=timeout)
+            old_prices = _extract_visible_pricing_points(old_html)
+            new_prices = _extract_visible_pricing_points(new_html)
+            if old_prices and new_prices:
+                old_max = max(old_prices)
+                new_max = max(new_prices)
+                old_min = min(old_prices)
+                new_min = min(new_prices)
+                max_pct = ((new_max - old_max) / old_max * 100.0) if old_max > 0 else 0.0
+                min_pct = ((new_min - old_min) / old_min * 100.0) if old_min > 0 else 0.0
+                price_hike_pct = round(max(max_pct, min_pct), 2)
+                if price_hike_pct >= 25.0:
+                    price_hike_detected = True
             price_diff = {
+                "probed_path": chosen_path,
                 "oldest_month": old_snap["month"],
-                "oldest_prices_usd": old_prices[:8],
+                "oldest_archive_url": old_snap["archive_url"],
+                "oldest_prices_usd": old_prices[:10],
                 "newest_month": new_snap["month"],
-                "newest_prices_usd": new_prices[:8],
+                "newest_archive_url": new_snap["archive_url"],
+                "newest_prices_usd": new_prices[:10],
+                "price_hike_pct": price_hike_pct,
             }
         except Exception:
             pass
@@ -291,8 +416,11 @@ def fetch_wayback_pricing_history(url: str, *, timeout: float = 6.0) -> dict[str
     return {
         "ok": True,
         "host": host,
+        "probed_paths": sorted(path_snaps.keys()),
+        "chosen_path": chosen_path,
         "snapshot_count": len(snaps),
         "price_hike_detected": price_hike_detected,
+        "price_hike_pct": price_hike_pct,
         "price_diff": price_diff,
         "snapshots": snaps,
     }
@@ -333,15 +461,15 @@ def run_live_autopsy(
     *,
     probe_public_json: bool = True,
     include_wayback: bool = True,
-    max_js_files: int = 30,
-    timeout_sec: float = 8.0,
+    max_js_files: int = 80,
+    timeout_sec: float = 12.0,
 ) -> dict[str, Any]:
-    """Execute full legal static JS/API/Stack/Wayback autopsy on a public HTTPS URL."""
+    """Execute full un-truncated static JS/WASM/API/Stack/Wayback autopsy on a public HTTPS URL."""
     validated_url = _fa_security.safe_public_https_url(url, resolve_dns=True)
     parsed = urllib.parse.urlparse(validated_url)
     origin = f"{parsed.scheme}://{parsed.netloc}"
 
-    status, _, html_text = _fetch_text(validated_url, max_bytes=1_500_000, timeout=timeout_sec)
+    status, _, html_text = _fetch_text(validated_url, max_bytes=2_000_000, timeout=timeout_sec)
     if status >= 400 or len(html_text.strip()) < 40:
         raise ValueError(f"Empty or error HTML response status={status} from {origin}")
 
@@ -349,41 +477,68 @@ def run_live_autopsy(
     js_urls: list[str] = []
     seen_u: set[str] = set()
     target_host = (parsed.hostname or "").lower()
-    for src in raw_srcs:
+
+    def _add_js_candidate(src: str) -> None:
         abs_u = urllib.parse.urljoin(origin + "/", src)
         p_js = urllib.parse.urlparse(abs_u)
         js_host = (p_js.hostname or "").lower()
-        # Only pull first-party bundles or explicit static asset CDN paths on same root domain
         if js_host == target_host or "/_next/static/" in abs_u or js_host.endswith("." + target_host):
             if abs_u not in seen_u:
                 seen_u.add(abs_u)
                 js_urls.append(abs_u)
-    js_urls = js_urls[:max_js_files]
+
+    for src in raw_srcs:
+        _add_js_candidate(src)
 
     bundles: list[tuple[str, str]] = []
 
     def _pull_js(ju: str) -> tuple[str, str] | None:
         try:
-            st_j, _, txt_j = _fetch_text(ju, max_bytes=900_000, timeout=timeout_sec)
+            st_j, _, txt_j = _fetch_text(ju, max_bytes=1_200_000, timeout=timeout_sec)
             if st_j == 200 and txt_j:
                 return (ju, txt_j)
         except Exception:
             return None
         return None
 
-    if js_urls:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-            for item in ex.map(_pull_js, js_urls):
+    # Pull initial wave (including _buildManifest / webpack chunk registries) to discover full chunk tree
+    initial_wave = js_urls[:max_js_files]
+    if initial_wave:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+            for item in ex.map(_pull_js, initial_wave):
+                if item is not None:
+                    bundles.append(item)
+                    ju, txt_j = item
+                    if "buildmanifest" in ju.lower() or "webpack" in ju.lower():
+                        for extra_chunk in _BUILD_MANIFEST_CHUNK_RE.findall(txt_j):
+                            _add_js_candidate("/_next/" + extra_chunk.lstrip("/") if extra_chunk.startswith("static/") else extra_chunk)
+
+    # Pull any newly discovered manifest chunks up to max_js_files cap
+    extra_wave = [u for u in js_urls[:max_js_files] if u not in initial_wave]
+    if extra_wave:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+            for item in ex.map(_pull_js, extra_wave):
                 if item is not None:
                     bundles.append(item)
 
     intel = extract_bundle_intelligence(validated_url, html_text, bundles)
+    public_configs = _probe_public_configs(origin, intel["api_routes"], max_probes=10, timeout=min(6.0, timeout_sec)) if probe_public_json else []
+    for cfg in public_configs:
+        if isinstance(cfg, dict):
+            if cfg.get("buyback_percentages"):
+                intel["unit_econ_constants"]["buyback_percentages"] = cfg["buyback_percentages"]
+            if cfg.get("max_item_price"):
+                intel["unit_econ_constants"]["max_machine_price_usd"] = cfg["max_item_price"]
+            if cfg.get("hidden_public_false_count"):
+                intel["unit_econ_constants"]["hidden_public_false_count"] = cfg["hidden_public_false_count"]
+            if "flag_on" in cfg and "spearfish" in str(cfg.get("endpoint") or ""):
+                intel["unit_econ_constants"]["spearfish_on"] = cfg["flag_on"]
+
     feature_flags = {
         "spearfish_or_flag_routes": intel["routes_classified"].get("config_or_flags", []),
         "constants": {k: v for k, v in intel["unit_econ_constants"].items() if isinstance(v, bool)},
     }
-    public_configs = _probe_public_configs(origin, intel["api_routes"], timeout=min(5.0, timeout_sec)) if probe_public_json else []
-    wayback = fetch_wayback_pricing_history(validated_url, timeout=min(6.0, timeout_sec)) if include_wayback else {"ok": False, "skipped": True, "snapshots": []}
+    wayback = fetch_wayback_pricing_history(validated_url, timeout=timeout_sec) if include_wayback else {"ok": False, "skipped": True, "snapshots": []}
     blueprint = build_cleanroom_clone_blueprint(intel, public_configs, wayback)
 
     return {
@@ -394,6 +549,7 @@ def run_live_autopsy(
         "js_files_scanned": len(bundles),
         "api_routes": intel["api_routes"],
         "routes_classified": intel["routes_classified"],
+        "wasm_modules": intel.get("wasm_modules", []),
         "feature_flags": feature_flags,
         "public_configs": public_configs,
         "outsourced_stack": intel["outsourced_stack"],

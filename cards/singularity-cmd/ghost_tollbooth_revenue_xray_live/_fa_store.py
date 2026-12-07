@@ -167,14 +167,113 @@ CREATE TABLE IF NOT EXISTS ieepa_residuals (
     cik TEXT NOT NULL,
     form TEXT NOT NULL,
     file_date TEXT NOT NULL,
-    refund_claimed_usd REAL NOT NULL,
-    factory_payable_usd REAL NOT NULL,
-    unbooked_usd REAL NOT NULL,
-    market_cap_usd REAL NOT NULL,
-    refund_to_mcap_ratio REAL NOT NULL,
-    has_factory_clause INTEGER NOT NULL,
+    refund_claimed_usd REAL,
+    factory_payable_usd REAL,
+    unbooked_usd REAL,
+    market_cap_usd REAL,
+    refund_to_mcap_ratio REAL,
+    has_factory_clause INTEGER NOT NULL DEFAULT 0,
+    customer_refund_program_flag INTEGER NOT NULL DEFAULT 0,
+    customer_refund_usd REAL,
+    ieepa_sentence TEXT NOT NULL DEFAULT '',
     snippet TEXT NOT NULL,
     filing_url TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS form_adv_d_stealth (
+    filing_key TEXT PRIMARY KEY,
+    filing_type TEXT NOT NULL,
+    cik_or_crd TEXT NOT NULL,
+    entity_name TEXT NOT NULL,
+    state TEXT NOT NULL,
+    employees INTEGER,
+    amount_usd REAL,
+    amount_kind TEXT NOT NULL,
+    cash_per_employee REAL,
+    website TEXT NOT NULL,
+    key_person TEXT NOT NULL,
+    fund_type TEXT NOT NULL,
+    file_date TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bankruptcy_claims (
+    claim_key TEXT PRIMARY KEY,
+    cik TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    entity_name TEXT NOT NULL,
+    form TEXT NOT NULL,
+    file_date TEXT NOT NULL,
+    signal_kind TEXT NOT NULL,
+    snippet TEXT NOT NULL,
+    filing_url TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS gravity_anomalies (
+    anomaly_key TEXT PRIMARY KEY,
+    source_table TEXT NOT NULL,
+    entity_name TEXT NOT NULL,
+    ticker_or_id TEXT NOT NULL,
+    domain TEXT NOT NULL,
+    cash_usd REAL,
+    cash_period TEXT NOT NULL,
+    headcount INTEGER,
+    headcount_source TEXT NOT NULL,
+    cash_per_employee REAL,
+    hn_hits_90d INTEGER,
+    gdelt_articles_90d INTEGER,
+    news_hits_90d INTEGER,
+    media_mentions_90d INTEGER,
+    silence_score REAL,
+    idiot_index REAL,
+    omega_alpha REAL,
+    evidence_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS supply_chain_links (
+    link_id TEXT PRIMARY KEY,
+    importer_name TEXT NOT NULL,
+    importer_slug TEXT NOT NULL,
+    ticker TEXT NOT NULL,
+    supplier_name TEXT NOT NULL,
+    supplier_slug TEXT NOT NULL,
+    supplier_country TEXT NOT NULL,
+    supplier_country_code TEXT NOT NULL,
+    supplier_city TEXT NOT NULL,
+    total_shipments INTEGER,
+    shipments_12m INTEGER,
+    total_weight_kg REAL,
+    total_teu REAL,
+    hs_codes_json TEXT NOT NULL,
+    product_descriptions TEXT NOT NULL,
+    sample_bols_json TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS federated_budget_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts_utc TEXT NOT NULL,
+    ts_epoch INTEGER NOT NULL,
+    provider TEXT NOT NULL,
+    endpoint TEXT NOT NULL,
+    target_key TEXT NOT NULL,
+    est_micros INTEGER NOT NULL,
+    charged_micros INTEGER NOT NULL,
+    outcome TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_fed_budget_epoch ON federated_budget_ledger(ts_epoch);
+
+CREATE TABLE IF NOT EXISTS enrichment_cache (
+    cache_key TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
     updated_at TEXT NOT NULL
 );
 
@@ -213,12 +312,57 @@ CREATE TABLE IF NOT EXISTS japan_ma_deals (
     region TEXT NOT NULL,
     ask_price_jpy REAL NOT NULL,
     ask_price_usd REAL NOT NULL,
-    revenue_jpy_low REAL NOT NULL,
-    profit_jpy_low REAL NOT NULL,
-    profit_multiple REAL NOT NULL,
+    revenue_jpy_low REAL,
+    profit_jpy_low REAL,
+    profit_multiple REAL,
     employees_text TEXT NOT NULL,
     reason_ja TEXT NOT NULL,
     url TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS cn_1688_benchmarks (
+    item_id TEXT PRIMARY KEY,
+    query_term TEXT NOT NULL,
+    related_ticker TEXT NOT NULL,
+    supplier_name TEXT NOT NULL,
+    product_title TEXT NOT NULL,
+    province_city TEXT NOT NULL,
+    unit_price_cny REAL,
+    unit_price_usd REAL,
+    moq INTEGER,
+    us_benchmark_usd REAL,
+    crossborder_idiot_index REAL,
+    source_url TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS eu_es_tenders (
+    notice_id TEXT PRIMARY KEY,
+    country_code TEXT NOT NULL,
+    pub_date TEXT NOT NULL,
+    title_local TEXT NOT NULL,
+    lang_code TEXT NOT NULL,
+    est_value_eur REAL,
+    est_value_usd REAL,
+    cpv_code TEXT NOT NULL,
+    notice_url TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ad_burn_targets (
+    burn_id TEXT PRIMARY KEY,
+    brand_name TEXT NOT NULL,
+    query_term TEXT NOT NULL,
+    page_name TEXT NOT NULL,
+    landing_url TEXT NOT NULL,
+    landing_domain TEXT NOT NULL,
+    active_ads_count INTEGER NOT NULL,
+    oldest_ad_start TEXT NOT NULL,
+    max_burn_days INTEGER NOT NULL,
+    ad_copy_sample TEXT NOT NULL,
+    autopsied_flag INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
 );
 
@@ -305,6 +449,29 @@ CREATE TABLE IF NOT EXISTS collisions (
     evidence_json TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS session_query_log (
+    query_id TEXT PRIMARY KEY,
+    ts_utc TEXT NOT NULL,
+    caller_session TEXT NOT NULL,
+    tool_or_cmd TEXT NOT NULL,
+    raw_target TEXT NOT NULL,
+    canonical_node_id TEXT NOT NULL,
+    matched_edges_count INTEGER NOT NULL,
+    metadata_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bounty_watches (
+    watch_id TEXT PRIMARY KEY,
+    owner_slug TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    rule_json TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    last_triggered_at TEXT NOT NULL DEFAULT '',
+    hit_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 _TELEMETRY_SCHEMA_SQL = """
@@ -344,6 +511,102 @@ def _connect_sqlite(db_path: Path, *, read_only: bool = False) -> sqlite3.Connec
     return conn
 
 
+def _migrate_vault_schema(conn: sqlite3.Connection) -> None:
+    """Safely migrate legacy v2 tables (e.g. nullable IEEPA amounts) without losing existing rows."""
+    cols = {
+        str(r["name"]): dict(r)
+        for r in conn.execute("PRAGMA table_info(ieepa_residuals)").fetchall()
+    }
+    needs_rebuild = bool(
+        cols
+        and (
+            "customer_refund_program_flag" not in cols
+            or int(cols.get("refund_claimed_usd", {}).get("notnull") or 0) == 1
+        )
+    )
+    if needs_rebuild:
+        has_cust_flag = "customer_refund_program_flag" in cols
+        has_cust_usd = "customer_refund_usd" in cols
+        has_sent = "ieepa_sentence" in cols
+        conn.executescript(
+            f"""
+            CREATE TABLE IF NOT EXISTS ieepa_residuals_v3 (
+                adsh TEXT PRIMARY KEY,
+                ticker TEXT NOT NULL,
+                entity_name TEXT NOT NULL,
+                cik TEXT NOT NULL,
+                form TEXT NOT NULL,
+                file_date TEXT NOT NULL,
+                refund_claimed_usd REAL,
+                factory_payable_usd REAL,
+                unbooked_usd REAL,
+                market_cap_usd REAL,
+                refund_to_mcap_ratio REAL,
+                has_factory_clause INTEGER NOT NULL DEFAULT 0,
+                customer_refund_program_flag INTEGER NOT NULL DEFAULT 0,
+                customer_refund_usd REAL,
+                ieepa_sentence TEXT NOT NULL DEFAULT '',
+                snippet TEXT NOT NULL,
+                filing_url TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            INSERT OR REPLACE INTO ieepa_residuals_v3 (
+                adsh, ticker, entity_name, cik, form, file_date,
+                refund_claimed_usd, factory_payable_usd, unbooked_usd,
+                market_cap_usd, refund_to_mcap_ratio, has_factory_clause,
+                customer_refund_program_flag, customer_refund_usd, ieepa_sentence,
+                snippet, filing_url, updated_at
+            )
+            SELECT
+                adsh, ticker, entity_name, cik, form, file_date,
+                NULLIF(refund_claimed_usd, 0.0), NULLIF(factory_payable_usd, 0.0), NULLIF(unbooked_usd, 0.0),
+                NULLIF(market_cap_usd, 0.0), NULLIF(refund_to_mcap_ratio, 0.0), has_factory_clause,
+                {"customer_refund_program_flag" if has_cust_flag else "0"},
+                {"customer_refund_usd" if has_cust_usd else "NULL"},
+                {"ieepa_sentence" if has_sent else "''"},
+                snippet, filing_url, updated_at
+            FROM ieepa_residuals;
+            DROP TABLE ieepa_residuals;
+            ALTER TABLE ieepa_residuals_v3 RENAME TO ieepa_residuals;
+            """
+        )
+    jp_cols = list(conn.execute("PRAGMA table_info(japan_ma_deals)").fetchall())
+    if jp_cols and any(int(c["notnull"] or 0) == 1 and c["name"] in ("revenue_jpy_low", "profit_jpy_low", "profit_multiple") for c in jp_cols):
+        conn.executescript(
+            """
+            CREATE TABLE japan_ma_deals_v3 (
+                deal_id TEXT PRIMARY KEY,
+                source TEXT NOT NULL,
+                title_ja TEXT NOT NULL,
+                category TEXT NOT NULL,
+                region TEXT NOT NULL,
+                ask_price_jpy REAL NOT NULL,
+                ask_price_usd REAL NOT NULL,
+                revenue_jpy_low REAL,
+                profit_jpy_low REAL,
+                profit_multiple REAL,
+                employees_text TEXT NOT NULL,
+                reason_ja TEXT NOT NULL,
+                url TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            INSERT OR REPLACE INTO japan_ma_deals_v3(
+                deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd,
+                revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at
+            )
+            SELECT
+                deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd,
+                CASE WHEN revenue_jpy_low < 0 THEN NULL ELSE revenue_jpy_low END,
+                CASE WHEN profit_jpy_low <= 0 THEN NULL ELSE profit_jpy_low END,
+                CASE WHEN profit_multiple >= 98.0 OR profit_jpy_low <= 0 THEN NULL ELSE profit_multiple END,
+                employees_text, reason_ja, url, updated_at
+            FROM japan_ma_deals;
+            DROP TABLE japan_ma_deals;
+            ALTER TABLE japan_ma_deals_v3 RENAME TO japan_ma_deals;
+            """
+        )
+
+
 class VaultStore:
     """Context manager wrapping find_anything_vault.sqlite3."""
 
@@ -356,6 +619,7 @@ class VaultStore:
         self._conn = _connect_sqlite(self.db_path, read_only=self.read_only)
         if not self.read_only:
             self._conn.executescript(_VAULT_SCHEMA_SQL)
+            _migrate_vault_schema(self._conn)
             self._conn.commit()
         return self
 
@@ -405,6 +669,10 @@ class VaultStore:
             "signals",
             "pbm_sponsors",
             "ieepa_residuals",
+            "form_adv_d_stealth",
+            "bankruptcy_claims",
+            "gravity_anomalies",
+            "supply_chain_links",
             "sec_item402_blowups",
             "fda_prv_residuals",
             "japan_ma_deals",
@@ -415,6 +683,11 @@ class VaultStore:
             "entity_nodes",
             "entity_edges",
             "collisions",
+            "session_query_log",
+            "cn_1688_benchmarks",
+            "eu_es_tenders",
+            "ad_burn_targets",
+            "bounty_watches",
         )
         counts: dict[str, int] = {}
         for tbl in tables:
@@ -613,11 +886,21 @@ def ensure_seed_fallback(vault_db: str | Path, seed_json_path: str | Path | None
             )
         for ir in data.get("ieepa_residuals", []):
             store.conn.execute(
-                "INSERT OR IGNORE INTO ieepa_residuals VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                """
+                INSERT OR IGNORE INTO ieepa_residuals(
+                    adsh, ticker, entity_name, cik, form, file_date,
+                    refund_claimed_usd, factory_payable_usd, unbooked_usd,
+                    market_cap_usd, refund_to_mcap_ratio, has_factory_clause,
+                    customer_refund_program_flag, customer_refund_usd, ieepa_sentence,
+                    snippet, filing_url, updated_at
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
                 (
                     ir["adsh"], ir["ticker"], ir["entity_name"], ir["cik"], ir["form"], ir["file_date"],
-                    ir["refund_claimed_usd"], ir["factory_payable_usd"], ir["unbooked_usd"],
-                    ir["market_cap_usd"], ir["refund_to_mcap_ratio"], ir["has_factory_clause"],
+                    ir.get("refund_claimed_usd"), ir.get("factory_payable_usd"), ir.get("unbooked_usd"),
+                    ir.get("market_cap_usd"), ir.get("refund_to_mcap_ratio"), ir.get("has_factory_clause", 0),
+                    ir.get("customer_refund_program_flag", 0), ir.get("customer_refund_usd"),
+                    ir.get("ieepa_sentence", ir.get("snippet", "")),
                     ir["snippet"], ir["filing_url"], now,
                 ),
             )
