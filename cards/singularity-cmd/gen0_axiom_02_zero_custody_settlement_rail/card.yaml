@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "gen0_axiom_02_zero_custody_settlement_rail"
+mother: "singularity-cmd"
+hand_id: "h_gen0_axiom_02_zero_custody_settlement_rail_v1"
+title: "Zero-Custody Milestone Escrow & Minor-Unit Conservation Settlement Verifier"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 10000
+archive_cache_ttl_sec: 300
+external_egress: false
+owner_session_id: "b0d4db46-a0c8-4445-8527-600e67dcd394"
+used_cards: ["rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "zero_custody_verified", "conservation_verified", "ledger_sha256"]
+outputs_spec: "Law-1 zero-custody milestone escrow audit: blocks raw PAN (Luhn), CVV/SSN/OTP, and platform custody; verifies exact integer minor-unit conservation and milestone release/fee splits with canonical SHA-256 receipt."
+inputs_example: {"contract_id": "escrow_001", "currency": "USD", "total_authorized_minor": 100000, "funded_minor": 100000, "platform_fee_bps": 500, "milestones": [{"milestone_id": "m1", "amount_minor": 100000, "settled_minor": 100000, "refunded_minor": 0}], "released_gross_minor": 100000, "payee_net_released_minor": 95000, "platform_fee_settled_minor": 5000, "refunded_minor": 0, "platform_retained_third_party_funds_minor": 0}

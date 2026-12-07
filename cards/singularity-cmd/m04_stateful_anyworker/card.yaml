@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "m04_stateful_anyworker"
+mother: "singularity-cmd"
+hand_id: "h_m04_stateful_anyworker_v1"
+title: "Stateful-AnyWorker: Persistent Case FSM Validator, Credential Redactor & SaaS Escape TCO Engine"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "civilization"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 12000
+archive_cache_ttl_sec: 600
+external_egress: false
+owner_session_id: "b0d4db46-a0c8-4445-8527-600e67dcd394"
+used_cards: ["singularity_steel_core_4", "rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "action", "receipt_sha256"]
+outputs_spec: "Deterministic case state-machine transition verification (CREATED->RUNNING->WAITING_HUMAN->RETRY_BACKOFF->VERIFIED_DONE|FAILED_UNBILLED), recursive zero-secret redaction, idempotency hash check, and SaaS escape TCO savings calculation."
+inputs_example: {"action": "validate_transition", "from_state": "RUNNING", "to_state": "WAITING_HUMAN", "payload": {"case_id": "c_01", "api_key": "secret_demo_123"}}
