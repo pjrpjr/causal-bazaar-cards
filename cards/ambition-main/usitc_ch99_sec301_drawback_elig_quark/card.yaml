@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "usitc_ch99_sec301_drawback_elig_quark"
+mother: "ambition-main"
+hand_id: "h_pd017_usitc_ch99_drawback_v1"
+title: "USITC HTS + Ch.99 Sec.301/232/Reciprocal + 19 CFR 190.3 Drawback Eligibility Quark (PD-017)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "crossborder-tariff-sovereignty-fleet"
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 30
+max_memory_mb: 96
+price_micros: 10000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "59d9943e-8344-436f-88d5-2c31d738ce29"
+used_cards: []
+required_output_keys: ["ok", "hts8", "mfn_rate_pct", "sec301_active", "ad_cvd_active", "drawback_eligible_19cfr190_3", "ecfr_citation", "evidence_sha256", "cache_hit", "archive_cache_discount_pct"]
+outputs_spec: "Verified $0-upstream official USITC HTS + Chapter 99 (Section 301 / Section 232 / Section 201 / IEEPA Reciprocal) + Federal Register AD/CVD + live eCFR 19 CFR 190.3 Drawback Eligibility oracle: {ok, card_id, query, country_iso2, hts8, hts_full, description, mfn_rate_pct, mfn_rate_raw, special_rate, col2_rate, chapter99_footnotes, sec301_active, sec301_headings, sec232_active, sec232_basis, sec201_active, reciprocal_ieepa_active, ad_cvd_active, ad_cvd_notices, drawback_eligible_19cfr190_3, drawback_bars, drawback_breakdown, ecfr_citation, ecfr_as_of_date, ecfr_excerpt, ecfr_xml_sha256, evidence_urls, evidence_sha256, cache_hit, archive_cache_discount_pct, paid_micros}. Pricing: $0.0100/call (10000 micros) cold / $0.0010/call (1000 micros, 90% 7d SQLite WAL ArchiveCache repeat) / $0 fail-closed on empty, malformed, or unknown HTS."
+inputs_example: {"hts_or_keyword": "8504.40", "country_iso2": "CN"}
