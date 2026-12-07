@@ -517,7 +517,7 @@ def fetch_sec_edgar_signals(
 
     filings: list[dict[str, Any]] = []
     triggers: list[dict[str, Any]] = []
-    resolved_entity = matched_ciks[0][1] if matched_ciks else ""
+    resolved_entity = ""
     form_d_xml_fetched = 0
 
     for cik10, hint_name in matched_ciks:
@@ -534,8 +534,6 @@ def fetch_sec_edgar_signals(
             continue
 
         ent_name = str(sub.get("name") or hint_name or "").strip()
-        if not resolved_entity and ent_name:
-            resolved_entity = ent_name
         cik_int = int(cik10)
         recent = (sub.get("filings") or {}).get("recent") or {}
         forms = recent.get("form") or []
@@ -623,6 +621,7 @@ def fetch_sec_edgar_signals(
             if len(filings) >= 10:
                 break
         if filings:
+            resolved_entity = ent_name
             break
 
     return {
@@ -835,23 +834,20 @@ def fetch_ats_hiring_signals(
     candidates: list[tuple[str, str]] = []
     seen_pairs: set[tuple[str, str]] = set()
 
+    def _add_pair(prov: str, clean: str) -> None:
+        if _SLUG_RE.match(clean) and (prov, clean) not in seen_pairs:
+            seen_pairs.add((prov, clean))
+            candidates.append((prov, clean))
+
     def _add_slug_all(s: str) -> None:
         clean = re.sub(r"[^a-z0-9_-]", "", (s or "").lower())
-        if not _SLUG_RE.match(clean):
-            return
         for prov in ("greenhouse", "lever", "ashby"):
-            if (prov, clean) not in seen_pairs:
-                seen_pairs.add((prov, clean))
-                candidates.append((prov, clean))
+            _add_pair(prov, clean)
 
     if ats_slug and ats_slug.strip():
         _add_slug_all(ats_slug.strip())
     else:
         stem = domain.split(".", 1)[0].lower()
-        for prov, d_slug in _discover_careers_ats_slugs(domain, timeout=timeout, fetcher=fetcher):
-            if (prov, d_slug) not in seen_pairs:
-                seen_pairs.add((prov, d_slug))
-                candidates.append((prov, d_slug))
         _add_slug_all(stem)
         if "-" in stem:
             _add_slug_all(stem.replace("-", ""))
@@ -861,16 +857,36 @@ def fetch_ats_hiring_signals(
                 _add_slug_all(comp_slug)
 
     board: dict[str, Any] | None = None
-    with ThreadPoolExecutor(max_workers=min(6, max(1, len(candidates)))) as pool:
-        futs = [(prov, sl, pool.submit(probe_fns[prov], sl, min(timeout, 6.0), fetcher)) for prov, sl in candidates[:9]]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        f_disc = None if (ats_slug and ats_slug.strip()) else pool.submit(
+            _discover_careers_ats_slugs, domain, timeout=min(timeout, 4.0), fetcher=fetcher
+        )
+        futs = [(prov, sl, pool.submit(probe_fns[prov], sl, min(timeout, 5.0), fetcher)) for prov, sl in candidates[:9]]
         for _prov, _sl, fut in futs:
             try:
-                res = fut.result(timeout=min(timeout, 7.0))
+                res = fut.result(timeout=min(timeout, 6.0))
             except Exception:
                 res = None
             if res and res.get("jobs"):
                 board = res
                 break
+
+        if not board and f_disc is not None:
+            try:
+                discovered = f_disc.result(timeout=min(timeout, 4.5))
+            except Exception:
+                discovered = []
+            extra = [(p, s) for p, s in discovered if (p, s) not in seen_pairs]
+            if extra:
+                ext_futs = [(p, s, pool.submit(probe_fns[p], s, min(timeout, 5.0), fetcher)) for p, s in extra[:4]]
+                for _p, _s, fut in ext_futs:
+                    try:
+                        res = fut.result(timeout=min(timeout, 6.0))
+                    except Exception:
+                        res = None
+                    if res and res.get("jobs"):
+                        board = res
+                        break
 
     if not board:
         return {
@@ -1358,8 +1374,6 @@ def probe_company_triggers(
         hn_res = f_hn.result()
 
     all_triggers = list(sec_res.get("triggers") or []) + list(ats_res.get("triggers") or []) + list(hn_res.get("triggers") or [])
-    all_triggers.sort(key=lambda x: (-int(x.get("confidence") or 0), str(x.get("detected_at") or "")), reverse=False)
-    # Sort descending by confidence then newest detected_at
     all_triggers.sort(key=lambda x: (int(x.get("confidence") or 0), str(x.get("detected_at") or "")), reverse=True)
     all_triggers = all_triggers[:16]
 

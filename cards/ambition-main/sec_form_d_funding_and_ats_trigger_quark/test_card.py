@@ -242,6 +242,49 @@ class TestSecFormDFundingAtsTriggerQuark(unittest.TestCase):
             90.0,
         )
 
+    def test_empty_sec_filings_do_not_override_company_name(self) -> None:
+        def _mock_fetch(_m: str, url: str, _h: dict[str, str], _b: bytes | None, _t: float):
+            if "keysTyped=" in url:
+                return (
+                    200,
+                    url,
+                    json.dumps(
+                        {"hits": {"hits": [{"_id": "1302995", "_source": {"entity": "Linear LLC", "rank": 8425416}}]}}
+                    ).encode(),
+                )
+            if "CIK0001302995.json" in url:
+                return 200, url, json.dumps({"name": "Linear LLC", "filings": {"recent": {"form": []}}}).encode()
+            if "api.ashbyhq.com/posting-api/job-board/linear" in url:
+                return (
+                    200,
+                    url,
+                    json.dumps(
+                        {
+                            "jobs": [
+                                {
+                                    "title": "Staff Engineer",
+                                    "department": "Engineering",
+                                    "team": "Product",
+                                    "jobUrl": "https://jobs.ashbyhq.com/linear/1",
+                                    "publishedAt": "2026-12-01T00:00:00Z",
+                                }
+                            ]
+                        }
+                    ).encode(),
+                )
+            return 404, url, b""
+
+        with tempfile.TemporaryDirectory() as td:
+            res = handler.probe_company_triggers(
+                {"domain": "linear.app", "include_tsa": False},
+                dns_resolver=_public_dns_resolver,
+                fetcher=_mock_fetch,
+                cache_db_path=Path(td) / "linear.sqlite3",
+            )
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["company"], "Linear")
+            self.assertEqual(res["edgar_filings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
