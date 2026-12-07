@@ -1,14 +1,14 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 72,
+  "cards_total": 75,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 42,
+    "L1_meta_routed": 45,
     "L2_sovereign_organism": 24
   },
   "counts_by_tier": {
-    "curated": 66,
+    "curated": 69,
     "lab": 6
   },
   "counts_by_mother": {
@@ -17,12 +17,12 @@
     "ambition-wilder": 6,
     "bazaar-meta": 15,
     "infra-ainaive": 4,
-    "singularity-cmd": 14
+    "singularity-cmd": 17
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 70
+    "stateless_inline": 73
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -91,6 +91,9 @@
     "h_veritas_polytope_shield_v1": "veritas_polytope_oracle_arb_shield_pro",
     "h_veritas_sec_smt_pro_v1": "veritas_sec_gaap_smt_falsifier_pro",
     "h_z3_hts_tariff_drawback_inverter_v1": "z3_hts_tariff_drawback_inverter_live",
+    "h_zero_box_precog_v1": "zero_box_precog_multi_registry_v1",
+    "h_zero_box_royalty_bank_v1": "zero_box_agent_royalty_float_bank_v1",
+    "h_zero_box_viral_miner_v1": "zero_box_viral_species_hook_miner_v1",
     "hand_pd002_sec_8k_item105_v1": "sec_edgar_8k_item105_witness_quark",
     "hand_pd007_sqlite_pg_migration_v1": "sqlite_postgres_topological_migration_molecule",
     "hand_pd010_fda_piv_litigation_v1": "fda_505b2_paragraph_iv_litigation_molecule",
@@ -98,7 +101,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "b7559f40f4ed9617bf04233c35e00bce4e9191296d31e3383336bd9c6b3a1e3a",
+  "manifest_sha256": "204161d0cb922b92debbf044d714e19c83e6976d82982eae26671e8f942fa1e9",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -3123,6 +3126,128 @@
       },
       "card_yaml_sha256": "6a14909879c21adcedf634fea4d4567270e185338fe757e45f277382e868349c",
       "handler_sha256": "3afebd387fdf0dc59a35066ed2d112bd94185ff8bf83260a9df1afb3ec6fa5fa"
+    },
+    {
+      "card_id": "zero_box_agent_royalty_float_bank_v1",
+      "mother": "singularity-cmd",
+      "hand_id": "h_zero_box_royalty_bank_v1",
+      "title": "Base Mainnet Aave V3 Live Float Yield & 10,000-bps Agent Royalty/Factoring Calculator",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/zero_box_agent_royalty_float_bank_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 96,
+      "price_micros": 150000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "2b6e2083-618a-4f15-aa23-f0c526d5fcc6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "aave_v3_base_usdc",
+        "waterfall_settlement",
+        "factoring_buyout",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Queries live Base Mainnet Aave V3 Pool USDC Supply APY (RAY 1e27), enforces exact-Fraction 10,000-bps principal repayment + 30%/50% permanent royalty conservation, and prices deterministic receivable factoring with strict $0 fail-closed validation.",
+      "inputs_example": {
+        "gross_revenue_usd": "10000",
+        "outstanding_advance_usd": "2500",
+        "is_funded": true,
+        "receivable_face_usd": "100000",
+        "discount_pct": "48",
+        "recovery_days": 45
+      },
+      "card_yaml_sha256": "fb8f1bb551e856347f1b2dd9ba0384d1cbcea319539225727a366bd342d56748",
+      "handler_sha256": "f820fcb36ce8c0d503908d8eb78c80a6fc455ce99fc8b3357f450f4d957a79eb"
+    },
+    {
+      "card_id": "zero_box_precog_multi_registry_v1",
+      "mother": "singularity-cmd",
+      "hand_id": "h_zero_box_precog_v1",
+      "title": "Zero-Box Multi-Registry Causal Pre-Cognition Radar (Hyperliquid + Polymarket + ClinicalTrials/FDA)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/zero_box_precog_multi_registry_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 30,
+      "max_memory_mb": 96,
+      "price_micros": 250000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "2b6e2083-618a-4f15-aa23-f0c526d5fcc6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "sources_checked",
+        "hl_dislocations",
+        "polymarket_polytopes",
+        "clinical_fda_catalysts",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Live cross-registry causal dislocation dossier across Hyperliquid funding/OI, Polymarket Gamma multi-outcome polytope divergence, ClinicalTrials Phase 3 terminations, and OpenFDA recalls with strict $0 fail-closed validation.",
+      "inputs_example": {
+        "min_hl_apr_pct": 25.0,
+        "polymarket_limit": 25,
+        "min_edge_bps": 80,
+        "include_clinical": true
+      },
+      "card_yaml_sha256": "94c4b6e3f49f33a6a71094bc84902c8b645f5d8669e73e6274351ed90ad5dac3",
+      "handler_sha256": "1fb1cbe30e07894ca22352ba7efdf3e392c7d710488aaccccfa8fe35b84ea9a3"
+    },
+    {
+      "card_id": "zero_box_viral_species_hook_miner_v1",
+      "mother": "singularity-cmd",
+      "hand_id": "h_zero_box_viral_miner_v1",
+      "title": "Zero-Box Live Whale Leaderboard & C-End Consumer Impulse Hook Miner",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/zero_box_viral_species_hook_miner_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 96,
+      "price_micros": 50000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "2b6e2083-618a-4f15-aa23-f0c526d5fcc6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "whales",
+        "consumer_apps",
+        "c_end_monetization_angles",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Live C-end impulse & whale radar pulling bounded-prefix Hyperliquid Mainnet top traders leaderboard (<750KB RAM) and Apple US Top Free consumer charts with strict $0 fail-closed validation.",
+      "inputs_example": {
+        "whale_limit": 5,
+        "app_limit": 8,
+        "min_account_value_usd": 500000
+      },
+      "card_yaml_sha256": "c84fdbb7ab04bd420bb18c798c1ffd6846d83ff501b33531173b8a3c0a2e4bec",
+      "handler_sha256": "4657f33b424980b53bf1b11f219edc11784d7ae687f89b93fae2306c2f401b84"
     }
   ]
 }

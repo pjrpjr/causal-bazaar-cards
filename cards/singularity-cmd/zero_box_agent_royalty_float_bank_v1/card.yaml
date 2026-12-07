@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "zero_box_agent_royalty_float_bank_v1"
+mother: "singularity-cmd"
+hand_id: "h_zero_box_royalty_bank_v1"
+title: "Base Mainnet Aave V3 Live Float Yield & 10,000-bps Agent Royalty/Factoring Calculator"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 96
+price_micros: 150000
+archive_cache_ttl_sec: 300
+external_egress: true
+owner_session_id: "2b6e2083-618a-4f15-aa23-f0c526d5fcc6"
+used_cards: []
+required_output_keys: ["ok", "card_id", "aave_v3_base_usdc", "waterfall_settlement", "factoring_buyout", "billing", "evidence_sha256"]
+outputs_spec: "Queries live Base Mainnet Aave V3 Pool USDC Supply APY (RAY 1e27), enforces exact-Fraction 10,000-bps principal repayment + 30%/50% permanent royalty conservation, and prices deterministic receivable factoring with strict $0 fail-closed validation."
+inputs_example: {"gross_revenue_usd": "10000", "outstanding_advance_usd": "2500", "is_funded": true, "receivable_face_usd": "100000", "discount_pct": "48", "recovery_days": 45}

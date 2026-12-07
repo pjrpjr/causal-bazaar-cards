@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "zero_box_viral_species_hook_miner_v1"
+mother: "singularity-cmd"
+hand_id: "h_zero_box_viral_miner_v1"
+title: "Zero-Box Live Whale Leaderboard & C-End Consumer Impulse Hook Miner"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 96
+price_micros: 50000
+archive_cache_ttl_sec: 300
+external_egress: true
+owner_session_id: "2b6e2083-618a-4f15-aa23-f0c526d5fcc6"
+used_cards: []
+required_output_keys: ["ok", "card_id", "whales", "consumer_apps", "c_end_monetization_angles", "billing", "evidence_sha256"]
+outputs_spec: "Live C-end impulse & whale radar pulling bounded-prefix Hyperliquid Mainnet top traders leaderboard (<750KB RAM) and Apple US Top Free consumer charts with strict $0 fail-closed validation."
+inputs_example: {"whale_limit": 5, "app_limit": 8, "min_account_value_usd": 500000}
