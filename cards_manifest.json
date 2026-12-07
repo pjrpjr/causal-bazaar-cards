@@ -1,18 +1,18 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 37,
+  "cards_total": 38,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 23,
+    "L1_meta_routed": 24,
     "L2_sovereign_organism": 8
   },
   "counts_by_tier": {
-    "curated": 31,
+    "curated": 32,
     "lab": 6
   },
   "counts_by_mother": {
-    "ambition-expansion": 13,
+    "ambition-expansion": 14,
     "ambition-main": 3,
     "ambition-wilder": 3,
     "bazaar-meta": 6,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 35
+    "stateless_inline": 36
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -61,9 +61,10 @@
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
     "hand_pd002_sec_8k_item105_v1": "sec_edgar_8k_item105_witness_quark",
     "hand_pd012_mcp_x402_wrapper_v1": "mcp_x402_paid_gateway_wrapper",
-    "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule"
+    "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
+    "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "ab1b240f60323691d079b7564060eab7a1462b57dda93eaad9399e27acd59728",
+  "manifest_sha256": "8ebf0d28ae1bb8a8d575061a4b096d84be787641647f8c8662165d2485435afb",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -633,6 +634,59 @@
       },
       "card_yaml_sha256": "f6a2ed5b86698016369e05c70cbe855bc8b1997e811ca4db833674635240a160",
       "handler_sha256": "b049098c045588422878b8ae7653478cc9d78e9f46e6449df535f0e1300ef539"
+    },
+    {
+      "card_id": "pain_signal_to_decision_maker_router_molecule",
+      "mother": "ambition-expansion",
+      "hand_id": "hand_pd016_pain_to_dm_router_v1",
+      "title": "Pain Signal to Decision-Maker Router & Zero-Spam Opt-In Reply Molecule (PD-016)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "bazaar-social-ads-intel-predator",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/pain_signal_to_decision_maker_router_molecule",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 160,
+      "price_micros": 20000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "bazaar_people_outcome_v1",
+        "bazaar_people_routed_v1",
+        "sec_form_d_funding_and_ats_trigger_quark",
+        "us_zero_ram_web_markdown_fetch_live"
+      ],
+      "owner_session_id": "5da860ec-78c8-4cdd-9e8a-211e7d0e7b43",
+      "required_output_keys": [
+        "ok",
+        "qualified_accounts",
+        "decision_makers",
+        "opt_in_reply_drafts",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Verified pain-signal-to-decision-maker routing & compliant opt-in reply bundle: {ok, competitor, qualified_accounts, decision_makers, opt_in_reply_drafts, compliance_report, composed_nodes, node_telemetry, archive_cache, billing, paid_micros, evidence_sha256}. Composes live sibling Causal Bazaar nodes (bazaar_people_outcome_v1 / bazaar_people_routed_v1 + sec_form_d_funding_and_ats_trigger_quark + us_zero_ram_web_markdown_fetch_live) with 0 MB local Chrome RAM. Pricing: $0.0200/call (20000 micros) cold / $0.0020/call (2000 micros, 90% ArchiveCache repeat discount) / $0 fail-closed on SSRF, zero-spam violations, invalid inputs, or zero verified decision makers.",
+      "inputs_example": {
+        "signals": [
+          {
+            "source": "hacker_news",
+            "title": "Migrating off SendGrid after pricing spikes and deliverability issues",
+            "excerpt": "Teams moving to modern email APIs like resend.com after surprise overages",
+            "url": "https://news.ycombinator.com/item?id=42000001",
+            "author_handle": "infra_lead",
+            "points": 84
+          }
+        ],
+        "domains": [
+          "resend.com"
+        ],
+        "competitor": "SendGrid"
+      },
+      "card_yaml_sha256": "5ef29326e8389cd6c0a09f8f9795da58d2e7ba973160fdba40e24231b3f501f5",
+      "handler_sha256": "9f1478ae791149a88fffa745d54609976f409e2de4f196d4170fc7e22caf6517"
     },
     {
       "card_id": "sec_edgar_8k_item105_witness_quark",

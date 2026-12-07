@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "pain_signal_to_decision_maker_router_molecule"
+mother: "ambition-expansion"
+hand_id: "hand_pd016_pain_to_dm_router_v1"
+title: "Pain Signal to Decision-Maker Router & Zero-Spam Opt-In Reply Molecule (PD-016)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "bazaar-social-ads-intel-predator"
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 160
+price_micros: 20000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "5da860ec-78c8-4cdd-9e8a-211e7d0e7b43"
+used_cards: ["bazaar_people_outcome_v1", "bazaar_people_routed_v1", "sec_form_d_funding_and_ats_trigger_quark", "us_zero_ram_web_markdown_fetch_live"]
+required_output_keys: ["ok", "qualified_accounts", "decision_makers", "opt_in_reply_drafts", "evidence_sha256"]
+outputs_spec: "Verified pain-signal-to-decision-maker routing & compliant opt-in reply bundle: {ok, competitor, qualified_accounts, decision_makers, opt_in_reply_drafts, compliance_report, composed_nodes, node_telemetry, archive_cache, billing, paid_micros, evidence_sha256}. Composes live sibling Causal Bazaar nodes (bazaar_people_outcome_v1 / bazaar_people_routed_v1 + sec_form_d_funding_and_ats_trigger_quark + us_zero_ram_web_markdown_fetch_live) with 0 MB local Chrome RAM. Pricing: $0.0200/call (20000 micros) cold / $0.0020/call (2000 micros, 90% ArchiveCache repeat discount) / $0 fail-closed on SSRF, zero-spam violations, invalid inputs, or zero verified decision makers."
+inputs_example: {"signals": [{"source": "hacker_news", "title": "Migrating off SendGrid after pricing spikes and deliverability issues", "excerpt": "Teams moving to modern email APIs like resend.com after surprise overages", "url": "https://news.ycombinator.com/item?id=42000001", "author_handle": "infra_lead", "points": 84}], "domains": ["resend.com"], "competitor": "SendGrid"}
