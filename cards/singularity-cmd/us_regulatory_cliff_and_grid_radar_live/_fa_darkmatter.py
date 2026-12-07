@@ -144,7 +144,7 @@ def _extract_sec_text_from_hit(hit: dict[str, Any], *, max_chars: int = 240_000)
         return "", ""
     filing_url = f"https://www.sec.gov/Archives/edgar/data/{cik_raw}/{adsh.replace('-', '')}/{fname}"
     try:
-        raw = _http_get_bytes(filing_url, headers={"User-Agent": _SEC_UA}, timeout=12.0, max_bytes=450_000)
+        raw = _http_get_bytes(filing_url, headers={"User-Agent": _SEC_UA}, timeout=14.0, max_bytes=1_200_000)
         txt = html.unescape(_TAG_RE.sub(" ", raw.decode("utf-8", errors="replace")))
         txt = re.sub(r"\s+", " ", txt)
         return filing_url, txt[:max_chars]
@@ -152,53 +152,189 @@ def _extract_sec_text_from_hit(hit: dict[str, Any], *, max_chars: int = 240_000)
         return filing_url, ""
 
 
+_ABBREV_DOT_RE = re.compile(
+    r"\b(U\.S|Inc|Corp|Co|Ltd|No|vs|approx|est|Jan|Feb|Mar|Apr|Aug|Sept|Sep|Oct|Nov|Dec)\.",
+    re.I,
+)
+_IEEPA_SENTENCE_ANCHOR_RE = re.compile(
+    r"(?:\bieepa\b|international emergency economic powers act|"
+    r"(?:tariff|duty|duties)\s+(?:refund|refunds|repayment|repayments|recovery|claims?)|"
+    r"refund\s+claims?\s+for\s+(?:ieepa\s+)?duties)",
+    re.I,
+)
+_IEEPA_BACKREF_RE = re.compile(r"\b(?:of this amount|of such refund|of these refunds|thereof)\b", re.I)
+_CUSTOMER_REFUND_RE = re.compile(
+    r"(?:customer\s+(?:tariff\s+)?refund|tariff\s+customer\s+repayment|refunds?\s+to\s+customers)",
+    re.I,
+)
+_NON_REFUND_METRIC_RE = re.compile(
+    r"(?:net\s+sales|pro\s+forma|working\s+capital|cash\s+and\s+cash\s+equivalents|"
+    r"share\s+repurchases|gross\s+profit\s+increased|interest\s+income|interest\s+earned|"
+    r"related\s+interest|free\s+cash\s+flow\s+of|cash\s+provided\s+by\s+operating\s+activities\s+of)",
+    re.I,
+)
+
+
+def _split_prose_sentences(text: str) -> list[str]:
+    """Split SEC HTML-stripped prose on bullet glyphs, tildes, footnote headers, and sentence boundaries."""
+    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
+    if not cleaned:
+        return []
+    masked = _ABBREV_DOT_RE.sub(lambda m: m.group(1) + "<DOT>", cleaned)
+    parts = re.split(
+        r"\s*[•◦●▪■·]\s+|\s*~\s+|(?<=[.!?])\s+(?=[A-Z0-9*\"“(\[\$])|\s+(?=\d{1,2}\.\s+[A-Z])",
+        masked,
+    )
+    return [p.replace("<DOT>", ".").strip() for p in parts if p.strip()]
+
+
+_DIRECT_REFUND_BEFORE_RE = re.compile(
+    r"(?:(?:ieepa|tariff|duty|duties)\s+(?:refunds?|claims?|benefits?|recover(?:y|ies)|repayments?)|"
+    r"refund\s+claims?|total\s+net\s+benefit\s+of\s+the\s+ieepa\s+tariff\s+refund|"
+    r"approval\s+for|pursuing\s+refunds?\s+of|received\s+(?:cash\s+refund\s+payments?\s+totaling|refunds?\s+(?:for|of).*?totaling)?|"
+    r"additional\s+refund\s+claims?\s+of|favorably\s+impacted\s+(?:adjusted\s+)?gross\s+profit\s+by|"
+    r"tariff\s+refund\s+receivable)\s*(?:of|for|was|were|by|to)?\s*(?:approximately\s+|approx\.?\s+)?$",
+    re.I,
+)
+_DIRECT_REFUND_AFTER_RE = re.compile(
+    r"^\s*(?:of|in|for|related\s+to)?\s*(?:net\s+|estimated\s+|total\s+)?"
+    r"(?:international\s+emergency\s+economic\s+powers\s+act|ieepa|tariff\s+refund|tariff\s+duty|"
+    r"duty\s+refund|duties\s+previously|related\s+to\s+refund\s+claims?)",
+    re.I,
+)
+_METRIC_TOTAL_BEFORE_RE = re.compile(
+    r"(?:net\s+sales|operating\s+income|adjusted\s+operating\s+income|gross\s+profit|net\s+income|"
+    r"adjusted\s+ebitda[¹1]?|ebitda|working\s+capital|cash\s+provided\s+by|free\s+cash\s+flow|"
+    r"operating\s+expenses|share\s+repurchases|compared\s+to)\s*"
+    r"(?:increased|decreased|grew|rose|fell|was|were|remained|of|to)?\s*(?:[0-9.]+%\s+to\s+)?$",
+    re.I,
+)
+
+
 def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
-    """Extract IEEPA refund claimed, factory-payable obligation, and snippet from SEC prose."""
-    low = text.lower()
-    anchor_pos = -1
-    for needle in ("ieepa", "international emergency economic powers act", "tariff refund"):
-        p = low.find(needle)
-        if p >= 0:
-            anchor_pos = p
-            break
-    if anchor_pos < 0:
-        return {"refund_usd": 0.0, "factory_usd": 0.0, "unbooked_usd": 0.0, "has_factory": 0, "snippet": ""}
+    """Sentence-level IEEPA parser: strictly isolates IEEPA clauses and emits None when absent."""
+    sentences = _split_prose_sentences(text)
+    if not sentences:
+        return {
+            "refund_claimed_usd": None,
+            "factory_payable_usd": None,
+            "unbooked_usd": None,
+            "customer_refund_usd": None,
+            "refund_usd": None,
+            "factory_usd": None,
+            "has_factory": 0,
+            "customer_refund_program_flag": 0,
+            "ieepa_sentence": "",
+            "snippet": "",
+        }
 
-    window = text[max(0, anchor_pos - 400): min(len(text), anchor_pos + 1800)]
-    wlow = window.lower()
-    has_factory = int(any(k in wlow for k in ("factory", "supplier", "vendor", "payable to", "manufacturing partner")))
-    amts: list[tuple[int, float, str, str]] = []
-    for m in _AMT_UNIT_RE.finditer(window):
-        val = _parse_usd_match(m.group(1), m.group(2))
-        if val >= 250_000.0 and val <= 50_000_000_000.0:
-            before = window[max(0, m.start() - 35): m.start()].lower()
-            after = window[m.end(): min(len(window), m.end() + 35)].lower()
-            amts.append((m.start(), val, before, after))
+    matched_sentences: list[str] = []
+    prev_was_ieepa = False
+    for sent in sentences:
+        is_ieepa = bool(_IEEPA_SENTENCE_ANCHOR_RE.search(sent))
+        if is_ieepa:
+            matched_sentences.append(sent)
+            prev_was_ieepa = True
+        elif prev_was_ieepa and _IEEPA_BACKREF_RE.search(sent):
+            matched_sentences.append(sent)
+            prev_was_ieepa = True
+        else:
+            prev_was_ieepa = False
 
-    refund_usd = 0.0
-    factory_usd = 0.0
-    unbooked_usd = 0.0
-    for _, val, before, after in amts:
-        clause_after = re.split(r"[,.;$]", after)[0]
-        clause_before = re.split(r"[,.;$]", before)[-1]
-        clause = f"{clause_before} {clause_after}"
-        if any(w in clause for w in ("payable to", "owed to", "factory", "supplier", "vendor", "partner")):
-            if val > factory_usd:
-                factory_usd = val
-        elif any(w in clause for w in ("unbooked", "not recognized", "not yet recorded", "not recorded")):
-            if val > unbooked_usd:
-                unbooked_usd = val
-        elif any(w in (before + " " + after) for w in ("refund", "claim", "ieepa", "tariff", "duty", "duties", "recovered", "paid")):
-            if val > refund_usd:
-                refund_usd = val
-    if refund_usd == 0.0 and amts:
-        refund_usd = max(v for _, v, _, _ in amts)
+    if not matched_sentences:
+        return {
+            "refund_claimed_usd": None,
+            "factory_payable_usd": None,
+            "unbooked_usd": None,
+            "customer_refund_usd": None,
+            "refund_usd": None,
+            "factory_usd": None,
+            "has_factory": 0,
+            "customer_refund_program_flag": 0,
+            "ieepa_sentence": "",
+            "snippet": "",
+        }
+
+    refund_claimed: float | None = None
+    factory_payable: float | None = None
+    unbooked_val: float | None = None
+    customer_refund_usd: float | None = None
+    has_factory = 0
+    customer_flag = 0
+    best_sentence = matched_sentences[0]
+
+    for sent in matched_sentences:
+        slow = sent.lower()
+        if any(k in slow for k in ("factory", "factories", "supplier", "suppliers", "vendor", "manufacturing partner", "payable to")):
+            has_factory = 1
+        if _CUSTOMER_REFUND_RE.search(sent):
+            customer_flag = 1
+
+        for m in _AMT_UNIT_RE.finditer(sent):
+            val = _parse_usd_match(m.group(1), m.group(2))
+            if val < 100_000.0 or val > 50_000_000_000.0:
+                continue
+
+            before_raw = sent[max(0, m.start() - 105): m.start()]
+            after_raw = sent[m.end(): min(len(sent), m.end() + 105)]
+            before = before_raw.lower()
+            after = after_raw.lower()
+            clause_before = re.split(r"[,;]", before)[-1]
+            clause_after = re.split(r"[,;]", after)[0]
+            local_clause = f"{clause_before} {clause_after}"
+
+            # Exclude interest-only, cash balance, or non-IEEPA baseline / metric totals
+            if re.search(r"^(?:\s+(?:of|in))?\s*(?:related\s+)?interest\b", after[:45]):
+                continue
+            if re.search(r"^\s+in\s+(?:cash|working\s+capital|debt|inventory)\b", after[:35]):
+                continue
+            if "excluding" in clause_before and "tariff" not in clause_after and "ieepa" not in clause_after:
+                continue
+            if _METRIC_TOTAL_BEFORE_RE.search(before[-65:]) and not _DIRECT_REFUND_AFTER_RE.search(after[:75]):
+                continue
+            # Also exclude "paid approximately $X in tariffs under the IEEPA" when classifying refund vs paid tariffs
+            is_tariffs_paid = bool(re.search(r"paid\s+(?:approximately\s+)?$", before[-30:]) and re.search(r"^\s+in\s+tariffs\b", after[:25]))
+
+            if any(w in local_clause for w in ("payable to", "owed to", "factory", "factories", "supplier", "suppliers", "vendor", "partner")):
+                if factory_payable is None or val > factory_payable:
+                    factory_payable = val
+                has_factory = 1
+            elif any(w in local_clause for w in ("unbooked", "not recognized", "not yet recorded", "not recorded", "unrecognized")):
+                if unbooked_val is None or val > unbooked_val:
+                    unbooked_val = val
+            elif _CUSTOMER_REFUND_RE.search(local_clause):
+                customer_flag = 1
+                if customer_refund_usd is None or val > customer_refund_usd:
+                    customer_refund_usd = val
+            elif not is_tariffs_paid and (
+                _DIRECT_REFUND_BEFORE_RE.search(before[-95:])
+                or _DIRECT_REFUND_AFTER_RE.search(after[:95])
+                or (
+                    "tariff refund" in local_clause
+                    or "ieepa" in local_clause
+                    or "duty refund" in local_clause
+                )
+            ):
+                # Extra guard against "Operating Income of $15.1 million, which include $3.2 million"
+                if re.search(r",\s*which\s+include", after[:30]) or re.search(r"(?:sales|income|ebitda|profit)\s+(?:of|to)\s*$", before[-35:]):
+                    if not _DIRECT_REFUND_AFTER_RE.search(after[:60]):
+                        continue
+                if refund_claimed is None or val > refund_claimed:
+                    refund_claimed = val
+                    best_sentence = sent
+
+    joined_snippet = " | ".join(matched_sentences)
     return {
-        "refund_usd": refund_usd,
-        "factory_usd": factory_usd,
-        "unbooked_usd": unbooked_usd,
+        "refund_claimed_usd": refund_claimed,
+        "factory_payable_usd": factory_payable,
+        "unbooked_usd": unbooked_val,
+        "customer_refund_usd": customer_refund_usd,
+        "refund_usd": refund_claimed,
+        "factory_usd": factory_payable,
         "has_factory": has_factory,
-        "snippet": window[:380],
+        "customer_refund_program_flag": customer_flag,
+        "ieepa_sentence": best_sentence[:500],
+        "snippet": joined_snippet[:420],
     }
 
 
@@ -234,7 +370,7 @@ def sweep_ieepa_clawback_residuals(store: _fa_store.VaultStore, cache_dir: Path)
             errors.append(f"efts_ieepa:{exc}")
 
     saved = 0
-    for adsh, hit in list(hits_map.items())[:22]:
+    for adsh, hit in list(hits_map.items())[:24]:
         src = hit.get("_source") or {}
         ciks = src.get("ciks") or [""]
         cik_pad = str(ciks[0] or "").zfill(10)
@@ -252,29 +388,45 @@ def sweep_ieepa_clawback_residuals(store: _fa_store.VaultStore, cache_dir: Path)
                 tkr = by_name[norm][0]
 
         filing_url, text = _extract_sec_text_from_hit(hit)
-        parsed = extract_ieepa_amounts_from_text(text) if text else {"refund_usd": 0.0, "factory_usd": 0.0, "unbooked_usd": 0.0, "has_factory": 0, "snippet": ""}
-        mcap = _fetch_nasdaq_market_cap(tkr, mcap_cache) if tkr else 0.0
-        refund_usd = float(parsed["refund_usd"])
-        ratio = round(refund_usd / mcap, 4) if (mcap > 0 and refund_usd > 0) else 0.0
+        parsed = extract_ieepa_amounts_from_text(text) if text else {
+            "refund_claimed_usd": None,
+            "factory_payable_usd": None,
+            "unbooked_usd": None,
+            "customer_refund_usd": None,
+            "has_factory": 0,
+            "customer_refund_program_flag": 0,
+            "ieepa_sentence": "",
+            "snippet": "",
+        }
+        mcap_val = _fetch_nasdaq_market_cap(tkr, mcap_cache) if tkr else 0.0
+        mcap: float | None = mcap_val if mcap_val > 0 else None
+        refund_usd: float | None = parsed.get("refund_claimed_usd")
+        ratio: float | None = round(refund_usd / mcap, 4) if (mcap is not None and mcap > 0 and refund_usd is not None and refund_usd > 0) else None
         store.conn.execute(
             """
             INSERT INTO ieepa_residuals(
                 adsh, ticker, entity_name, cik, form, file_date, refund_claimed_usd,
                 factory_payable_usd, unbooked_usd, market_cap_usd, refund_to_mcap_ratio,
-                has_factory_clause, snippet, filing_url, updated_at
-            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                has_factory_clause, customer_refund_program_flag, customer_refund_usd,
+                ieepa_sentence, snippet, filing_url, updated_at
+            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(adsh) DO UPDATE SET
               ticker=excluded.ticker, refund_claimed_usd=excluded.refund_claimed_usd,
               factory_payable_usd=excluded.factory_payable_usd, unbooked_usd=excluded.unbooked_usd,
               market_cap_usd=excluded.market_cap_usd, refund_to_mcap_ratio=excluded.refund_to_mcap_ratio,
-              has_factory_clause=excluded.has_factory_clause, snippet=excluded.snippet,
+              has_factory_clause=excluded.has_factory_clause,
+              customer_refund_program_flag=excluded.customer_refund_program_flag,
+              customer_refund_usd=excluded.customer_refund_usd,
+              ieepa_sentence=excluded.ieepa_sentence, snippet=excluded.snippet,
               filing_url=excluded.filing_url, updated_at=excluded.updated_at
             """,
             (
                 adsh, tkr, entity_name[:120], cik_pad, str(src.get("form") or ""),
-                str(src.get("file_date") or ""), refund_usd, float(parsed["factory_usd"]),
-                float(parsed["unbooked_usd"]), mcap, ratio, int(parsed["has_factory"]),
-                str(parsed["snippet"])[:380], filing_url, now,
+                str(src.get("file_date") or ""), refund_usd, parsed.get("factory_payable_usd"),
+                parsed.get("unbooked_usd"), mcap, ratio, int(parsed.get("has_factory") or 0),
+                int(parsed.get("customer_refund_program_flag") or 0), parsed.get("customer_refund_usd"),
+                str(parsed.get("ieepa_sentence") or "")[:500],
+                str(parsed.get("snippet") or "")[:420], filing_url, now,
             ),
         )
         saved += 1
@@ -552,11 +704,13 @@ def parse_tranbi_html(html_text: str) -> list[dict[str, Any]]:
             am = re.search(r"売却希望価格.*?([0-9,]+(?:億|万)?円|無料)", inner, re.S)
             ask_text = am.group(1) if am else ""
         ask_jpy = parse_japanese_yen_low(ask_text)
-        rev_jpy = parse_japanese_yen_low(kv.get("売上高") or "")
-        prof_jpy = parse_japanese_yen_low(kv.get("営業利益") or "")
+        rev_raw = parse_japanese_yen_low(kv.get("売上高") or "")
+        prof_raw = parse_japanese_yen_low(kv.get("営業利益") or "")
         if ask_jpy < 0:
             continue
-        mult = round(ask_jpy / prof_jpy, 2) if (prof_jpy > 0 and ask_jpy >= 0) else 99.0
+        rev_jpy: float | None = rev_raw if rev_raw >= 0 else None
+        prof_jpy: float | None = prof_raw if prof_raw > 0 else None
+        mult: float | None = round(ask_jpy / prof_jpy, 2) if (prof_jpy is not None and prof_jpy > 0 and ask_jpy >= 0) else None
         cat = kv.get("業種") or ""
         if not cat:
             cm = re.search(r"業種.*?<dd[^>]*>(.*?)</dd>", inner, re.S)
@@ -569,7 +723,7 @@ def parse_tranbi_html(html_text: str) -> list[dict[str, Any]]:
             "region": (kv.get("所在地") or "Japan")[:40],
             "ask_price_jpy": ask_jpy,
             "ask_price_usd": round(ask_jpy / 150.0, 2),
-            "revenue_jpy_low": max(0.0, rev_jpy),
+            "revenue_jpy_low": rev_jpy,
             "profit_jpy_low": prof_jpy,
             "profit_multiple": mult,
             "employees_text": (kv.get("従業員数") or "")[:40],
@@ -594,9 +748,11 @@ def parse_batonz_html(html_text: str) -> list[dict[str, Any]]:
         prof_m = re.search(r"営業利益\s*\|\s*([0-9,億万円〜～.]+|赤字)", flat)
         reg_m = re.search(r"地域\s*\|\s*([^|]+)", flat)
         cat_m = re.search(r"業種\s*\|\s*([^|]+)", flat)
-        rev_jpy = parse_japanese_yen_low(rev_m.group(1) if rev_m else "")
-        prof_jpy = parse_japanese_yen_low(prof_m.group(1) if prof_m else "")
-        mult = round(ask_jpy / prof_jpy, 2) if (prof_jpy > 0 and ask_jpy >= 0) else 99.0
+        rev_raw = parse_japanese_yen_low(rev_m.group(1) if rev_m else "")
+        prof_raw = parse_japanese_yen_low(prof_m.group(1) if prof_m else "")
+        rev_jpy: float | None = rev_raw if rev_raw >= 0 else None
+        prof_jpy: float | None = prof_raw if prof_raw > 0 else None
+        mult: float | None = round(ask_jpy / prof_jpy, 2) if (prof_jpy is not None and prof_jpy > 0 and ask_jpy >= 0) else None
         parts = [p.strip() for p in flat.split("|") if p.strip() and not p.strip().startswith(("NEW", "公開", "更新", "譲渡希望", "売上", "地域", "業種", "お気に入り", "専門家"))]
         title = " / ".join(parts[:2])[:140] or f"BATONZ Case {cid}"
         deals.append({
@@ -607,7 +763,7 @@ def parse_batonz_html(html_text: str) -> list[dict[str, Any]]:
             "region": (reg_m.group(1).strip() if reg_m else "Japan")[:40],
             "ask_price_jpy": ask_jpy,
             "ask_price_usd": round(ask_jpy / 150.0, 2),
-            "revenue_jpy_low": max(0.0, rev_jpy),
+            "revenue_jpy_low": rev_jpy,
             "profit_jpy_low": prof_jpy,
             "profit_multiple": mult,
             "employees_text": "",
@@ -655,7 +811,10 @@ def sweep_japan_ma_darkpool(store: _fa_store.VaultStore) -> dict[str, Any]:
             ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(deal_id) DO UPDATE SET
               ask_price_jpy=excluded.ask_price_jpy, ask_price_usd=excluded.ask_price_usd,
-              profit_multiple=excluded.profit_multiple, updated_at=excluded.updated_at
+              revenue_jpy_low=COALESCE(excluded.revenue_jpy_low, japan_ma_deals.revenue_jpy_low),
+              profit_jpy_low=COALESCE(excluded.profit_jpy_low, japan_ma_deals.profit_jpy_low),
+              profit_multiple=COALESCE(excluded.profit_multiple, japan_ma_deals.profit_multiple),
+              updated_at=excluded.updated_at
             """,
             (
                 d["deal_id"], d["source"], d["title_ja"], d["category"], d["region"],
