@@ -191,6 +191,7 @@ class CardRecord:
             "used_cards": list(self.used_cards),
             "owner_session_id": self.owner_session_id,
             "required_output_keys": list(self.required_output_keys),
+            "outputs_spec": self.outputs_spec,
             "handler_sha256": self.handler_sha256,
         }
 

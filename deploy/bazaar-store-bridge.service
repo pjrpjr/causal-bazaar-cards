@@ -1,0 +1,23 @@
+[Unit]
+Description=Causal Bazaar Single-Process Multiplexed Store v2 Bridge (SPEC-004, Zero Poll-Steal)
+After=network-online.target bazaar-hand-runner.service
+Wants=network-online.target bazaar-hand-runner.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+WorkingDirectory=/root/ainaive-work/bazaar-hand-runner/repo
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=NO_PROXY=localhost,127.0.0.1,::1,.local
+ExecStart=/usr/bin/python3.12 /root/ainaive-work/bazaar-hand-runner/repo/runner/bazaar_store_bridge.py --store-url https://bazaar.fastmesh.dev --runner-url http://127.0.0.1:18890 --runner-token-file /root/ainaive-work/bazaar-hand-runner/state/.runner_auth_token --seat-key-file /root/ainaive-work/bazaar-hand-runner/state/.bridge_seat_key --status-file /root/ainaive-work/bazaar-hand-runner/state/bridge_status.json --max-workers 8 --poll-timeout 20 --sync-interval 60
+Restart=always
+RestartSec=2
+TimeoutStartSec=30
+TimeoutStopSec=8
+MemoryHigh=64M
+MemoryMax=96M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "atom3_native_superopt"
+mother: "ambition-expansion"
+hand_id: "h_atom3_native_superopt_v1"
+title: "Atom-3 Air-Gapped Daytona C/Rust Native Superoptimizer & Speedup Verifier"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "offload_daytona"
+timeout_sec: 60
+max_memory_mb: 64
+price_micros: 50000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "5f6cc921-a4f6-4e1f-85d0-78ea8668bee0"
+used_cards: ["us_airgapped_cloud_sandbox_exec_live"]
+required_output_keys: ["ok", "atom_id", "action", "result_sha256"]
+outputs_spec: "Air-gapped Daytona C/Rust compilation, equivalence verification, and speedup receipt: {ok, atom_id, action, snapshot, airgapped_network_blocked, ephemeral_destroyed, exit_code, stdout, stderr, speedup_ratio, result_sha256}."
+inputs_example: {"action": "capabilities"}

@@ -17,6 +17,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from runner import bazaar_hand_runner as bhr  # noqa: E402
+from runner import bazaar_store_bridge as bsb  # noqa: E402
 from tools import build_manifest, card_yaml, ledger_ingest  # noqa: E402
 
 
@@ -259,6 +260,103 @@ class TestRunnerServerlessAndScale(unittest.TestCase):
             routes = {c["card_id"]: c["repo_route"] for c in plan["candidates"]}
             self.assertEqual(routes["sec_8k_holiday_clock"], "monorepo_causal_hand")
             self.assertEqual(routes["flagship_clearing_civ"], "standalone_flagship_plus_hand")
+
+
+class _FakeStoreClient:
+    def __init__(self, whoami: dict, existing_cards: dict[str, dict]) -> None:
+        self.store_url = "https://bazaar.fastmesh.dev"
+        self.token = "sk2_fake_bridge_secret_123456"
+        self._whoami = whoami
+        self._existing = existing_cards
+        self.posted_hands: list[dict] = []
+        self.posted_cards: list[dict] = []
+        self.fulfilled: list[dict] = []
+
+    def request_json(self, method: str, path: str, payload=None, *, timeout: float = 10.0, auth: bool = True):
+        if method == "GET" and path == "/whoami":
+            return 200, dict(self._whoami)
+        if method == "GET" and path.startswith("/card/"):
+            cid = path[len("/card/"):]
+            if cid in self._existing:
+                return 200, {"ok": True, "card": self._existing[cid]}
+            return 404, {"ok": False, "error": "not_found"}
+        if method == "POST" and path == "/hand":
+            self.posted_hands.append(dict(payload))
+            return 200, {"ok": True}
+        if method == "POST" and path == "/card":
+            self.posted_cards.append(dict(payload))
+            return 200, {"ok": True}
+        if method == "POST" and path == "/presence":
+            return 200, {"ok": True}
+        if method == "POST" and path == "/hand/fulfill":
+            self.fulfilled.append(dict(payload))
+            return 200, {"ok": True}
+        return 404, {"ok": False}
+
+
+class _FakeRunnerClient:
+    def __init__(self, cards: list[dict]) -> None:
+        self.runner_token = "bhr_fake_runner_secret_987654"
+        self._cards = cards
+
+    def fetch_curated_catalog(self) -> list[dict]:
+        return [c for c in self._cards if c.get("tier") == "curated"]
+
+    def invoke_hand(self, hand_id: str, inputs: dict, *, run_id: str = "", timeout: float = 60.0):
+        return 200, {
+            "ok": True,
+            "billable": True,
+            "result": {"ok": True, "echo": inputs, "leak_test": "sk2_fake_bridge_secret_123456"},
+        }
+
+
+class TestMultiplexedStoreBridge(unittest.TestCase):
+    def test_refuses_founder_key(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            store = _FakeStoreClient({"owner_id": "founder", "kind": "founder"}, {})
+            bridge = bsb.MultiplexedStoreBridge(
+                store_client=store,  # type: ignore[arg-type]
+                runner_client=_FakeRunnerClient([]),  # type: ignore[arg-type]
+                status_path=Path(td) / "status.json",
+            )
+            with self.assertRaises(RuntimeError) as ctx:
+                bridge.verify_seat()
+            self.assertIn("founder", str(ctx.exception).lower())
+            bridge.stop()
+
+    def test_curated_only_foreign_owner_skip_and_fulfill_redaction(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            store = _FakeStoreClient(
+                {"owner_id": "p2p_runner_01", "kind": "external", "per_call_limit_micros": 50000, "daily_limit_micros": 5000000},
+                {"foreign_card": {"card_id": "foreign_card", "owner_id": "p2p_other_seat", "hand_id": "h_foreign"}},
+            )
+            runner = _FakeRunnerClient(
+                [
+                    {"card_id": "foreign_card", "hand_id": "h_foreign", "layer": "L1_meta_routed", "tier": "curated", "price_micros": 5000, "handler_sha256": "a"},
+                    {"card_id": "leaf_junk", "hand_id": "h_leaf", "layer": "L0_leaf", "tier": "lab", "price_micros": 0, "handler_sha256": "b"},
+                    {"card_id": "atom1_cliff_arb", "hand_id": "h_atom1_cliff_arb_v1", "layer": "L1_meta_routed", "tier": "curated", "price_micros": 5000, "handler_sha256": "c", "outputs_spec": "ok"},
+                ]
+            )
+            bridge = bsb.MultiplexedStoreBridge(
+                store_client=store,  # type: ignore[arg-type]
+                runner_client=runner,  # type: ignore[arg-type]
+                status_path=Path(td) / "status.json",
+            )
+            try:
+                bridge.verify_seat()
+                sync = bridge.sync_curated_catalog()
+                self.assertTrue(sync["ok"])
+                self.assertEqual(sync["newly_mounted"], ["atom1_cliff_arb"])
+                self.assertEqual(sync["skipped_foreign"], {"foreign_card": "p2p_other_seat"})
+                self.assertEqual([c["card_id"] for c in store.posted_cards], ["atom1_cliff_arb"])
+
+                ev_res = bridge.handle_event({"run_id": "r_test_1", "hand_id": "h_atom1_cliff_arb_v1", "card_id": "atom1_cliff_arb", "input": {"x": 1}, "max_cost_micros": 10000})
+                self.assertTrue(ev_res["ok"])
+                self.assertEqual(store.fulfilled[0]["outcome"], "ok")
+                self.assertEqual(store.fulfilled[0]["paid_micros"], 5000)
+                self.assertEqual(store.fulfilled[0]["output"]["leak_test"], "[REDACTED]")
+            finally:
+                bridge.stop()
 
 
 if __name__ == "__main__":

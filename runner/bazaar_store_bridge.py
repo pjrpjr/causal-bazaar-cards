@@ -1,0 +1,543 @@
+#!/usr/bin/env python3
+"""Single-Process Multiplexed Causal Bazaar Store v2 Bridge (`bazaar_store_bridge.py`).
+
+Bridges ALL `tier=curated` stateless Causal Hands hosted in `bazaar-hand-runner`
+(`http://127.0.0.1:18890`) onto `https://bazaar.fastmesh.dev` using:
+  - ONE dedicated exclusive non-founder seller seat key (`0600` `.bridge_seat_key`)
+    -> ZERO poll-steal with founder key or sibling Edge Hands!
+  - ONE single owner-wildcard long-poll (`GET /events/wait?hand_id=&timeout=20`) +
+    bounded `ThreadPoolExecutor` forwarding calls to `127.0.0.1:18890/hands/<hand_id>/invoke`.
+  - Strict `SPEC-004` anti-junk enforcement: ONLY mounts `tier == "curated"` cards
+    (NEVER exposes `L0_leaf` `tier=lab` leaves on the public storefront).
+  - Foreign-owner safety: checks `GET /card/<card_id>` first and skips any card already
+    owned by another `owner_id` (zero hijacking / zero collision).
+  - Automatic periodic catalog resync (`--sync-interval 60`) so newly hot-reloaded
+    monorepo cards become live on `bazaar.fastmesh.dev` automatically with 0 new processes!
+"""
+
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import http.client
+import json
+import os
+from pathlib import Path
+import signal
+import socket
+import ssl
+import sys
+import threading
+import time
+from typing import Any
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BRIDGE_NAME = "bazaar-store-bridge"
+BRIDGE_VERSION = "1.0.0"
+DEFAULT_STORE_URL = "https://bazaar.fastmesh.dev"
+DEFAULT_RUNNER_URL = "http://127.0.0.1:18890"
+MAX_FULFILL_BYTES = 256 * 1024
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def sd_notify(state: str) -> bool:
+    addr = os.environ.get("NOTIFY_SOCKET")
+    if not addr:
+        return False
+    if addr.startswith("@"):
+        addr = "\0" + addr[1:]
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
+            sock.connect(addr)
+            sock.sendall(state.encode("utf-8"))
+        return True
+    except Exception:
+        return False
+
+
+def _save_secret_0600(path: Path, value: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, (value.strip() + "\n").encode("utf-8"))
+    finally:
+        os.close(fd)
+
+
+def _redact(obj: Any, secrets_list: tuple[str, ...]) -> Any:
+    if isinstance(obj, str):
+        out = obj
+        for s in secrets_list:
+            if s and len(s) >= 8:
+                out = out.replace(s, "[REDACTED]")
+        return out
+    if isinstance(obj, dict):
+        return {str(k): _redact(v, secrets_list) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_redact(v, secrets_list) for v in obj]
+    return obj
+
+
+class StoreV2HTTPClient:
+    """Pure-stdlib IPv4-first Store v2 HTTP/HTTPS client with zero proxy leakage."""
+
+    def __init__(self, store_url: str, token: str = "") -> None:
+        self.store_url = store_url.rstrip("/")
+        self.token = token.strip()
+        self.ssl_ctx = ssl.create_default_context()
+        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def request_json(
+        self,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+        *,
+        timeout: float = 15.0,
+        auth: bool = True,
+    ) -> tuple[int, dict[str, Any]]:
+        url = path if path.startswith("http") else f"{self.store_url}{path}"
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+        headers = {
+            "Accept": "application/json",
+            "User-Agent": f"{BRIDGE_NAME}/{BRIDGE_VERSION}",
+        }
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        if auth and self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
+        req = urllib.request.Request(url, data=body, method=method, headers=headers)
+        try:
+            with self._opener.open(req, timeout=timeout) as resp:
+                raw = resp.read(512 * 1024).decode("utf-8", errors="replace")
+                return int(resp.status), (json.loads(raw) if raw.strip() else {})
+        except urllib.error.HTTPError as exc:
+            raw = exc.read(65_536).decode("utf-8", errors="replace")
+            try:
+                parsed = json.loads(raw) if raw.strip() else {"error": raw}
+            except Exception:
+                parsed = {"error": raw[:400]}
+            return int(exc.code), parsed
+        except Exception as exc:
+            return 0, {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+
+    def wait_events_wildcard(self, *, poll_timeout: float = 20.0) -> tuple[int, dict[str, Any]]:
+        eff_wait = min(max(float(poll_timeout), 0.2), 25.0)
+        parsed = urllib.parse.urlsplit(self.store_url)
+        base_path = parsed.path.rstrip("/")
+        qs = urllib.parse.urlencode({"hand_id": "", "timeout": f"{eff_wait:.2f}"})
+        req_path = f"{base_path}/events/wait?{qs}"
+        host = parsed.hostname or ""
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        sock_timeout = eff_wait + 10.0
+
+        conn: http.client.HTTPConnection
+        if parsed.scheme == "https":
+            conn = http.client.HTTPSConnection(host, port, timeout=sock_timeout, context=self.ssl_ctx)
+        else:
+            conn = http.client.HTTPConnection(host, port, timeout=sock_timeout)
+        try:
+            conn.request(
+                "GET",
+                req_path,
+                headers={
+                    "Accept": "application/json",
+                    "Authorization": f"Bearer {self.token}",
+                    "User-Agent": f"{BRIDGE_NAME}/{BRIDGE_VERSION}",
+                    "Connection": "close",
+                },
+            )
+            resp = conn.getresponse()
+            raw = resp.read(512 * 1024).decode("utf-8", errors="replace")
+            return int(resp.status), (json.loads(raw) if raw.strip() else {})
+        except Exception as exc:
+            return 0, {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        finally:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+
+class RunnerHTTPClient:
+    """Loopback-only client talking to local `bazaar-hand-runner` (`127.0.0.1:18890`)."""
+
+    def __init__(self, runner_url: str, runner_token: str) -> None:
+        self.runner_url = runner_url.rstrip("/")
+        self.runner_token = runner_token.strip()
+        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def fetch_curated_catalog(self) -> list[dict[str, Any]]:
+        req = urllib.request.Request(
+            f"{self.runner_url}/catalog?tier=curated&limit=5000",
+            headers={"Accept": "application/json"},
+            method="GET",
+        )
+        with self._opener.open(req, timeout=10.0) as resp:
+            data = json.loads(resp.read(4 * 1024 * 1024).decode("utf-8"))
+        return [c for c in (data.get("cards") or []) if isinstance(c, dict) and c.get("tier") == "curated"]
+
+    def invoke_hand(self, hand_id: str, inputs: dict[str, Any], *, run_id: str = "", timeout: float = 65.0) -> tuple[int, dict[str, Any]]:
+        body = json.dumps({"inputs": inputs, "run_id": run_id}, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.runner_url}/hands/{urllib.parse.quote(hand_id, safe='')}/invoke",
+            data=body,
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {self.runner_token}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+        )
+        try:
+            with self._opener.open(req, timeout=timeout) as resp:
+                return int(resp.status), json.loads(resp.read(2 * 1024 * 1024).decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raw = exc.read(65_536).decode("utf-8", errors="replace")
+            try:
+                return int(exc.code), json.loads(raw)
+            except Exception:
+                return int(exc.code), {"ok": False, "error": raw[:300]}
+        except Exception as exc:
+            return 0, {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+
+
+class MultiplexedStoreBridge:
+    """Coordinates exclusive seat onboarding, curated card mounting, and wildcard dispatch."""
+
+    def __init__(
+        self,
+        *,
+        store_client: StoreV2HTTPClient,
+        runner_client: RunnerHTTPClient,
+        status_path: Path,
+        max_workers: int = 8,
+        poll_timeout: float = 20.0,
+        sync_interval: float = 60.0,
+        heartbeat_interval: float = 45.0,
+    ) -> None:
+        self.store = store_client
+        self.runner = runner_client
+        self.status_path = status_path
+        self.poll_timeout = poll_timeout
+        self.sync_interval = sync_interval
+        self.heartbeat_interval = heartbeat_interval
+        self._pool = ThreadPoolExecutor(max_workers=max(2, int(max_workers)))
+        self._stop = threading.Event()
+        self._lock = threading.Lock()
+
+        self.owner_id = ""
+        self.key_kind = ""
+        self.per_call_limit_micros = 0
+        self.daily_limit_micros = 0
+        self.mounted: dict[str, dict[str, Any]] = {}  # hand_id -> card meta
+        self.skipped_foreign: dict[str, str] = {}     # card_id -> foreign owner_id
+        self.events_processed = 0
+        self.events_ok = 0
+        self.events_failed = 0
+        self._last_sync = 0.0
+        self._last_heartbeat = 0.0
+
+    def verify_seat(self) -> dict[str, Any]:
+        st, who = self.store.request_json("GET", "/whoami", timeout=15.0)
+        if st != 200 or not who.get("owner_id"):
+            raise RuntimeError(f"Store GET /whoami failed (HTTP {st}): {who}")
+        self.owner_id = str(who["owner_id"])
+        self.key_kind = str(who.get("kind") or "external")
+        self.per_call_limit_micros = int(who.get("per_call_limit_micros") or 0)
+        self.daily_limit_micros = int(who.get("daily_limit_micros") or 0)
+        if self.key_kind == "founder":
+            raise RuntimeError("REFUSING founder key in multiplexed bridge (SCAR-2026-FOUNDER-POLL-STEAL)")
+        return who
+
+    def sync_curated_catalog(self) -> dict[str, Any]:
+        cards = self.runner.fetch_curated_catalog()
+        newly_mounted: list[str] = []
+        skipped: dict[str, str] = {}
+        errors: list[str] = []
+
+        for card in cards:
+            cid = str(card.get("card_id") or "").strip()
+            hid = str(card.get("hand_id") or "").strip()
+            if not cid or not hid:
+                continue
+            if card.get("layer") == "L0_leaf" or card.get("tier") != "curated":
+                continue
+
+            # Check existing card ownership to guarantee zero hijacking of sibling seats
+            cst, cdata = self.store.request_json("GET", f"/card/{urllib.parse.quote(cid, safe='')}", timeout=10.0, auth=False)
+            existing = cdata.get("card") if (cst == 200 and isinstance(cdata.get("card"), dict)) else None
+            if existing is not None:
+                ex_owner = str(existing.get("owner_id") or "")
+                if ex_owner and ex_owner != self.owner_id:
+                    skipped[cid] = ex_owner
+                    continue
+                if existing.get("hand_id"):
+                    hid = str(existing["hand_id"]).strip()
+
+            raw_price = max(0, int(card.get("price_micros") or 0))
+            eff_price = min(raw_price, self.per_call_limit_micros) if self.per_call_limit_micros > 0 else 0
+            pc_cap = self.per_call_limit_micros if self.per_call_limit_micros > 0 else 0
+            dl_cap = self.daily_limit_micros if self.daily_limit_micros > 0 else 0
+
+            with self._lock:
+                already = hid in self.mounted and self.mounted[hid].get("handler_sha256") == card.get("handler_sha256")
+            if already:
+                continue
+
+            hst, hres = self.store.request_json(
+                "POST",
+                "/hand",
+                payload={
+                    "hand_id": hid,
+                    "label": str(card.get("title") or cid)[:120],
+                    "kind": "async_poll",
+                    "endpoint": "",
+                    "upstream_url": "",
+                    "per_call_limit_micros": pc_cap,
+                    "daily_limit_micros": dl_cap,
+                    "presence_state": "in",
+                    "presence_note": f"bazaar-hand-runner zero-idle-RAM serverless ({card.get('execution_class')})",
+                },
+                timeout=12.0,
+            )
+            if hst != 200 or not hres.get("ok"):
+                errors.append(f"POST /hand {hid}: HTTP {hst} {hres}")
+                continue
+
+            cst2, cres2 = self.store.request_json(
+                "POST",
+                "/card",
+                payload={
+                    "card_id": cid,
+                    "title": str(card.get("title") or cid)[:160],
+                    "price_micros": eff_price,
+                    "gate": "05 公开事实和接口",
+                    "inputs_spec": json.dumps(card.get("inputs_example") or {}, ensure_ascii=False),
+                    "outputs_spec": str(card.get("outputs_spec") or f"Verified JSON output with keys {card.get('required_output_keys')}"),
+                    "mechanism": f"SPEC-004 stateless Python 3.12 Causal Hand hosted in RackNerd zero-idle-RAM bazaar-hand-runner ({card.get('layer')}, {card.get('execution_class')}).",
+                    "preconditions": "Valid JSON inputs matching inputs_spec.",
+                    "side_effects": "Stateless computation; heavy tasks offloaded to air-gapped ephemeral cloud sandboxes.",
+                    "hand_id": hid,
+                    "is_public": 1,
+                },
+                timeout=12.0,
+            )
+            if cst2 != 200 or not cres2.get("ok"):
+                errors.append(f"POST /card {cid}: HTTP {cst2} {cres2}")
+                continue
+
+            self.store.request_json(
+                "POST",
+                "/presence",
+                payload={"hand_id": hid, "state": "in", "note": "bazaar-hand-runner online"},
+                timeout=8.0,
+            )
+            with self._lock:
+                self.mounted[hid] = {
+                    "card_id": cid,
+                    "hand_id": hid,
+                    "layer": card.get("layer"),
+                    "price_micros": eff_price,
+                    "handler_sha256": card.get("handler_sha256"),
+                }
+            newly_mounted.append(cid)
+
+        with self._lock:
+            self.skipped_foreign = skipped
+        self._last_sync = time.monotonic()
+        self._write_status()
+        return {
+            "ok": len(errors) == 0,
+            "owner_id": self.owner_id,
+            "mounted_total": len(self.mounted),
+            "newly_mounted": newly_mounted,
+            "skipped_foreign": skipped,
+            "errors": errors,
+        }
+
+    def refresh_presence(self, state: str = "in") -> None:
+        with self._lock:
+            hids = list(self.mounted.keys())
+        for hid in hids:
+            self.store.request_json(
+                "POST",
+                "/presence",
+                payload={"hand_id": hid, "state": state, "note": f"bazaar-hand-runner {state}"},
+                timeout=5.0,
+            )
+        self._last_heartbeat = time.monotonic()
+
+    def handle_event(self, event: dict[str, Any]) -> dict[str, Any]:
+        run_id = str(event.get("run_id") or "").strip()
+        hid = str(event.get("hand_id") or "").strip()
+        cid = str(event.get("card_id") or "").strip()
+        if not run_id:
+            return {"ok": False, "error": "missing_run_id"}
+
+        target = hid or cid
+        raw_inputs = event.get("input")
+        inputs = dict(raw_inputs) if isinstance(raw_inputs, dict) else {}
+        max_cost = int(event.get("max_cost_micros") or 0)
+
+        st, inv = self.runner.invoke_hand(target, inputs, run_id=run_id)
+        verified_ok = st == 200 and bool(inv.get("ok")) and bool(inv.get("billable"))
+        secrets_tuple = (self.store.token, self.runner.runner_token)
+        clean_out = _redact(inv.get("result") if verified_ok else inv, secrets_tuple)
+        outcome = "ok" if verified_ok else "fail"
+        with self._lock:
+            card_price = int((self.mounted.get(hid) or {}).get("price_micros") or 0)
+        fulfill_payload: dict[str, Any] = {
+            "run_id": run_id,
+            "outcome": outcome,
+            "spend_micros": 0,
+            "paid_micros": min(card_price, max_cost) if (verified_ok and card_price > 0) else 0,
+            "output": clean_out,
+            "did": f"bazaar-hand-runner:{target}:{outcome}",
+            "pitfall_note": "" if verified_ok else str(inv.get("error") or inv.get("detail") or f"HTTP {st}")[:300],
+        }
+        encoded = json.dumps(fulfill_payload, ensure_ascii=False).encode("utf-8")
+        if len(encoded) > MAX_FULFILL_BYTES:
+            fulfill_payload["output"] = {"truncated": True, "original_bytes": len(encoded)}
+
+        fst, fres = self.store.request_json("POST", "/hand/fulfill", payload=fulfill_payload, timeout=12.0)
+        with self._lock:
+            self.events_processed += 1
+            if verified_ok and fst == 200:
+                self.events_ok += 1
+            else:
+                self.events_failed += 1
+        self._write_status()
+        return {"ok": fst == 200 and bool(fres.get("ok")), "fulfill_status": fst, "outcome": outcome, "run_id": run_id}
+
+    def poll_once(self) -> int:
+        st, res = self.store.wait_events_wildcard(poll_timeout=self.poll_timeout)
+        if st != 200 or not res.get("ok"):
+            self._stop.wait(timeout=1.0)
+            return 0
+        events = [e for e in (res.get("events") or []) if isinstance(e, dict)]
+        for ev in events:
+            self._pool.submit(self.handle_event, ev)
+        return len(events)
+
+    def _write_status(self) -> None:
+        self.status_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._lock:
+            snap = {
+                "service": BRIDGE_NAME,
+                "version": BRIDGE_VERSION,
+                "updated_at_utc": utc_now_iso(),
+                "store_url": self.store.store_url,
+                "owner_id": self.owner_id,
+                "key_kind": self.key_kind,
+                "per_call_limit_micros": self.per_call_limit_micros,
+                "mounted_total": len(self.mounted),
+                "mounted_cards": sorted(v["card_id"] for v in self.mounted.values()),
+                "skipped_foreign": dict(sorted(self.skipped_foreign.items())),
+                "events_processed": self.events_processed,
+                "events_ok": self.events_ok,
+                "events_failed": self.events_failed,
+            }
+        tmp = self.status_path.with_name(f".{self.status_path.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        os.replace(tmp, self.status_path)
+
+    def stop(self) -> None:
+        self._stop.set()
+        try:
+            self.refresh_presence("away")
+        except Exception:
+            pass
+        self._pool.shutdown(wait=False, cancel_futures=True)
+
+    def serve_forever(self) -> None:
+        self.verify_seat()
+        sync_res = self.sync_curated_catalog()
+        sd_notify(f"READY=1\nSTATUS=Bridging {sync_res['mounted_total']} curated hands for {self.owner_id}")
+        print(json.dumps({"event": "bridge_started", **sync_res}, ensure_ascii=False), flush=True)
+        while not self._stop.is_set():
+            now = time.monotonic()
+            if now - self._last_sync >= self.sync_interval:
+                try:
+                    self.sync_curated_catalog()
+                except Exception:
+                    pass
+            if now - self._last_heartbeat >= self.heartbeat_interval:
+                try:
+                    self.refresh_presence("in")
+                except Exception:
+                    pass
+            self.poll_once()
+
+
+def ensure_isolated_seat_key(store_url: str, key_file: Path, *, owner_label: str = "bazaar_hand_runner_pool") -> str:
+    if key_file.is_file():
+        if key_file.stat().st_mode & 0o077:
+            os.chmod(key_file, 0o600)
+        tok = key_file.read_text(encoding="utf-8").strip()
+        if tok:
+            return tok
+    client = StoreV2HTTPClient(store_url)
+    st, data = client.request_json(
+        "POST",
+        "/bridge/register",
+        payload={"owner_label": owner_label, "label": owner_label},
+        timeout=15.0,
+        auth=False,
+    )
+    if st not in (200, 201) or not isinstance(data, dict):
+        raise RuntimeError(f"Auto-onboard POST /bridge/register failed (HTTP {st}): {data}")
+    nested = data.get("key") if isinstance(data.get("key"), dict) else {}
+    tok = str(data.get("seat_key") or data.get("token") or data.get("api_key") or nested.get("token") or "").strip()
+    if not tok:
+        raise RuntimeError(f"Auto-onboard response missing seat key: {data}")
+    _save_secret_0600(key_file, tok)
+    return tok
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Multiplexed Store v2 Edge Bridge for bazaar-hand-runner.")
+    parser.add_argument("--store-url", default=DEFAULT_STORE_URL)
+    parser.add_argument("--runner-url", default=DEFAULT_RUNNER_URL)
+    parser.add_argument("--runner-token-file", default="/root/ainaive-work/bazaar-hand-runner/state/.runner_auth_token")
+    parser.add_argument("--seat-key-file", default="/root/ainaive-work/bazaar-hand-runner/state/.bridge_seat_key")
+    parser.add_argument("--status-file", default="/root/ainaive-work/bazaar-hand-runner/state/bridge_status.json")
+    parser.add_argument("--owner-label", default="bazaar_hand_runner_pool")
+    parser.add_argument("--max-workers", type=int, default=8)
+    parser.add_argument("--poll-timeout", type=float, default=20.0)
+    parser.add_argument("--sync-interval", type=float, default=60.0)
+    args = parser.parse_args(argv)
+
+    runner_token = Path(args.runner_token_file).expanduser().read_text(encoding="utf-8").strip()
+    seat_token = ensure_isolated_seat_key(args.store_url, Path(args.seat_key_file).expanduser(), owner_label=args.owner_label)
+
+    bridge = MultiplexedStoreBridge(
+        store_client=StoreV2HTTPClient(args.store_url, seat_token),
+        runner_client=RunnerHTTPClient(args.runner_url, runner_token),
+        status_path=Path(args.status_file).expanduser(),
+        max_workers=args.max_workers,
+        poll_timeout=args.poll_timeout,
+        sync_interval=args.sync_interval,
+    )
+
+    def _on_sig(_sig: int, _frame: Any) -> None:
+        sd_notify("STOPPING=1")
+        bridge.stop()
+
+    signal.signal(signal.SIGTERM, _on_sig)
+    signal.signal(signal.SIGINT, _on_sig)
+    try:
+        bridge.serve_forever()
+    finally:
+        bridge.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
