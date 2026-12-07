@@ -2334,10 +2334,13 @@ def execute_l2_outcome_engine(
             )
         out_inner = res.get("output") if isinstance(res.get("output"), dict) else res
         if not isinstance(out_inner, dict):
-            return {"raw": out_inner}
-        if not res.get("ok") and res.get("error") and "error" not in out_inner:
-            return {**out_inner, "error": res.get("error")}
-        return out_inner
+            return {"raw": out_inner, "http_status": res.get("http_status", 200)}
+        merged = dict(out_inner)
+        if "http_status" in res and "http_status" not in merged:
+            merged["http_status"] = res["http_status"]
+        if not res.get("ok") and res.get("error") and "error" not in merged:
+            merged["error"] = res.get("error")
+        return merged
 
     # Execute sibling Hypergraph nodes concurrently: L1 people + web markdown + TLS/DMARC witness + optional PD-015 quark
     l1_payload = {
@@ -2358,7 +2361,13 @@ def execute_l2_outcome_engine(
             if r.get("ok") or r.get("verified") or r.get("verified_contacts"):
                 return r
             err_s = str(r.get("error") or "")
-            if err_s in ("NO_SUBCARD_RAIL", "card not found", "card is currently offline") or err_s.startswith("HTTP_"):
+            http_st = int(r.get("http_status") or 0)
+            if (
+                http_st in (0, 404, 408, 409, 500, 502, 503, 504)
+                or err_s in ("NO_SUBCARD_RAIL", "card not found", "card is currently offline")
+                or err_s.startswith("HTTP_")
+                or any(tok in err_s for tok in ("TimeoutError", "RemoteDisconnected", "URLError", "timed out"))
+            ):
                 return execute_l1_routed(l1_payload, cache=active_cache, doh_query=doh_query, http_get=http_get, http_json=http_json, smtp_fn=smtp_fn)
             return r
         return execute_l1_routed(l1_payload, cache=active_cache, doh_query=doh_query, http_get=http_get, http_json=http_json, smtp_fn=smtp_fn)
