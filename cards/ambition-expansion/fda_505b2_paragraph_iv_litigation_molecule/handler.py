@@ -101,6 +101,16 @@ _ALLOWED_INPUT_KEYS = frozenset(
         "use_runner_tsa",
     }
 )
+# Causal Bazaar / MCP bridge framework-injected metadata keys (ignored during validation & cache keying)
+_FRAMEWORK_RESERVED_KEYS = frozenset(
+    {
+        "_max_price_micros",
+        "_estimated_usd",
+        "_idem_key",
+        "_trace_id",
+        "_caller_id",
+    }
+)
 
 _RUNNER_URL_DEFAULT = os.environ.get("BAZAAR_HAND_RUNNER_URL", "http://127.0.0.1:18890").rstrip("/")
 _RUNNER_TOKEN_CANDIDATES = (
@@ -2558,7 +2568,7 @@ def handle(inputs: Any, ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     if not isinstance(inputs, Mapping):
         return _fail("INVALID_INPUT_TYPE", f"Expected JSON object, got {type(inputs).__name__}.")
 
-    unknown = sorted(set(inputs.keys()) - _ALLOWED_INPUT_KEYS)
+    unknown = sorted(set(inputs.keys()) - _ALLOWED_INPUT_KEYS - _FRAMEWORK_RESERVED_KEYS)
     if unknown:
         return _fail("UNKNOWN_INPUT_KEYS", f"Disallowed input key(s): {', '.join(unknown[:8])}")
 
