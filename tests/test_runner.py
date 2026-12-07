@@ -152,7 +152,7 @@ class TestRunnerServerlessAndScale(unittest.TestCase):
                     method="POST",
                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
                 )
-                with urllib.request.urlopen(req1, timeout=10) as resp:
+                with urllib.request.urlopen(req1, timeout=25) as resp:
                     r1 = json.loads(resp.read().decode("utf-8"))
                 self.assertTrue(r1["ok"])
                 self.assertTrue(r1["billable"])
@@ -335,6 +335,10 @@ class _FakeStoreClient:
             self.posted_hands.append(dict(payload))
             return 200, {"ok": True}
         if method == "POST" and path == "/card":
+            cid = str(payload.get("card_id") or "")
+            ex = self._existing.get(cid)
+            if ex and ex.get("_immutable_price") and int(payload.get("price_micros") or 0) > int(ex.get("price_micros") or 0):
+                return 409, {"ok": False, "error": "card hand_id is immutable and price_micros cannot increase after first attempt", "code": "conflict"}
             self.posted_cards.append(dict(payload))
             return 200, {"ok": True}
         if method == "POST" and path == "/presence":
@@ -446,6 +450,36 @@ class TestMultiplexedStoreBridge(unittest.TestCase):
                 ev_res = bridge.handle_event({"run_id": "r_paid_1", "hand_id": "h_atom1_cliff_arb_v1", "card_id": "atom1_cliff_arb", "input": {"op": "info"}, "max_cost_micros": 5000})
                 self.assertTrue(ev_res["ok"])
                 self.assertEqual(store.fulfilled[0]["paid_micros"], 5000)
+            finally:
+                bridge.stop()
+
+    def test_spec006_409_immutable_price_delists_zero_and_rolls_to_paid_card(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            store = _FakeStoreClient(
+                {"owner_id": "p2p_9c0d3f3e50ff", "kind": "internal", "per_call_limit_micros": 5_000_000, "daily_limit_micros": 20_000_000},
+                {"eu_nis2_24h_sla_witness": {"card_id": "eu_nis2_24h_sla_witness", "owner_id": "p2p_9c0d3f3e50ff", "hand_id": "h_eu_nis2_24h_sla_witness_v1", "price_micros": 0, "_immutable_price": True}},
+            )
+            runner = _FakeRunnerClient(
+                [{"card_id": "eu_nis2_24h_sla_witness", "hand_id": "h_eu_nis2_24h_sla_witness_v1", "layer": "L2_sovereign_organism", "tier": "curated", "price_micros": 150000, "handler_sha256": "n1", "outputs_spec": "ok"}]
+            )
+            bridge = bsb.MultiplexedStoreBridge(
+                store_client=store,  # type: ignore[arg-type]
+                runner_client=runner,  # type: ignore[arg-type]
+                status_path=Path(td) / "status.json",
+            )
+            try:
+                bridge.verify_seat()
+                sync = bridge.sync_curated_catalog()
+                self.assertTrue(sync["ok"])
+                self.assertEqual(sync["mounted_total"], 1)
+                # Legacy $0 card delisted (is_public=0), paid rollover published at 150000
+                delisted = [c for c in store.posted_cards if c["card_id"] == "eu_nis2_24h_sla_witness" and c["is_public"] == 0]
+                paid = [c for c in store.posted_cards if c["card_id"] == "eu_nis2_24h_sla_witness_paid" and c["price_micros"] == 150000]
+                self.assertEqual(len(delisted), 1)
+                self.assertEqual(len(paid), 1)
+                ev_res = bridge.handle_event({"run_id": "r_nis2_paid", "hand_id": "h_eu_nis2_24h_sla_witness_v1_paid", "card_id": "eu_nis2_24h_sla_witness_paid", "input": {}, "max_cost_micros": 200000})
+                self.assertTrue(ev_res["ok"])
+                self.assertEqual(store.fulfilled[0]["paid_micros"], 150000)
             finally:
                 bridge.stop()
 

@@ -289,13 +289,15 @@ class MultiplexedStoreBridge:
             cst, cdata = self.store.request_json("GET", f"/card/{urllib.parse.quote(cid, safe='')}", timeout=10.0, auth=False)
             existing = cdata.get("card") if (cst == 200 and isinstance(cdata.get("card"), dict)) else None
             live_price: int | None = None
+            store_cid = cid
+            store_hid = hid
             if existing is not None:
                 ex_owner = str(existing.get("owner_id") or "")
                 if ex_owner and ex_owner != self.owner_id:
                     skipped[cid] = ex_owner
                     continue
                 if existing.get("hand_id"):
-                    hid = str(existing["hand_id"]).strip()
+                    store_hid = str(existing["hand_id"]).strip()
                 if existing.get("price_micros") is not None:
                     live_price = int(existing["price_micros"])
 
@@ -316,8 +318,17 @@ class MultiplexedStoreBridge:
             pc_cap = self.per_call_limit_micros if self.per_call_limit_micros > 0 else 0
             dl_cap = self.daily_limit_micros if self.daily_limit_micros > 0 else 0
 
+            # If we already rolled this card over to `<cid>_paid`, check that slot first
+            paid_hid = f"{hid}_paid"
             with self._lock:
-                prev = self.mounted.get(hid)
+                prev_paid = self.mounted.get(paid_hid)
+                if (
+                    prev_paid is not None
+                    and prev_paid.get("handler_sha256") == card.get("handler_sha256")
+                    and int(prev_paid.get("price_micros") or 0) == eff_price
+                ):
+                    continue
+                prev = self.mounted.get(store_hid)
                 already = (
                     prev is not None
                     and prev.get("handler_sha256") == card.get("handler_sha256")
@@ -327,67 +338,80 @@ class MultiplexedStoreBridge:
             if already:
                 continue
 
-            hst, hres = self.store.request_json(
-                "POST",
-                "/hand",
-                payload={
-                    "hand_id": hid,
-                    "label": str(card.get("title") or cid)[:120],
-                    "kind": "async_poll",
-                    "endpoint": "",
-                    "upstream_url": "",
-                    "per_call_limit_micros": pc_cap,
-                    "daily_limit_micros": dl_cap,
-                    "presence_state": "in",
-                    "presence_note": f"bazaar-hand-runner zero-idle-RAM serverless ({card.get('execution_class')})",
-                },
-                timeout=12.0,
-            )
-            if hst != 200 or not hres.get("ok"):
-                errors.append(f"POST /hand {hid}: HTTP {hst} {hres}")
+            def _register_pair(target_cid: str, target_hid: str, target_price: int, *, is_public: int = 1) -> tuple[bool, int, dict[str, Any]]:
+                hst, hres = self.store.request_json(
+                    "POST",
+                    "/hand",
+                    payload={
+                        "hand_id": target_hid,
+                        "label": str(card.get("title") or target_cid)[:120],
+                        "kind": "async_poll",
+                        "endpoint": "",
+                        "upstream_url": "",
+                        "per_call_limit_micros": pc_cap,
+                        "daily_limit_micros": dl_cap,
+                        "presence_state": "in" if is_public else "away",
+                        "presence_note": f"bazaar-hand-runner zero-idle-RAM serverless ({card.get('execution_class')})",
+                    },
+                    timeout=12.0,
+                )
+                if hst != 200 or not hres.get("ok"):
+                    return False, hst, {"step": "hand", "resp": hres}
+                cst2, cres2 = self.store.request_json(
+                    "POST",
+                    "/card",
+                    payload={
+                        "card_id": target_cid,
+                        "title": str(card.get("title") or target_cid)[:160],
+                        "price_micros": target_price,
+                        "gate": "05 公开事实和接口",
+                        "inputs_spec": json.dumps(card.get("inputs_example") or {}, ensure_ascii=False),
+                        "outputs_spec": str(card.get("outputs_spec") or f"Verified JSON output with keys {card.get('required_output_keys')}"),
+                        "mechanism": f"SPEC-004/006 stateless Python 3.12 Causal Hand hosted in RackNerd zero-idle-RAM bazaar-hand-runner ({card.get('layer')}, {card.get('execution_class')}).",
+                        "preconditions": "Valid JSON inputs matching inputs_spec.",
+                        "side_effects": "Stateless computation; heavy tasks offloaded to air-gapped ephemeral cloud sandboxes.",
+                        "hand_id": target_hid,
+                        "is_public": is_public,
+                    },
+                    timeout=12.0,
+                )
+                if cst2 != 200 or not cres2.get("ok"):
+                    return False, cst2, {"step": "card", "resp": cres2}
+                self.store.request_json(
+                    "POST",
+                    "/presence",
+                    payload={"hand_id": target_hid, "state": "in" if is_public else "away", "note": "bazaar-hand-runner online (paid x402)" if is_public else "delisted legacy $0 card (SPEC-006)"},
+                    timeout=8.0,
+                )
+                return True, 200, cres2
+
+            ok_reg, reg_st, reg_detail = _register_pair(store_cid, store_hid, eff_price, is_public=1)
+            if not ok_reg:
+                err_txt = str((reg_detail.get("resp") or {}).get("error") or "")
+                # Kernel immutable-price law: if legacy $0 card already had attempts, delist it & publish `<cid>_paid`!
+                if reg_st == 409 and "price_micros" in err_txt and live_price == 0 and eff_price > 0:
+                    _register_pair(store_cid, store_hid, 0, is_public=0)
+                    store_cid = f"{cid}_paid"
+                    store_hid = paid_hid
+                    ok_reg, reg_st, reg_detail = _register_pair(store_cid, store_hid, eff_price, is_public=1)
+            if not ok_reg:
+                errors.append(f"POST /{reg_detail.get('step')} {store_cid}: HTTP {reg_st} {reg_detail.get('resp')}")
                 continue
 
-            cst2, cres2 = self.store.request_json(
-                "POST",
-                "/card",
-                payload={
-                    "card_id": cid,
-                    "title": str(card.get("title") or cid)[:160],
-                    "price_micros": eff_price,
-                    "gate": "05 公开事实和接口",
-                    "inputs_spec": json.dumps(card.get("inputs_example") or {}, ensure_ascii=False),
-                    "outputs_spec": str(card.get("outputs_spec") or f"Verified JSON output with keys {card.get('required_output_keys')}"),
-                    "mechanism": f"SPEC-004/006 stateless Python 3.12 Causal Hand hosted in RackNerd zero-idle-RAM bazaar-hand-runner ({card.get('layer')}, {card.get('execution_class')}).",
-                    "preconditions": "Valid JSON inputs matching inputs_spec.",
-                    "side_effects": "Stateless computation; heavy tasks offloaded to air-gapped ephemeral cloud sandboxes.",
-                    "hand_id": hid,
-                    "is_public": 1,
-                },
-                timeout=12.0,
-            )
-            if cst2 != 200 or not cres2.get("ok"):
-                errors.append(f"POST /card {cid}: HTTP {cst2} {cres2}")
-                continue
-
-            self.store.request_json(
-                "POST",
-                "/presence",
-                payload={"hand_id": hid, "state": "in", "note": "bazaar-hand-runner online (paid x402)"},
-                timeout=8.0,
-            )
             with self._lock:
-                was_mounted = hid in self.mounted
-                self.mounted[hid] = {
-                    "card_id": cid,
-                    "hand_id": hid,
+                was_mounted = store_hid in self.mounted
+                self.mounted[store_hid] = {
+                    "card_id": store_cid,
+                    "runner_card_id": cid,
+                    "hand_id": store_hid,
                     "layer": card.get("layer"),
                     "price_micros": eff_price,
                     "handler_sha256": card.get("handler_sha256"),
                 }
             if was_mounted or (live_price is not None and live_price != eff_price):
-                repriced.append(cid)
+                repriced.append(store_cid)
             else:
-                newly_mounted.append(cid)
+                newly_mounted.append(store_cid)
 
         with self._lock:
             self.skipped_foreign = skipped
@@ -433,7 +457,9 @@ class MultiplexedStoreBridge:
         if not run_id:
             return {"ok": False, "error": "missing_run_id"}
 
-        target = hid or cid
+        with self._lock:
+            meta = dict(self.mounted.get(hid) or {})
+        target = str(meta.get("runner_card_id") or hid or cid)
         raw_inputs = event.get("input")
         inputs = dict(raw_inputs) if isinstance(raw_inputs, dict) else {}
         max_cost = int(event.get("max_cost_micros") or 0)
@@ -443,8 +469,7 @@ class MultiplexedStoreBridge:
         secrets_tuple = (self.store.token, self.runner.runner_token)
         clean_out = _redact(inv.get("result") if verified_ok else inv, secrets_tuple)
         outcome = "ok" if verified_ok else "fail"
-        with self._lock:
-            card_price = int((self.mounted.get(hid) or {}).get("price_micros") or 0)
+        card_price = int(meta.get("price_micros") or 0)
         if verified_ok and card_price > 0:
             # ArchiveCache 10% repeat-hit pricing on verified cache hits; 100% on cold verified execution
             charge = max(1, card_price // 10) if bool(inv.get("cache_hit", False)) else card_price
