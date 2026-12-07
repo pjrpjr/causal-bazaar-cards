@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "fork_any_saas_live_deployer_v2"
+mother: "ambition-wilder"
+hand_id: "h_fork_saas_deployer_v2"
+title: "Fork-Any-SaaS V2 Live Cleanroom Micro-App & GitHub Pages HTTP 200 Deployer"
+version: "2.1.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 120
+max_memory_mb: 96
+price_micros: 350000
+archive_cache_ttl_sec: 900
+external_egress: true
+owner_session_id: "5737b5c1-24e0-46f2-a61f-9f330776635a"
+used_cards: []
+required_output_keys: ["ok", "deployed_url", "verified_http_status", "receipt_sha256"]
+outputs_spec: "Audits target SaaS domain, generates standalone cleanroom micro-app + llms.txt + x402 checkout hook, deploys live to GitHub Pages, and verifies HTTP 200 deployed_url."
+inputs_example: {"target_url": "https://www.firecrawl.dev", "slug": "firecrawl-cleanroom-v2"}
