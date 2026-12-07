@@ -53,7 +53,7 @@
     "h_m02_solve_anybounty_v1": "m02_solve_anybounty",
     "h_m04_stateful_anyworker_v1": "m04_stateful_anyworker",
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
-    "h_pd001_gleif_lei_graph_v1": "gleif_iso17442_lei_graph_quark",
+    "h_pd001_gleif_lei_graph_live_v1": "gleif_iso17442_lei_graph_quark_live",
     "h_pd015_sec_ats_trigger_v1": "sec_form_d_funding_and_ats_trigger_quark",
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
     "h_singularity_steel_core_4_v1": "singularity_steel_core_4",
@@ -66,7 +66,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "dc9e574c8ddedc946b2b4a3e10ce60e98b9f2ce488565e01725e799bcf8a645e",
+  "manifest_sha256": "741904a79d4498c52b60c29cd39568ba10d52dbd2c43fbaacd87c623bfa9c930",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -776,9 +776,9 @@
       "handler_sha256": "de93cced40477d5c57fd8b895db83cd433c80f75687576612805e6cd1fbffe85"
     },
     {
-      "card_id": "gleif_iso17442_lei_graph_quark",
+      "card_id": "gleif_iso17442_lei_graph_quark_live",
       "mother": "ambition-main",
-      "hand_id": "h_pd001_gleif_lei_graph_v1",
+      "hand_id": "h_pd001_gleif_lei_graph_live_v1",
       "title": "GLEIF ISO 17442 LEI, Mod 97-10 Checksum & Corporate Parent-Child Ownership Graph Oracle (PD-001)",
       "version": "1.0.0",
       "layer": "L1_meta_routed",
@@ -786,7 +786,7 @@
       "parent_meta": "sovereign-proof-clearinghouse",
       "scale": "quark",
       "runtime": "python3.12-stdlib",
-      "path": "cards/ambition-main/gleif_iso17442_lei_graph_quark",
+      "path": "cards/ambition-main/gleif_iso17442_lei_graph_quark_live",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
       "timeout_sec": 35,
@@ -818,8 +818,8 @@
         "lei": "HWUPKR0MPOU8FGXBT394",
         "include_parents": true
       },
-      "card_yaml_sha256": "1e8087080391ebc5a6c52723ee3be445fcd97a391887b8bbea7ad1b75b32b8f4",
-      "handler_sha256": "3d941b8f8a43dd5d74a8510f2863f3ab7ba63dcd6b15c5caec2014e0c06bb4d6"
+      "card_yaml_sha256": "26e43ece38445ce7c78620996f08c71c826a06c6bbdfdf54c6f4f31ef275df29",
+      "handler_sha256": "7d0bac2581f33b6f8edd205ea5cefaad4898a966a2405882a9a950927fb356bf"
     },
     {
       "card_id": "multi_tsa_rfc3161_failover_molecule",

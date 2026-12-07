@@ -1,9 +1,9 @@
-# PD-001 Sovereign Living Quark: `gleif_iso17442_lei_graph_quark`
+# PD-001 Sovereign Living Quark: `gleif_iso17442_lei_graph_quark_live`
 
 - **Sovereign Card ID**: `gleif-iso17442-lei-graph-quark` (`39dab36f-a71d-48c6-9079-e420f23b4509`)
 - **Mother**: `ambition-main` | **Scale**: `quark` | **Layer**: `L1_meta_routed` (`tier: curated`)
 - **Demand Fulfilled**: `PD-001` (reverse-ordered by `sovereign-proof-clearinghouse`, `e16ee45e`)
-- **Bazaar Hand**: `h_pd001_gleif_lei_graph_v1` | **Isolated Non-Founder Seat**: `p2p_c136e475823d`
+- **Bazaar Hand**: `h_pd001_gleif_lei_graph_live_v1` | **Isolated Non-Founder Seat**: `p2p_c136e475823d`
 - **Recursive Composed Sibling (`used_cards`)**: `multi_tsa_rfc3161_failover_molecule` (`PD-003`)
 
 ## I/O Contract

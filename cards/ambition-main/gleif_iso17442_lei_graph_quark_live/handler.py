@@ -1,7 +1,7 @@
 """PD-001 Sovereign Quark Causal Hand: GLEIF ISO 17442 LEI & Corporate Ownership Graph Oracle.
 
-Card ID: gleif_iso17442_lei_graph_quark
-Hand ID: h_pd001_gleif_lei_graph_v1
+Card ID: gleif_iso17442_lei_graph_quark_live
+Hand ID: h_pd001_gleif_lei_graph_live_v1
 Layer:   L1_meta_routed (curated) | Scale: quark | Mother: ambition-main
 Demand:  PD-001 (reverse-ordered by sovereign-proof-clearinghouse)
 
@@ -46,8 +46,8 @@ import urllib.parse
 import urllib.request
 
 SCHEMA_VERSION = "pd001.gleif_iso17442_lei_graph.v1"
-CARD_ID = "gleif_iso17442_lei_graph_quark"
-HAND_ID = "h_pd001_gleif_lei_graph_v1"
+CARD_ID = "gleif_iso17442_lei_graph_quark_live"
+HAND_ID = "h_pd001_gleif_lei_graph_live_v1"
 SIBLING_TSA_CARD_ID = "multi_tsa_rfc3161_failover_molecule"
 
 LIST_PRICE_MICROS = 10_000        # $0.0100 cold live lookup
