@@ -59,8 +59,16 @@ FTA_TERRITORIES: dict[str, frozenset[str]] = {
     "MA": frozenset({"US", "MA"}),
 }
 _CH99_COUNTRY_PATTERNS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
+    (re.compile(r"\bhong\s+kong\b", re.I), frozenset({"HK"})),
     (re.compile(r"\b(?:people'?s\s+republic\s+of\s+)?china\b", re.I), frozenset({"CN"})),
-    (re.compile(r"\bmember\s+nations?\s+of\s+the\s+european\s+union\b|\beuropean\s+union\b", re.I), EU27_ISO2),
+    (
+        re.compile(
+            r"\bmember\s+(?:nations?|states?)\s+of\s+the\s+european\s+union\b"
+            r"|\beuropean\s+union(?:\s+member\s+country)?\b",
+            re.I,
+        ),
+        EU27_ISO2,
+    ),
     (re.compile(r"\bunited\s+kingdom\b", re.I), frozenset({"GB"})),
     (re.compile(r"\bsouth\s+korea\b|\brepublic\s+of\s+korea\b", re.I), frozenset({"KR"})),
     (re.compile(r"\bjapan\b", re.I), frozenset({"JP"})),
@@ -70,6 +78,14 @@ _CH99_COUNTRY_PATTERNS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
     (re.compile(r"\bmexico\b", re.I), frozenset({"MX"})),
     (re.compile(r"\bcanada\b", re.I), frozenset({"CA"})),
     (re.compile(r"\brussia(?:n\s+federation)?\b", re.I), frozenset({"RU"})),
+    (re.compile(r"\bvietnam\b", re.I), frozenset({"VN"})),
+    (re.compile(r"\bsingapore\b", re.I), frozenset({"SG"})),
+    (re.compile(r"\bmalaysia\b", re.I), frozenset({"MY"})),
+    (re.compile(r"\bthailand\b", re.I), frozenset({"TH"})),
+    (re.compile(r"\bindonesia\b", re.I), frozenset({"ID"})),
+    (re.compile(r"\bindia\b", re.I), frozenset({"IN"})),
+    (re.compile(r"\bbrazil\b", re.I), frozenset({"BR"})),
+    (re.compile(r"\baustralia\b", re.I), frozenset({"AU"})),
 )
 USITC_SPECIAL_SYMBOL_TO_ISO2: dict[str, frozenset[str]] = {
     "S": frozenset({"MX", "CA"}),
@@ -170,7 +186,20 @@ def parse_ch99_incremental_rate(raw_rate: Any) -> Fraction | None:
     return parse_ch99_rate_details(raw_rate)["ad_valorem_rate"]
 
 
-def classify_ch99_entry(htsno: str, description: str, general_raw: Any, special_raw: Any = "", primary_hts8: str = "") -> dict[str, Any]:
+def classify_ch99_entry(
+    htsno: str,
+    description: str,
+    general_raw: Any,
+    special_raw: Any = "",
+    primary_hts8: str = "",
+    *,
+    exempt_countries: Sequence[str] = (),
+    note_ref: str = "",
+    effective_status: str = "active",
+    conditional_end_use: bool = False,
+    conditional_note: str = "",
+    matches_primary_override: bool | None = None,
+) -> dict[str, Any]:
     digits = normalize_hts(htsno)
     gen_det = parse_ch99_rate_details(general_raw)
     spec_det = parse_ch99_rate_details(special_raw)
@@ -179,73 +208,140 @@ def classify_ch99_entry(htsno: str, description: str, general_raw: Any, special_
     applies_to_special = bool((spec_rate is not None and spec_rate > 0) or spec_det["specific_duty_text"])
 
     p = normalize_hts(primary_hts8)
-    cited = [normalize_hts(t) for t in re.findall(r"\b\d{4}\.\d{2}(?:\.\d{2}(?:\.\d{2})?)?\b", description)]
-    non_ch99_cited = [c for c in cited if not c.startswith("99")]
-    matches_primary = True if (len(p) < 4 or not non_ch99_cited) else any(p.startswith(c) or c.startswith(p) for c in non_ch99_cited)
+    if matches_primary_override is not None:
+        matches_primary = bool(matches_primary_override)
+    else:
+        cited = [normalize_hts(t) for t in re.findall(r"\b\d{4}\.\d{2}(?:\.\d{2}(?:\.\d{2})?)?\b", description)]
+        non_ch99_cited = [c for c in cited if not c.startswith("99")]
+        matches_primary = True if (len(p) < 4 or not non_ch99_cited) else any(p.startswith(c) or c.startswith(p) for c in non_ch99_cited)
 
     named_iso2: set[str] = set()
-    m_prod = re.search(r"\b(?:articles?\s+)?(?:that\s+are\s+)?(?:the\s+)?products?\s+of\s+([^;]+)", description, re.I)
+    m_prod = re.search(r"\b(?:articles?\s+)?(?:that\s+are\s+)?(?:the\s+)?products?\s+of\s+([^;.\n]+)", description, re.I)
+    if not m_prod:
+        m_prod = re.search(r"\b(?:vehicles|trucks|parts|articles)\s+of\s+(?:the\s+)?([A-Z][^,;.\n]+)", description)
     if m_prod:
-        clause = m_prod.group(1)
+        clause = re.split(
+            r"\b(?:as\s+provided|as\s+specified|with\s+an\s+ad\s+valorem|classified\s+in|except\b)",
+            m_prod.group(1),
+            maxsplit=1,
+            flags=re.I,
+        )[0]
         for pat, iso_set in _CH99_COUNTRY_PATTERNS:
             if pat.search(clause):
                 named_iso2.update(iso_set)
+        if "HK" in named_iso2 and re.search(r"\bhong\s+kong\s*,\s*china\b", clause, re.I) and not re.search(r"\bchina\s+and\s+hong\s+kong\b", clause, re.I):
+            named_iso2.discard("CN")
 
+    exempt_set = tuple(sorted({str(c).strip().upper() for c in exempt_countries if str(c).strip()}))
     is_9902 = digits.startswith("9902")
-    is_301 = digits.startswith("990388")
-    is_232 = digits.startswith(("990380", "990381", "990385"))
+    is_301_88 = digits.startswith("990388")
+    is_301_91 = digits.startswith(("990391", "990392"))
+    is_301_note52 = digits.startswith("990305") and len(digits) >= 8 and 20 <= int(digits[6:8]) <= 84
+    is_301_br50 = digits.startswith("990305") and len(digits) >= 8 and 1 <= int(digits[6:8]) <= 9
+    is_232 = digits.startswith(("990380", "990381", "990382", "990385", "990394", "990374", "990376", "990379"))
     is_201 = digits.startswith("990345")
     is_jp5 = digits.startswith("990341")
-    is_ieepa = digits.startswith(("990301", "990302"))
+    is_ru30 = digits.startswith("990390")
+    is_ieepa = digits.startswith(("990301", "990302", "990303"))
     has_duty = bool((rate_frac is not None and rate_frac > 0) or gen_det["specific_duty_text"])
+    is_active = effective_status == "active"
 
     if is_9902:
-        pclass, scope, scoped, db_elig, ftz_pf, is_surch = "MTB_9902_SUSPENSION", "NONE", (), False, False, False
-    elif is_301:
-        pclass, scope, scoped, db_elig, ftz_pf, is_surch = "SECTION_301_CHINA", "CN_ONLY", ("CN",), True, True, has_duty
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = "MTB_9902_SUSPENSION", "NONE", "NONE", (), False, False, False
+    elif is_301_88 or is_301_91:
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = "SECTION_301_CHINA", "SECTION_301_CN", "CN_ONLY", ("CN",), True, True, has_duty and is_active
+    elif is_301_note52:
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
+            "SECTION_301_NOTE52_COUNTRY", "SECTION_301_NOTE52",
+            "COUNTRY_SPECIFIC" if named_iso2 else "PROCLAMATION_SCOPED",
+            tuple(sorted(named_iso2)), True, True, has_duty and is_active,
+        )
+    elif is_301_br50:
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
+            "SECTION_301_BRAZIL_NOTE50", "SECTION_301_COUNTRY", "COUNTRY_SPECIFIC",
+            tuple(sorted(named_iso2)) if named_iso2 else ("BR",), True, True, has_duty and is_active,
+        )
     elif is_232:
-        pclass, scope, scoped, db_elig, ftz_pf, is_surch = (
-            "SECTION_232_NATIONAL_SECURITY", "COUNTRY_SPECIFIC" if named_iso2 else "GLOBAL",
-            tuple(sorted(named_iso2)), False, True, has_duty,
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
+            "SECTION_232_NATIONAL_SECURITY", "SECTION_232",
+            "COUNTRY_SPECIFIC" if named_iso2 else "GLOBAL",
+            tuple(sorted(named_iso2)), False, True, has_duty and is_active,
         )
     elif is_jp5:
-        pclass, scope, scoped, db_elig, ftz_pf, is_surch = (
-            "SUBCHAPTER_III_NOTE5_JAPAN", "COUNTRY_SPECIFIC",
-            tuple(sorted(named_iso2)) if named_iso2 else ("JP",), False, False, has_duty,
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
+            "SUBCHAPTER_III_NOTE5_JAPAN", "COUNTRY_SANCTION", "COUNTRY_SPECIFIC",
+            tuple(sorted(named_iso2)) if named_iso2 else ("JP",), False, False, has_duty and is_active,
+        )
+    elif is_ru30:
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
+            "RUSSIA_COLUMN2_NOTE30", "COUNTRY_SANCTION", "COUNTRY_SPECIFIC",
+            tuple(sorted(named_iso2)) if named_iso2 else ("RU",), False, True, has_duty and is_active,
         )
     elif is_201:
-        pclass, scope, scoped, db_elig, ftz_pf, is_surch = (
-            "SECTION_201_OR_NOTE42_SAFEGUARD", "COUNTRY_SPECIFIC" if named_iso2 else "GLOBAL",
-            tuple(sorted(named_iso2)), True, True, has_duty,
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
+            "SECTION_201_OR_NOTE42_SAFEGUARD", "SECTION_201_NOTE42",
+            "COUNTRY_SPECIFIC" if named_iso2 else "GLOBAL",
+            tuple(sorted(named_iso2)), True, True, has_duty and is_active,
         )
     elif is_ieepa:
-        pclass, scope, scoped, db_elig, ftz_pf, is_surch = (
-            "IEEPA_OR_RECIPROCAL_PROCLAMATION", "COUNTRY_SPECIFIC" if named_iso2 else "PROCLAMATION_SCOPED",
-            tuple(sorted(named_iso2)), False, True, has_duty,
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
+            "IEEPA_OR_RECIPROCAL_PROCLAMATION", "IEEPA_RECIPROCAL",
+            "COUNTRY_SPECIFIC" if named_iso2 else "PROCLAMATION_SCOPED",
+            tuple(sorted(named_iso2)), False, True, has_duty and is_active,
         )
     else:
-        pclass = "OTHER_CH99_PROCLAMATION"
+        pclass, sgroup = "OTHER_CH99_PROCLAMATION", "OTHER_CH99"
         scope = "COUNTRY_SPECIFIC" if named_iso2 else ("GLOBAL" if applies_to_special else "PROCLAMATION_SCOPED")
-        scoped, db_elig, ftz_pf, is_surch = tuple(sorted(named_iso2)), False, True, has_duty
+        scoped, db_elig, ftz_pf, is_surch = tuple(sorted(named_iso2)), False, True, has_duty and is_active
 
     return {
         "htsno": htsno,
         "hts_digits": digits,
+        "description": description[:220],
         "general_rate_raw": general_raw,
         "special_rate_raw": special_raw,
         "incremental_rate_pct": float(round(rate_frac * 100, 4)) if rate_frac is not None else None,
         "is_additive": gen_det["is_additive"],
         "specific_duty_text": gen_det["specific_duty_text"],
         "program_class": pclass,
+        "stacking_group": sgroup,
         "country_scope": scope,
         "scoped_countries": list(scoped),
+        "exempt_countries": list(exempt_set),
         "applies_to_special_fta": applies_to_special,
         "matches_primary_hts": matches_primary,
         "drawback_eligible": db_elig,
         "ftz_pf_mandatory": ftz_pf,
         "is_surcharge": is_surch,
+        "is_sec301": bool(is_301_88 or is_301_91 or is_301_note52 or is_301_br50),
+        "is_sec301_9903_88": is_301_88,
+        "is_sec301_9903_91": is_301_91,
         "is_suspension_9902": is_9902,
+        "note_ref": note_ref,
+        "effective_status": effective_status,
+        "conditional_end_use": bool(conditional_end_use),
+        "conditional_note": conditional_note[:220] if conditional_note else "",
     }
+
+
+def _infer_stacking_group(entry: Mapping[str, Any]) -> str:
+    sg = str(entry.get("stacking_group") or "").strip()
+    if sg:
+        return sg
+    pc = str(entry.get("program_class") or "")
+    if pc == "SECTION_301_CHINA":
+        return "SECTION_301_CN"
+    if pc == "SECTION_301_NOTE52_COUNTRY":
+        return "SECTION_301_NOTE52"
+    if pc == "SECTION_232_NATIONAL_SECURITY":
+        return "SECTION_232"
+    if pc == "SECTION_201_OR_NOTE42_SAFEGUARD":
+        return "SECTION_201_NOTE42"
+    if pc in ("SUBCHAPTER_III_NOTE5_JAPAN", "RUSSIA_COLUMN2_NOTE30"):
+        return "COUNTRY_SANCTION"
+    if pc == "IEEPA_OR_RECIPROCAL_PROCLAMATION":
+        return "IEEPA_RECIPROCAL"
+    return "OTHER_CH99"
 
 
 def compute_ch99_rate_for_hub(
@@ -259,12 +355,17 @@ def compute_ch99_rate_for_hub(
     h = hub_iso2.strip().upper()
     if not ch99_rows:
         return (fallback_cn_add, ["OBSERVED_CH99_FALLBACK"]) if (fallback_cn_add > 0 and (h == "CN" or is_ftz_domestic)) else (Fraction(0), [])
-    specific_hits: list[tuple[Fraction, str]] = []
-    global_hits: list[tuple[Fraction, str]] = []
+    group_country: dict[str, list[tuple[Fraction, str]]] = {}
+    group_global: dict[str, list[tuple[Fraction, str]]] = {}
+    active_non_note52: set[str] = set()
     for c in ch99_rows:
         if not isinstance(c, Mapping):
             continue
         if not c.get("is_surcharge", not c.get("is_suspension_9902", False)):
+            continue
+        if c.get("effective_status", "active") != "active":
+            continue
+        if c.get("conditional_end_use", False):
             continue
         if not c.get("matches_primary_hts", True):
             continue
@@ -277,24 +378,72 @@ def compute_ch99_rate_for_hub(
         eff_add = r if c.get("is_additive", True) else max(Fraction(0), r - base_rate)
         scope = str(c.get("country_scope") or "GLOBAL")
         scoped = set(c.get("scoped_countries") or ())
+        exempt = {str(x).strip().upper() for x in (c.get("exempt_countries") or ())}
+        sgroup = _infer_stacking_group(c)
         tag = f"{c.get('htsno') or c.get('hts_digits')}:{c.get('program_class', 'CH99')}"
+        if sgroup in ("SECTION_232", "SECTION_201_NOTE42"):
+            active_non_note52.add(sgroup)
         if is_ftz_domestic:
             if c.get("ftz_pf_mandatory", True) and (scope == "GLOBAL" or "CN" in scoped):
-                global_hits.append((eff_add, tag))
+                if scope in ("CN_ONLY", "COUNTRY_SPECIFIC") and "CN" in scoped:
+                    group_country.setdefault(sgroup, []).append((eff_add, tag))
+                else:
+                    group_global.setdefault(sgroup, []).append((eff_add, tag))
+            continue
+        if h in exempt:
             continue
         if scope in ("CN_ONLY", "COUNTRY_SPECIFIC"):
             if h in scoped:
-                specific_hits.append((eff_add, tag))
+                group_country.setdefault(sgroup, []).append((eff_add, tag))
         elif scope == "GLOBAL":
             if h == "CN" or c.get("applies_to_special_fta", True):
-                global_hits.append((eff_add, tag))
+                group_global.setdefault(sgroup, []).append((eff_add, tag))
         elif scope == "PROCLAMATION_SCOPED" and h == "CN":
-            global_hits.append((eff_add, tag))
-    if specific_hits:
-        return max(x[0] for x in specific_hits), sorted({x[1] for x in specific_hits})
-    if global_hits:
-        return max(x[0] for x in global_hits), sorted({x[1] for x in global_hits})
-    return Fraction(0), []
+            group_global.setdefault(sgroup, []).append((eff_add, tag))
+    if active_non_note52:
+        group_country.pop("SECTION_301_NOTE52", None)
+        group_global.pop("SECTION_301_NOTE52", None)
+    total_rate = Fraction(0)
+    applied_tags: list[str] = []
+    for sg in sorted(set(group_country.keys()) | set(group_global.keys())):
+        chosen = group_country.get(sg) or group_global.get(sg)
+        if not chosen:
+            continue
+        best_r = max(x[0] for x in chosen)
+        total_rate += best_r
+        for r_val, tag in sorted(set(chosen)):
+            if r_val == best_r:
+                applied_tags.append(tag)
+                break
+    return total_rate, sorted(set(applied_tags))
+
+
+def compute_drawback_eligible_ch99_rate(
+    ch99_rows: Sequence[Mapping[str, Any]],
+    base_rate: Fraction,
+) -> Fraction:
+    if not ch99_rows:
+        return Fraction(0)
+    has_sec232_or_note42 = any(
+        isinstance(c, Mapping)
+        and c.get("is_surcharge", not c.get("is_suspension_9902", False))
+        and c.get("effective_status", "active") == "active"
+        and not c.get("conditional_end_use", False)
+        and c.get("matches_primary_hts", True)
+        and _infer_stacking_group(c) in ("SECTION_232", "SECTION_201_NOTE42")
+        for c in ch99_rows
+    )
+    elig_rows = [
+        c
+        for c in ch99_rows
+        if isinstance(c, Mapping)
+        and c.get("drawback_eligible", False)
+        and not (has_sec232_or_note42 and _infer_stacking_group(c) == "SECTION_301_NOTE52")
+    ]
+    if not elig_rows:
+        return Fraction(0)
+    rate, _ = compute_ch99_rate_for_hub(elig_rows, base_rate, "CN")
+    return rate
 
 
 def parse_usitc_special_fta_iso2(special_raw: str | None) -> frozenset[str]:
@@ -366,7 +515,40 @@ def http_fetch(
     return {"ok": 200 <= st < 300, "text": txt, "sha256": hashlib.sha256(raw).hexdigest()}
 
 
-def fetch_usitc(keyword_or_hts: str) -> dict[str, Any]:
+def http_fetch_bytes(url: str, *, timeout: float = 28.0) -> dict[str, Any]:
+    parsed = urlparse(url.strip())
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or host not in ALLOWLIST_HOSTS:
+        return {"ok": False, "error": f"blocked_host:{host}"}
+    try:
+        infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        for info in infos:
+            addr = ipaddress.ip_address(info[4][0].split("%", 1)[0])
+            if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved:
+                return {"ok": False, "error": f"blocked_ip:{addr}"}
+    except OSError as exc:
+        return {"ok": False, "error": f"dns_fail:{exc}"}
+
+    req = Request(
+        url,
+        headers={"User-Agent": "SovereignTariffFleet/2.1 (ops@fastmesh.dev)", "Accept": "application/pdf, application/octet-stream, */*"},
+        method="GET",
+    )
+    try:
+        with closing(urlopen(req, timeout=timeout)) as resp:
+            raw = resp.read()
+            st = int(resp.status)
+    except HTTPError as exc:
+        with closing(exc):
+            err_s = str(exc)[:220]
+        return {"ok": False, "error": err_s}
+    except (URLError, OSError) as exc:
+        return {"ok": False, "error": str(exc)[:220]}
+
+    return {"ok": 200 <= st < 300, "bytes": raw, "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def fetch_usitc(keyword_or_hts: str, *, include_ch99_notes: bool = True) -> dict[str, Any]:
     url = f"https://hts.usitc.gov/reststop/search?{urlencode({'keyword': keyword_or_hts})}"
     res = http_fetch(url)
     if not res.get("ok"):
@@ -422,26 +604,84 @@ def fetch_usitc(keyword_or_hts: str) -> dict[str, Any]:
                 break
 
     p_hts8 = primary["hts_digits"][:8] if primary else ""
-    ch99_rows = [classify_ch99_entry(h, d, g, sp, primary_hts8=p_hts8) for h, d, g, sp in raw_ch99]
+    search_ch99 = [classify_ch99_entry(h, d, g, sp, primary_hts8=p_hts8) for h, d, g, sp in raw_ch99]
+
+    notes_ch99: list[dict[str, Any]] = []
+    exclusion_notices: list[str] = []
+    conditional_notices: list[str] = []
+    release_name = ""
+    release_date = ""
+    notes_status: dict[str, Any] = {"ok": False, "status": "skipped"}
+
+    if include_ch99_notes and p_hts8:
+        try:
+            from _usitc_ch99_notes import get_live_ch99_notes_index, lookup_ch99_from_index
+
+            idx_res = get_live_ch99_notes_index(
+                http_get_text=lambda u, t: http_fetch(u, timeout=t),
+                http_get_bytes=lambda u, t: http_fetch_bytes(u, timeout=t),
+                timeout=26.0,
+            )
+            if idx_res.get("ok") and isinstance(idx_res.get("index"), dict):
+                idx_obj = idx_res["index"]
+                release_name = str(idx_obj.get("release_name") or "")
+                release_date = str(idx_obj.get("release_date") or "")
+                looked = lookup_ch99_from_index(idx_obj, p_hts8)
+                notes_ch99 = looked.get("ch99_rows") or []
+                exclusion_notices = looked.get("exclusion_notices") or []
+                conditional_notices = looked.get("conditional_notices") or []
+                notes_status = {
+                    "ok": True,
+                    "release_name": release_name,
+                    "release_date": release_date,
+                    "cache_hit": idx_res.get("cache_hit"),
+                    "matched_note_rows": len(notes_ch99),
+                }
+            else:
+                notes_status = {"ok": False, "error": idx_res.get("error", "ch99_notes_unavailable")}
+        except Exception as exc:
+            notes_status = {"ok": False, "error": f"ch99_notes_exception:{exc}"}
+
+    ch99_rows: list[dict[str, Any]] = []
+    seen_ch99: set[tuple[str, bool]] = set()
+    for c in notes_ch99 + search_ch99:
+        rk = (str(c.get("hts_digits") or ""), bool(c.get("conditional_end_use", False)))
+        if rk not in seen_ch99:
+            seen_ch99.add(rk)
+            ch99_rows.append(c)
+
     mfn_base = Fraction(str(primary["general_mfn_pct"])) / 100 if (primary and primary.get("general_mfn_pct") is not None) else Fraction(0)
     cn_ch99, _ = compute_ch99_rate_for_hub(ch99_rows, mfn_base, "CN")
-    db_rates = [
-        (Fraction(str(c["incremental_rate_pct"])) / 100 if c["is_additive"] else max(Fraction(0), Fraction(str(c["incremental_rate_pct"])) / 100 - mfn_base))
+    db_ch99 = compute_drawback_eligible_ch99_rate(ch99_rows, mfn_base)
+    spec_notes: list[str] = []
+    for c in ch99_rows:
+        if c.get("is_surcharge") and not c.get("conditional_end_use", False) and c.get("matches_primary_hts", True) and c.get("specific_duty_text"):
+            ns = f"{c['htsno']}: {c['specific_duty_text']}"
+            if ns not in spec_notes:
+                spec_notes.append(ns)
+    sec301_detected = any(
+        (c.get("is_sec301_9903_88") or c.get("is_sec301_9903_91"))
+        and c.get("is_surcharge")
+        and not c.get("conditional_end_use", False)
+        and c.get("matches_primary_hts", True)
         for c in ch99_rows
-        if c["is_surcharge"] and c["matches_primary_hts"] and c["drawback_eligible"] and c["incremental_rate_pct"] is not None
-    ]
-    db_ch99 = max([r for r in db_rates if r > 0], default=Fraction(0))
-    spec_notes = [f"{c['htsno']}: {c['specific_duty_text']}" for c in ch99_rows if c["is_surcharge"] and c["matches_primary_hts"] and c.get("specific_duty_text")]
+    )
 
     return {
         "ok": True,
         "resolved_hts8": p_hts8 or None,
         "primary_row": primary,
         "rows": rows,
-        "ch99_rows": ch99_rows[:12],
+        "ch99_rows": ch99_rows[:24],
         "max_observed_ch99_add_pct": float(round(cn_ch99 * 100, 4)),
         "drawback_eligible_ch99_pct": float(round(db_ch99 * 100, 4)),
         "ch99_specific_duty_notes": spec_notes[:8],
+        "ch99_exclusion_notices": exclusion_notices[:8],
+        "ch99_conditional_notices": conditional_notices[:8],
+        "ch99_release_name": release_name or None,
+        "ch99_release_date": release_date or None,
+        "ch99_notes_status": notes_status,
+        "sec301_footnote_detected": sec301_detected,
         "raw_sha256": res["sha256"],
         "url": url,
     }
@@ -734,9 +974,19 @@ def solve_hts_drawback_frontier(usitc: Mapping[str, Any]) -> dict[str, Any]:
     primary = usitc.get("primary_row") or {}
     mfn_pct = primary.get("general_mfn_pct")
     mfn = Fraction(str(mfn_pct)) / 100 if mfn_pct is not None else Fraction(0)
+    ch99_rows = usitc.get("ch99_rows") or []
     ch99_cn = Fraction(str(usitc.get("max_observed_ch99_add_pct") or 0)) / 100
     db_pct = usitc.get("drawback_eligible_ch99_pct")
     ch99_db = Fraction(str(db_pct)) / 100 if db_pct is not None else ch99_cn
+    excluded_ch99 = [
+        f"{c.get('htsno')}:{c.get('program_class')}"
+        for c in ch99_rows
+        if isinstance(c, Mapping)
+        and c.get("is_surcharge", False)
+        and not c.get("conditional_end_use", False)
+        and c.get("matches_primary_hts", True)
+        and not c.get("drawback_eligible", False)
+    ]
     mfn_rec_bps = float(round(Fraction(99, 100) * mfn * 10000, 2))
     comb_rec_bps = float(round(Fraction(99, 100) * (mfn + ch99_db) * 10000, 2))
     return {
@@ -746,7 +996,13 @@ def solve_hts_drawback_frontier(usitc: Mapping[str, Any]) -> dict[str, Any]:
         "live_general_mfn_rate_pct": mfn_pct,
         "live_observed_ch99_max_add_pct": float(round(ch99_cn * 100, 4)),
         "live_drawback_eligible_ch99_pct": float(round(ch99_db * 100, 4)),
+        "ch99_release_name": usitc.get("ch99_release_name"),
+        "ch99_release_date": usitc.get("ch99_release_date"),
         "ch99_specific_duty_notes": list(usitc.get("ch99_specific_duty_notes") or []),
+        "ch99_exclusion_notices": list(usitc.get("ch99_exclusion_notices") or []),
+        "ch99_conditional_notices": list(usitc.get("ch99_conditional_notices") or []),
+        "excluded_non_drawback_ch99_headings": excluded_ch99,
+        "sec301_footnote_detected": bool(usitc.get("sec301_footnote_detected", False)),
         "statutory_mfn_drawback_recovery_bps_of_value": mfn_rec_bps,
         "statutory_combined_drawback_recovery_bps_of_value": comb_rec_bps,
         "total_recoverable_refund_usd": None,
@@ -819,7 +1075,11 @@ def solve_hts_rate_frontier(usitc: Mapping[str, Any]) -> dict[str, Any]:
         "finished_hts": format_hts(str(usitc.get("resolved_hts8") or "")),
         "live_general_mfn_rate_pct": mfn_pct,
         "live_observed_ch99_add_rate_pct": float(round(cn_ch99 * 100, 4)),
+        "ch99_release_name": usitc.get("ch99_release_name"),
+        "ch99_release_date": usitc.get("ch99_release_date"),
         "ch99_specific_duty_notes": list(usitc.get("ch99_specific_duty_notes") or []),
+        "ch99_exclusion_notices": list(usitc.get("ch99_exclusion_notices") or []),
+        "ch99_conditional_notices": list(usitc.get("ch99_conditional_notices") or []),
         "usitc_special_fta_iso2": sorted(special_set),
         "baseline_cn_direct_duty_usd": None,
         "best_lawful_route": routes[0] if routes else {},

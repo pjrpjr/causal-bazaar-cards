@@ -133,6 +133,84 @@ class TestTariffInverterCard(unittest.TestCase):
         mx_rt = next(r for r in oi_de["stage2_origin_inversion"]["all_routes"] if r["assembly_hub"] == "MX")
         self.assertFalse(mx_rt["compliant"])
 
+    def test_usitc_ch99_notes_multi_authority_stacking_exclusions_and_usmca(self) -> None:
+        from datetime import date
+        from _core_tariff import compute_ch99_rate_for_hub, compute_drawback_eligible_ch99_rate
+        from _usitc_ch99_notes import build_ch99_notes_index, lookup_ch99_from_index
+        from fractions import Fraction
+
+        ref_day = date(2026, 12, 7)
+        export_items = [
+            {"htsno": "9903.88.03", "general": "The duty provided in the applicable subheading + 25%", "special": "", "description": "China List 3"},
+            {"htsno": "9903.88.69", "general": "The duty provided in the applicable subheading", "special": "", "description": "Effective through January 9, 2027, U.S. note 20(vvv)"},
+            {"htsno": "9903.91.02", "general": "The duty provided in the applicable subheading + 50%", "special": "", "description": "Effective on or after September 27, 2024, China, U.S. note 31(c)"},
+            {"htsno": "9903.91.06", "general": "The duty provided in the applicable subheading + 25%", "special": "", "description": "Effective on or after January 1, 2026, China, U.S. note 31(g)"},
+            {"htsno": "9903.45.40", "general": "The duty provided in the applicable subheading + 15%", "special": "The duty provided in the applicable subheading + 15%", "description": "Photovoltaic modules (provided for in subheading 8541.43.00)"},
+            {"htsno": "9903.94.05", "general": "The duty provided in the applicable subheading + 25%", "special": "The duty provided in the applicable subheading + 25%", "description": "Automobile parts, subdivision (g) of U.S. note 33"},
+            {"htsno": "9903.94.53", "general": "15%", "special": "15%", "description": "Parts of passenger vehicles that are products of the European Union, subdivision (o) of U.S. note 33"},
+            {"htsno": "9903.05.31", "general": "The duty provided in the applicable subheading + 12.5%", "special": "The duty provided in the applicable subheading + 12.5%", "description": "Articles the product of China, U.S. note 52"},
+            {"htsno": "9903.05.55", "general": "The duty provided in the applicable subheading + 10%", "special": "The duty provided in the applicable subheading + 10%", "description": "Articles the product of Mexico, U.S. note 52"},
+        ]
+        notes_text = """
+20. (a) China Section 301.
+(f) Heading 9903.88.03 applies to all products of China in the following 8-digit subheadings:
+8504.40.95  8708.29.15
+(vvv)(i) The U.S. Trade Representative determined that, as provided in heading 9903.88.69, additional duties shall not apply to:
+(1) Inverters (described in statistical reporting number 8504.40.9580)
+21. (a) End.
+31. (a) Note 31.
+(c) Heading 9903.91.02 applies to products of China, effective on or after September 27, 2024:
+(1) 8541.43.00
+(g) Heading 9903.91.06 applies to products of China, effective on or after January 1, 2026:
+(1) 8507.60.00
+32. Action Applicable
+33. (a) Auto.
+(g) Subject to Proclamation 10925, the rates of duty set forth in heading 9903.94.05 apply to parts:
+8507.60  8708.29
+(h) Heading 9903.94.06 applies under United States-Mexico-Canada Agreement (USMCA) or non-auto.
+35. [Compiler's note]
+52. (a) Multi-economy Section 301.
+(b) As provided in heading 9903.05.86:
+8471.50.01
+(c) As provided in heading 9903.05.87:
+(d) As provided in heading 9903.05.88:
+(e) As provided in heading 9903.05.89:
+(f) As provided in heading 9903.05.90, exempts Sec.232 & Note 42.
+(g) As provided in heading 9903.05.93, United States-Mexico-Canada Agreement.
+(h) As provided in heading 9903.05.94, United States-Mexico-Canada Agreement.
+"""
+        idx = build_ch99_notes_index(export_items, notes_text, release_name="2026HTSRev24", as_of=ref_day)
+
+        # Solar 8541.43.00: 50% Sec.301 + 15% Note 42 = 65% CN (Note 52 exempt); MX 15% (saves 5000 bps)
+        lk_sol = lookup_ch99_from_index(idx, "85414300")
+        cn_sol, _ = compute_ch99_rate_for_hub(lk_sol["ch99_rows"], Fraction(0), "CN")
+        mx_sol, _ = compute_ch99_rate_for_hub(lk_sol["ch99_rows"], Fraction(0), "MX")
+        self.assertEqual(cn_sol, Fraction(65, 100))
+        self.assertEqual(mx_sol, Fraction(15, 100))
+
+        # Auto body parts 8708.29.15: 25% Sec.301 + 25% Sec.232 = 50% CN Ch.99; MX USMCA 0%; PL 15% total cap; drawback 25% (Sec.232 barred)
+        lk_auto = lookup_ch99_from_index(idx, "87082915")
+        cn_a, _ = compute_ch99_rate_for_hub(lk_auto["ch99_rows"], Fraction(25, 1000), "CN")
+        mx_a, _ = compute_ch99_rate_for_hub(lk_auto["ch99_rows"], Fraction(0), "MX")
+        pl_a, _ = compute_ch99_rate_for_hub(lk_auto["ch99_rows"], Fraction(25, 1000), "PL")
+        db_a = compute_drawback_eligible_ch99_rate(lk_auto["ch99_rows"], Fraction(25, 1000))
+        self.assertEqual(cn_a, Fraction(50, 100))
+        self.assertEqual(mx_a, Fraction(0))
+        self.assertEqual(pl_a + Fraction(25, 1000), Fraction(15, 100))
+        self.assertEqual(db_a, Fraction(25, 100))
+
+        # Batteries 8507.60.00: 25% Note 31 + 12.5% Note 52 = 37.5% CN; MX USMCA 0%; Note 33 conditional notice
+        lk_b = lookup_ch99_from_index(idx, "85076000")
+        cn_b, _ = compute_ch99_rate_for_hub(lk_b["ch99_rows"], Fraction(34, 1000), "CN")
+        mx_b, _ = compute_ch99_rate_for_hub(lk_b["ch99_rows"], Fraction(0), "MX")
+        self.assertEqual(cn_b, Fraction(375, 1000))
+        self.assertEqual(mx_b, Fraction(0))
+        self.assertTrue(any("9903.94.05" in c for c in lk_b["conditional_notices"]))
+
+        # Inverters 8504.40.95: active 9903.88.69 exclusion notice surfaced
+        lk_inv = lookup_ch99_from_index(idx, "85044095")
+        self.assertTrue(any("9903.88.69" in e and "8504409580" in e for e in lk_inv["exclusion_notices"]))
+
 
 if __name__ == "__main__":
     unittest.main()

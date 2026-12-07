@@ -1,4 +1,4 @@
-"""Stateless Causal Hand (`L2_sovereign_organism` v2.0): crossborder_rfi_taa_arbitrage_fleet_live ($0.50)."""
+"""Stateless Causal Hand (`L2_sovereign_organism` v2.1.0): crossborder_rfi_taa_arbitrage_fleet_live ($0.50)."""
 
 from __future__ import annotations
 
@@ -13,10 +13,15 @@ if str(_CARD_DIR) not in sys.path:
     sys.path.insert(0, str(_CARD_DIR))
 
 from _core_tariff import (  # noqa: E402
+    FTA_ZERO_RATES,
     TAA_DESIGNATED_ISO2,
+    compute_ch99_rate_for_hub,
     fetch_sam_and_ted,
+    fetch_usitc,
+    normalize_hts,
     parse_optional_fraction,
     sha256_obj,
+    solve_hts_rate_frontier,
     utc_now,
 )
 
@@ -74,6 +79,56 @@ def handle(inputs: dict[str, Any], ctx: dict[str, Any] | None = None) -> dict[st
     if not live.get("ok"):
         return _fail("upstream_sam_and_ted_unavailable")
 
+    # Optional live USITC HTS + Chapter 99 U.S. Notes tariff comparison when hts_code is supplied
+    hts_raw = str(req.get("hts_code") or "").strip()
+    hts_ch99_profile: dict[str, Any] | None = None
+    if hts_raw:
+        if len(normalize_hts(hts_raw)) < 6:
+            return _fail(f"invalid_hts_code:{hts_raw}")
+        usitc = fetch_usitc(hts_raw)
+        if not usitc.get("ok"):
+            return _fail(f"usitc_unavailable:{usitc.get('error')}")
+        frontier = solve_hts_rate_frontier(usitc)
+        all_routes = frontier.get("all_routes") or []
+        cn_route = next((r for r in all_routes if r.get("assembly_hub") == "CN"), None)
+        origin_eval = next((r for r in all_routes if r.get("assembly_hub") == origin), None)
+        if origin_eval is None:
+            primary = usitc.get("primary_row") or {}
+            mfn_pct = primary.get("general_mfn_pct")
+            mfn = Fraction(str(mfn_pct)) / 100 if mfn_pct is not None else Fraction(0)
+            special_set = set(primary.get("special_fta_iso2") or [])
+            base_hub = Fraction(0) if (mfn == 0 or (origin in FTA_ZERO_RATES and origin in special_set)) else mfn
+            hub_ch99, tags = compute_ch99_rate_for_hub(usitc.get("ch99_rows") or [], base_hub, origin)
+            eff = base_hub + hub_ch99
+            cn_eff_pct = cn_route.get("effective_rate_pct") if cn_route else float(round((mfn + hub_ch99) * 100, 4))
+            cn_eff = Fraction(str(cn_eff_pct)) / 100
+            origin_eval = {
+                "assembly_hub": origin,
+                "program": FTA_ZERO_RATES.get(origin, "MFN_DEFAULT") if base_hub == 0 else "MFN_DEFAULT",
+                "effective_rate_pct": float(round(eff * 100, 4)),
+                "applied_ch99_rate_pct": float(round(hub_ch99 * 100, 4)),
+                "applied_ch99_headings": tags,
+                "rate_reduction_vs_observed_baseline_bps": float(round((cn_eff - eff) * 10000, 2)),
+                "taa_compliant": origin in TAA_DESIGNATED_ISO2,
+                "listed_free_in_usitc_special": origin in special_set,
+            }
+        best_route = frontier.get("best_lawful_route") or {}
+        hts_ch99_profile = {
+            "resolved_hts8": usitc.get("resolved_hts8"),
+            "usitc_ch99_notes_status": usitc.get("ch99_notes_status"),
+            "ch99_release_name": frontier.get("ch99_release_name"),
+            "ch99_release_date": frontier.get("ch99_release_date"),
+            "live_general_mfn_rate_pct": frontier.get("live_general_mfn_rate_pct"),
+            "live_observed_ch99_add_rate_pct": frontier.get("live_observed_ch99_add_rate_pct"),
+            "observed_cn_baseline_effective_rate_pct": cn_route.get("effective_rate_pct") if cn_route else None,
+            "proposed_origin_evaluation": origin_eval,
+            "best_lawful_route": best_route,
+            "rate_reduction_vs_observed_baseline_bps": origin_eval.get("rate_reduction_vs_observed_baseline_bps"),
+            "ch99_exclusion_notices": frontier.get("ch99_exclusion_notices", []),
+            "ch99_conditional_notices": frontier.get("ch99_conditional_notices", []),
+            "usitc_ch99_rows": (usitc.get("ch99_rows") or [])[:8],
+        }
+
     optimal_bid: float | None = None
     unit_margin: float | None = None
     spread_pct: float | None = None
@@ -124,8 +179,15 @@ def handle(inputs: dict[str, Any], ctx: dict[str, Any] | None = None) -> dict[st
         "opportunities_analyzed": len(ranked),
         "rfi_spec_capture_count": sum(1 for r in ranked if r["is_rfi_capture"]),
         "ranked_opportunities": ranked,
+        "hts_ch99_duty_profile": hts_ch99_profile,
         "loper_bright_alerts": live.get("loper_bright_alerts", []),
-        "citations": ["48 CFR Subpart 25.4 (FAR TAA)", "FAR Part 10 (Sources Sought / RFI)", "USASpending API v2", "EU TED v3"],
+        "citations": [
+            "48 CFR Subpart 25.4 (FAR TAA)",
+            "FAR Part 10 (Sources Sought / RFI)",
+            "USITC HTSUS Chapter 99 Subchapter III U.S. Notes",
+            "USASpending API v2",
+            "EU TED v3",
+        ],
         "used_cards": USED_CARDS,
         "billing": {"billable": True, "list_price_micros": PRICE_MICROS, "archive_cache_discount_pct": 90},
         "generated_at_utc": utc_now(),

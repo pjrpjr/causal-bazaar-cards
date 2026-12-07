@@ -1,4 +1,4 @@
-"""Stateless Causal Hand (`L2_sovereign_organism` v2.0): z3_hts_tariff_drawback_inverter_live ($0.25)."""
+"""Stateless Causal Hand (`L2_sovereign_organism` v2.1.0): z3_hts_tariff_drawback_inverter_live ($0.25)."""
 
 from __future__ import annotations
 
@@ -173,7 +173,8 @@ def handle(inputs: dict[str, Any], ctx: dict[str, Any] | None = None) -> dict[st
         "query": q,
         "resolved_hts8": resolved_hts,
         "usitc_hts_rows": rows[:4],
-        "usitc_ch99_rows": (usitc.get("ch99_rows") or [])[:4],
+        "usitc_ch99_rows": (usitc.get("ch99_rows") or [])[:8],
+        "usitc_ch99_notes_status": usitc.get("ch99_notes_status"),
         "usitc_raw_sha256": usitc.get("raw_sha256"),
         "sec_edgar_filers": sec.get("filers", []),
         "stage1_drawback": s1,
