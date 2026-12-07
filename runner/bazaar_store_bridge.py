@@ -219,8 +219,8 @@ class MultiplexedStoreBridge:
         status_path: Path,
         max_workers: int = 8,
         poll_timeout: float = 20.0,
-        sync_interval: float = 60.0,
-        heartbeat_interval: float = 45.0,
+        sync_interval: float = 120.0,
+        heartbeat_interval: float = 20.0,
         allow_zero_price_curated: bool = False,
     ) -> None:
         self.store = store_client
@@ -291,6 +291,8 @@ class MultiplexedStoreBridge:
             live_price: int | None = None
             store_cid = cid
             store_hid = hid
+            paid_cid = f"{cid}_paid"
+            paid_hid = f"{hid}_paid"
             if existing is not None:
                 ex_owner = str(existing.get("owner_id") or "")
                 if ex_owner and ex_owner != self.owner_id:
@@ -300,6 +302,15 @@ class MultiplexedStoreBridge:
                     store_hid = str(existing["hand_id"]).strip()
                 if existing.get("price_micros") is not None:
                     live_price = int(existing["price_micros"])
+            else:
+                # If legacy $0 card was already delisted (is_public=0 -> 404), check if `<cid>_paid` is already ours!
+                pst, pdata = self.store.request_json("GET", f"/card/{urllib.parse.quote(paid_cid, safe='')}", timeout=10.0, auth=False)
+                p_ex = pdata.get("card") if (pst == 200 and isinstance(pdata.get("card"), dict)) else None
+                if p_ex is not None and str(p_ex.get("owner_id") or "") == self.owner_id:
+                    store_cid = paid_cid
+                    store_hid = str(p_ex.get("hand_id") or paid_hid).strip()
+                    if p_ex.get("price_micros") is not None:
+                        live_price = int(p_ex["price_micros"])
 
             raw_price = max(0, int(card.get("price_micros") or 0))
             # SPEC-006 + TG-013 First Axiom: NEVER silently downgrade paid curated cards to $0!
@@ -319,7 +330,6 @@ class MultiplexedStoreBridge:
             dl_cap = self.daily_limit_micros if self.daily_limit_micros > 0 else 0
 
             # If we already rolled this card over to `<cid>_paid`, check that slot first
-            paid_hid = f"{hid}_paid"
             with self._lock:
                 prev_paid = self.mounted.get(paid_hid)
                 if (
@@ -388,10 +398,11 @@ class MultiplexedStoreBridge:
             ok_reg, reg_st, reg_detail = _register_pair(store_cid, store_hid, eff_price, is_public=1)
             if not ok_reg:
                 err_txt = str((reg_detail.get("resp") or {}).get("error") or "")
-                # Kernel immutable-price law: if legacy $0 card already had attempts, delist it & publish `<cid>_paid`!
-                if reg_st == 409 and "price_micros" in err_txt and live_price == 0 and eff_price > 0:
+                # Kernel immutable-price law: if legacy $0 card already had attempts (even if previously delisted -> 404 on GET),
+                # ensure legacy card stays private/away & roll over cleanly to `<cid>_paid`!
+                if reg_st == 409 and "price_micros" in err_txt and eff_price > 0 and store_cid == cid:
                     _register_pair(store_cid, store_hid, 0, is_public=0)
-                    store_cid = f"{cid}_paid"
+                    store_cid = paid_cid
                     store_hid = paid_hid
                     ok_reg, reg_st, reg_detail = _register_pair(store_cid, store_hid, eff_price, is_public=1)
             if not ok_reg:
@@ -438,16 +449,24 @@ class MultiplexedStoreBridge:
             "errors": errors,
         }
 
-    def refresh_presence(self, state: str = "in") -> None:
+    def refresh_presence(self, state: str = "in", *, timeout: float = 5.0) -> None:
         with self._lock:
             hids = list(self.mounted.keys())
-        for hid in hids:
+        if not hids:
+            self._last_heartbeat = time.monotonic()
+            return
+        note = f"bazaar-hand-runner {state}"
+
+        def _beat(hid: str) -> None:
             self.store.request_json(
                 "POST",
                 "/presence",
-                payload={"hand_id": hid, "state": state, "note": f"bazaar-hand-runner {state}"},
-                timeout=5.0,
+                payload={"hand_id": hid, "state": state, "note": note},
+                timeout=timeout,
             )
+
+        with ThreadPoolExecutor(max_workers=min(6, len(hids))) as hb_pool:
+            list(hb_pool.map(_beat, hids))
         self._last_heartbeat = time.monotonic()
 
     def handle_event(self, event: dict[str, Any]) -> dict[str, Any]:
@@ -541,29 +560,33 @@ class MultiplexedStoreBridge:
         self._stop.set()
         if self.owner_id and self.store.token:
             try:
-                self.refresh_presence("away")
+                self.refresh_presence("away", timeout=2.0)
             except Exception:
                 pass
         self._pool.shutdown(wait=False, cancel_futures=True)
 
-    def _maintenance_loop(self) -> None:
-        """Background thread for catalog sync & presence heartbeats (never blocks /events/wait)."""
+    def _heartbeat_loop(self) -> None:
+        """Dedicated fast parallel heartbeat thread (every 20s, never blocked by catalog sync or /events/wait)."""
         while not self._stop.is_set():
-            self._stop.wait(timeout=5.0)
+            self._stop.wait(timeout=self.heartbeat_interval)
             if self._stop.is_set():
                 break
-            now = time.monotonic()
-            if now - self._last_sync >= self.sync_interval:
-                try:
-                    self.sync_curated_catalog()
-                except Exception as exc:
-                    self.last_error = str(exc)[:240]
-                    self._write_status()
-            if now - self._last_heartbeat >= self.heartbeat_interval:
-                try:
-                    self.refresh_presence("in")
-                except Exception:
-                    pass
+            try:
+                self.refresh_presence("in", timeout=5.0)
+            except Exception:
+                pass
+
+    def _catalog_sync_loop(self) -> None:
+        """Dedicated periodic catalog resync thread (never blocks heartbeat or /events/wait)."""
+        while not self._stop.is_set():
+            self._stop.wait(timeout=self.sync_interval)
+            if self._stop.is_set():
+                break
+            try:
+                self.sync_curated_catalog()
+            except Exception as exc:
+                self.last_error = str(exc)[:240]
+                self._write_status()
 
     def serve_forever(self, *, seat_key_file: Path | None = None, owner_label: str = "bazaar_hand_runner_pool") -> None:
         self.state = "connecting_store"
@@ -595,7 +618,8 @@ class MultiplexedStoreBridge:
                 backoff = min(60.0, backoff * 1.5)
 
         if not self._stop.is_set():
-            threading.Thread(target=self._maintenance_loop, name="bridge-maint", daemon=True).start()
+            threading.Thread(target=self._heartbeat_loop, name="bridge-hb", daemon=True).start()
+            threading.Thread(target=self._catalog_sync_loop, name="bridge-sync", daemon=True).start()
 
         while not self._stop.is_set():
             self.poll_once()

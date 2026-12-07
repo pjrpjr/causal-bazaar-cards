@@ -483,6 +483,32 @@ class TestMultiplexedStoreBridge(unittest.TestCase):
             finally:
                 bridge.stop()
 
+    def test_spec006_restart_after_delist_remounts_paid_card(self) -> None:
+        """Regression guard: after legacy $0 card is delisted (GET->404), restart MUST discover & keep `_paid` card `in`."""
+        with tempfile.TemporaryDirectory() as td:
+            # Legacy `atom1_cliff_arb` is NOT returned by GET (404 because is_public=0), while `atom1_cliff_arb_paid` exists!
+            store = _FakeStoreClient(
+                {"owner_id": "p2p_9c0d3f3e50ff", "kind": "internal", "per_call_limit_micros": 5_000_000, "daily_limit_micros": 20_000_000},
+                {"atom1_cliff_arb_paid": {"card_id": "atom1_cliff_arb_paid", "owner_id": "p2p_9c0d3f3e50ff", "hand_id": "h_atom1_cliff_arb_v1_paid", "price_micros": 5000}},
+            )
+            runner = _FakeRunnerClient(
+                [{"card_id": "atom1_cliff_arb", "hand_id": "h_atom1_cliff_arb_v1", "layer": "L1_meta_routed", "tier": "curated", "price_micros": 5000, "handler_sha256": "a1", "outputs_spec": "ok"}]
+            )
+            bridge = bsb.MultiplexedStoreBridge(
+                store_client=store,  # type: ignore[arg-type]
+                runner_client=runner,  # type: ignore[arg-type]
+                status_path=Path(td) / "status.json",
+            )
+            try:
+                bridge.verify_seat()
+                sync = bridge.sync_curated_catalog()
+                self.assertTrue(sync["ok"])
+                self.assertEqual(sync["mounted_total"], 1)
+                self.assertEqual([c["card_id"] for c in store.posted_cards], ["atom1_cliff_arb_paid"])
+                self.assertEqual(store.posted_cards[0]["price_micros"], 5000)
+            finally:
+                bridge.stop()
+
 
 if __name__ == "__main__":
     unittest.main()
