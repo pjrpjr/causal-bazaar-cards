@@ -60,7 +60,7 @@
     "h_us_airgap_sandbox_live_v1": "us_airgapped_cloud_sandbox_exec_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live"
   },
-  "manifest_sha256": "14412d577f24484a6a040730f0fc9cebe7e7dc08b3cbcf81b037cf305819b28a",
+  "manifest_sha256": "d72bfd7f00110ff62a9aa891ed875cb0215258411cf11b4ec4c02016a95e7453",
   "cards": [
     {
       "card_id": "atom1_cliff_arb",
@@ -643,7 +643,7 @@
         "domain": "stripe.com"
       },
       "card_yaml_sha256": "94308f5192f85b2d3c76f3a36170a1f360e49eafc3ad6495e1752baf6baad4ee",
-      "handler_sha256": "9fb434d46e1077f8c4eee608583c542eddb7da66192a07bbe32b83a1a8327139"
+      "handler_sha256": "59fad9037064c0eae20a13dc0e00ab2eae803c4cb18b8c321c2157a789b3adfd"
     },
     {
       "card_id": "bazaar_seo_geo_dominator_live",

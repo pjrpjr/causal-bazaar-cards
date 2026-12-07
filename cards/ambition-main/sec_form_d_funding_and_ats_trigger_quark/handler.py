@@ -63,7 +63,7 @@ _BLOCKED_SUFFIXES = (
     ".invalid",
 )
 _ALLOWED_PORTS = frozenset({None, 80, 443})
-_MAX_HTTP_BYTES = 900_000
+_MAX_HTTP_BYTES = 2_500_000
 _MAX_REDIRECTS = 4
 
 # DER prefix for RFC 3161 TimeStampReq with SHA-256 OID (2.16.840.1.101.3.4.2.1), certReq=TRUE
@@ -861,10 +861,10 @@ def fetch_ats_hiring_signals(
         f_disc = None if (ats_slug and ats_slug.strip()) else pool.submit(
             _discover_careers_ats_slugs, domain, timeout=min(timeout, 4.0), fetcher=fetcher
         )
-        futs = [(prov, sl, pool.submit(probe_fns[prov], sl, min(timeout, 5.0), fetcher)) for prov, sl in candidates[:9]]
+        futs = [(prov, sl, pool.submit(probe_fns[prov], sl, min(timeout, 9.0), fetcher)) for prov, sl in candidates[:9]]
         for _prov, _sl, fut in futs:
             try:
-                res = fut.result(timeout=min(timeout, 6.0))
+                res = fut.result(timeout=min(timeout, 10.0))
             except Exception:
                 res = None
             if res and res.get("jobs"):
@@ -878,10 +878,10 @@ def fetch_ats_hiring_signals(
                 discovered = []
             extra = [(p, s) for p, s in discovered if (p, s) not in seen_pairs]
             if extra:
-                ext_futs = [(p, s, pool.submit(probe_fns[p], s, min(timeout, 5.0), fetcher)) for p, s in extra[:4]]
+                ext_futs = [(p, s, pool.submit(probe_fns[p], s, min(timeout, 9.0), fetcher)) for p, s in extra[:4]]
                 for _p, _s, fut in ext_futs:
                     try:
-                        res = fut.result(timeout=min(timeout, 6.0))
+                        res = fut.result(timeout=min(timeout, 10.0))
                     except Exception:
                         res = None
                     if res and res.get("jobs"):
@@ -1020,10 +1020,16 @@ def fetch_ats_hiring_signals(
 def _hn_hit_matches_target(hit: dict[str, Any], domain: str, brand_tokens: list[str]) -> bool:
     story_url = str(hit.get("url") or "").strip()
     title = str(hit.get("title") or "").strip()
+    points = int(hit.get("points") or 0)
     if story_url:
-        host = (urllib.parse.urlsplit(story_url).hostname or "").lower().rstrip(".")
-        if host == domain or host.endswith("." + domain):
-            return True
+        parsed = urllib.parse.urlsplit(story_url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        path = (parsed.path or "").lower()
+        # Reject third-party UGC spam links like open.spotify.com/episode/... unless title matches brand
+        is_ugc_audio = host.startswith("open.") and ("/episode/" in path or "/show/" in path or "/track/" in path)
+        if not is_ugc_audio and (host == domain or host.endswith("." + domain)):
+            if points >= 2 or host == domain or host == f"www.{domain}" or host.startswith(("docs.", "blog.", "engineering.", "news.", "developer.")):
+                return True
     title_tokens = set(_tokenize_brand(title))
     if domain in title.lower():
         return True

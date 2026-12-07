@@ -285,6 +285,52 @@ class TestSecFormDFundingAtsTriggerQuark(unittest.TestCase):
             self.assertEqual(res["company"], "Linear")
             self.assertEqual(res["edgar_filings"], [])
 
+    def test_lever_ats_and_hn_ugc_spam_filter(self) -> None:
+        self.assertFalse(
+            handler._hn_hit_matches_target(
+                {"url": "https://open.spotify.com/episode/123", "title": "SlimPeak Review", "points": 1},
+                "spotify.com",
+                ["spotify"],
+            )
+        )
+        self.assertTrue(
+            handler._hn_hit_matches_target(
+                {"url": "https://engineering.atspotify.com/2026/01/post", "title": "Spotify ML infra", "points": 45},
+                "spotify.com",
+                ["spotify"],
+            )
+        )
+
+        def _mock_lever(_m: str, url: str, _h: dict[str, str], _b: bytes | None, _t: float):
+            if "api.lever.co/v0/postings/spotify" in url:
+                return (
+                    200,
+                    url,
+                    json.dumps(
+                        [
+                            {
+                                "text": "VP of Security Engineering",
+                                "hostedUrl": "https://jobs.lever.co/spotify/abc",
+                                "createdAt": 1796072328947,
+                                "categories": {"department": "Security", "team": "Infosec"},
+                            }
+                        ]
+                    ).encode(),
+                )
+            return 404, url, b""
+
+        with tempfile.TemporaryDirectory() as td:
+            res = handler.probe_company_triggers(
+                {"domain": "spotify.com", "include_tsa": False},
+                dns_resolver=_public_dns_resolver,
+                fetcher=_mock_lever,
+                cache_db_path=Path(td) / "spotify.sqlite3",
+            )
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["ats_provider"], "lever")
+            self.assertEqual(res["ats_open_roles"], 1)
+            self.assertTrue(any(t["trigger_type"] == "ats_security_compliance_hiring" for t in res["triggers"]))
+
 
 if __name__ == "__main__":
     unittest.main()
