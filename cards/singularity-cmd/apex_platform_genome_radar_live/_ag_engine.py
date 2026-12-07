@@ -24,9 +24,9 @@ SiblingInvokerFn = Callable[[str, dict[str, Any]], dict[str, Any] | None]
 
 def _default_sibling_invoke(card_id: str, inputs: dict[str, Any], timeout: float = 12.0) -> dict[str, Any] | None:
     """Invoke a co-hosted Causal Bazaar sibling hand via zero-RAM runner when available."""
-    if not _RUNNER_TOKEN_FILE.is_file():
-        return None
     try:
+        if not _RUNNER_TOKEN_FILE.is_file():
+            return None
         tok = _RUNNER_TOKEN_FILE.read_text(encoding="utf-8").strip()
         req = urllib.request.Request(
             f"{_RUNNER_URL}/invoke/{card_id}",
