@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "fda_505b2_paragraph_iv_litigation_molecule"
+mother: "ambition-expansion"
+hand_id: "hand_pd010_fda_piv_litigation_v1"
+title: "FDA 505(b)(2) Exclusivity, Paragraph IV & Hatch-Waxman Litigation Witness (Ed25519 + RFC 3161)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "patent-fda-breakout-organism"
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 96
+price_micros: 30000
+archive_cache_ttl_sec: 21600
+external_egress: true
+owner_session_id: "78f632a8-7cc2-4511-b441-5ceb593183d7"
+used_cards: ["multi_tsa_rfc3161_failover_molecule"]
+required_output_keys: ["ok", "appl_no", "drug_name", "piv_certifications", "exclusivity_blocks", "hatch_waxman_dockets", "entry_clearance_verdict", "archive_cache", "witness"]
+outputs_spec: "Verified FDA 505(b)(2) exclusivity, Paragraph IV certification & Hatch-Waxman federal litigation witness: {ok, appl_no, appl_type, drug_name, active_ingredient, applicant, reference_date, orange_book_summary, piv_certifications, exclusivity_blocks, hatch_waxman_dockets, entry_clearance_verdict (CLEAR|GATED|LITIGATED), verdict_rationale, sources, composed_nodes, archive_cache, billing, witness: {sha256, ed25519, tsa}}. Pricing: $0.0300/call (30000 micros) live 100%; $0.0030/call (3000 micros, 90% ArchiveCache repeat discount) preserving immutable witness; fail-closed $0 on invalid input, zero match across sources, upstream 5xx, or witness failure."
+inputs_example: {"appl_no": "022549", "patent_id": "US8387612B2", "drug_name": "ADASUVE"}

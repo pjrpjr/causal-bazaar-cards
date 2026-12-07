@@ -1,18 +1,18 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 42,
+  "cards_total": 43,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 28,
+    "L1_meta_routed": 29,
     "L2_sovereign_organism": 8
   },
   "counts_by_tier": {
-    "curated": 36,
+    "curated": 37,
     "lab": 6
   },
   "counts_by_mother": {
-    "ambition-expansion": 15,
+    "ambition-expansion": 16,
     "ambition-main": 5,
     "ambition-wilder": 4,
     "bazaar-meta": 6,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 40
+    "stateless_inline": 41
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -64,11 +64,12 @@
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
     "hand_pd002_sec_8k_item105_v1": "sec_edgar_8k_item105_witness_quark",
     "hand_pd007_sqlite_pg_migration_v1": "sqlite_postgres_topological_migration_molecule",
+    "hand_pd010_fda_piv_litigation_v1": "fda_505b2_paragraph_iv_litigation_molecule",
     "hand_pd012_mcp_x402_wrapper_v1": "mcp_x402_paid_gateway_wrapper",
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "9f530371765a09de13ba78c8be705bebda58559ede11dbac32528a8a05337a48",
+  "manifest_sha256": "eca0053ec1d53709a7013173981ea52ff762352e3fc54151102dd763f46d59a7",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -573,6 +574,49 @@
       },
       "card_yaml_sha256": "c19e59b926417f2f5facfd504577b87a77fabad9d79ed7ba06668bbf13f38157",
       "handler_sha256": "13ab530838ed8e8eaaea40f7d7156f1469592e6d7863db3cf22efb241ed6e798"
+    },
+    {
+      "card_id": "fda_505b2_paragraph_iv_litigation_molecule",
+      "mother": "ambition-expansion",
+      "hand_id": "hand_pd010_fda_piv_litigation_v1",
+      "title": "FDA 505(b)(2) Exclusivity, Paragraph IV & Hatch-Waxman Litigation Witness (Ed25519 + RFC 3161)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "patent-fda-breakout-organism",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/fda_505b2_paragraph_iv_litigation_molecule",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 96,
+      "price_micros": 30000,
+      "archive_cache_ttl_sec": 21600,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "78f632a8-7cc2-4511-b441-5ceb593183d7",
+      "required_output_keys": [
+        "ok",
+        "appl_no",
+        "drug_name",
+        "piv_certifications",
+        "exclusivity_blocks",
+        "hatch_waxman_dockets",
+        "entry_clearance_verdict",
+        "archive_cache",
+        "witness"
+      ],
+      "outputs_spec": "Verified FDA 505(b)(2) exclusivity, Paragraph IV certification & Hatch-Waxman federal litigation witness: {ok, appl_no, appl_type, drug_name, active_ingredient, applicant, reference_date, orange_book_summary, piv_certifications, exclusivity_blocks, hatch_waxman_dockets, entry_clearance_verdict (CLEAR|GATED|LITIGATED), verdict_rationale, sources, composed_nodes, archive_cache, billing, witness: {sha256, ed25519, tsa}}. Pricing: $0.0300/call (30000 micros) live 100%; $0.0030/call (3000 micros, 90% ArchiveCache repeat discount) preserving immutable witness; fail-closed $0 on invalid input, zero match across sources, upstream 5xx, or witness failure.",
+      "inputs_example": {
+        "appl_no": "022549",
+        "patent_id": "US8387612B2",
+        "drug_name": "ADASUVE"
+      },
+      "card_yaml_sha256": "b341b684037b80b66911465bd6937bfe4a8143702d1a136735f695a44208bff1",
+      "handler_sha256": "7d013c81314055435a1fcfb1908c9adddbfc199e1d78507eb330d2b4372db71a"
     },
     {
       "card_id": "mcp_x402_paid_gateway_wrapper",
