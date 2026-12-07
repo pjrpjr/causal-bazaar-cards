@@ -17,7 +17,7 @@ price_micros: 50000
 archive_cache_ttl_sec: 86400
 external_egress: true
 owner_session_id: "c615797e-19bb-43fc-8a34-d8f23e625cfc"
-used_cards: []
+used_cards: ["us_zero_ram_web_markdown_fetch_live", "bazaar_intel_ad_social_waterfall_live"]
 required_output_keys: ["ok", "card_id", "mode", "data", "billing", "witness"]
 outputs_spec: "Verified external genome radar output: {ok, card_id, hand_id, mode, data, billing (verified/ArchiveCache 10%/anti-fake-200 $0 void), witness (snapshot_at, db_platforms_live, sha256)}."
 inputs_example: {"mode": "diff_feed", "since_cursor": 0, "limit": 10}
