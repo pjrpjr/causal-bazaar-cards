@@ -648,11 +648,19 @@ class _RunnerRequestHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A002
         return
 
-    def _send_json(self, status: int, body: dict[str, Any]) -> None:
+    def _send_json(
+        self,
+        status: int,
+        body: dict[str, Any],
+        *,
+        extra_headers: dict[str, str] | None = None,
+    ) -> None:
         raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
+        for hk, hv in (extra_headers or {}).items():
+            self.send_header(hk, hv)
         self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(raw)
@@ -753,11 +761,18 @@ class _RunnerRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(500, {"ok": False, "error": "RELOAD_FAILED", "detail": str(exc)})
             return
 
+        is_edge_invoke = False
         target_id = ""
         if path.startswith("/invoke/"):
             target_id = urllib.parse.unquote(path[len("/invoke/") :])
+        elif path.startswith("/edge-invoke/"):
+            is_edge_invoke = True
+            target_id = urllib.parse.unquote(path[len("/edge-invoke/") :])
         elif path.startswith("/hands/") and path.endswith("/invoke"):
             target_id = urllib.parse.unquote(path[len("/hands/") : -len("/invoke")].strip("/"))
+        elif path.startswith("/hands/") and path.endswith("/edge-invoke"):
+            is_edge_invoke = True
+            target_id = urllib.parse.unquote(path[len("/hands/") : -len("/edge-invoke")].strip("/"))
         else:
             self._send_json(404, {"ok": False, "error": "NOT_FOUND"})
             return
@@ -766,7 +781,26 @@ class _RunnerRequestHandler(BaseHTTPRequestHandler):
         bypass_cache = bool(body.get("bypass_cache", False))
         run_id = str(body.get("run_id") or "")
         code, resp = engine.invoke(target_id, inputs, bypass_cache=bypass_cache, run_id=run_id)
-        self._send_json(code, resp)
+        if not is_edge_invoke:
+            self._send_json(code, resp)
+            return
+
+        rec = engine.get_card(target_id)
+        if resp.get("ok") and isinstance(resp.get("result"), dict):
+            out_obj = dict(resp["result"])
+            extra_hdrs: dict[str, str] = {}
+            if bool(resp.get("cache_hit")) and rec is not None and rec.price_micros > 0 and "paid_micros" not in out_obj:
+                extra_hdrs["X-Causal-Paid-Micros"] = str(max(1, rec.price_micros // 10))
+            self._send_json(200, out_obj, extra_headers=extra_hdrs)
+            return
+
+        fail_obj = dict(resp.get("result")) if isinstance(resp.get("result"), dict) else {}
+        fail_obj["ok"] = False
+        fail_obj["outcome"] = "fail"
+        fail_obj.setdefault("error", resp.get("error") or "RUNNER_FAILED")
+        if resp.get("missing_output_keys"):
+            fail_obj["missing_output_keys"] = resp["missing_output_keys"]
+        self._send_json(200, fail_obj)
 
 
 def create_server(

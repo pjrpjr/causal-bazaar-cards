@@ -230,8 +230,11 @@ def _resolve_cache_db_path(ctx: dict[str, Any] | None = None) -> Path:
     env_path = os.environ.get("CC_TRANCO_CACHE_DB", "").strip()
     if env_path:
         return Path(env_path).expanduser().resolve()
-    if DEFAULT_RACKNERD_STATE_DIR.is_dir() and os.access(DEFAULT_RACKNERD_STATE_DIR, os.W_OK):
-        return DEFAULT_RACKNERD_STATE_DIR / "commoncrawl_tranco_archive_cache.sqlite3"
+    try:
+        if DEFAULT_RACKNERD_STATE_DIR.is_dir() and os.access(DEFAULT_RACKNERD_STATE_DIR, os.W_OK):
+            return DEFAULT_RACKNERD_STATE_DIR / "commoncrawl_tranco_archive_cache.sqlite3"
+    except OSError:
+        pass
     return Path(tempfile.gettempdir()) / "commoncrawl_tranco_archive_cache.sqlite3"
 
 
@@ -670,7 +673,11 @@ def _probe_github(domain: str, tx: TransportFn) -> dict[str, Any]:
 def _sign_ed25519(evidence_sha256: str, key_dir: Path) -> dict[str, Any]:
     priv = key_dir / "wish90_ed25519.pem"
     pub = key_dir / "wish90_ed25519_pub.pem"
-    if not priv.is_file() or not pub.is_file():
+    try:
+        has_keys = priv.is_file() and pub.is_file()
+    except OSError:
+        has_keys = False
+    if not has_keys:
         return {"signed": False, "reason": "ed25519_key_unavailable"}
     try:
         with tempfile.TemporaryDirectory(prefix="cc_tranco_sig_") as td:

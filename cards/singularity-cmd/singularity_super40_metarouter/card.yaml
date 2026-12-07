@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "singularity_super40_metarouter"
+mother: "singularity-cmd"
+hand_id: "h_singularity_super40_metarouter_v1"
+title: "Super-40 4-Tier Waterfall Router: BYOK/ArchiveCache/Free/Wholesale Margin Planner"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 2000
+archive_cache_ttl_sec: 300
+external_egress: false
+owner_session_id: "b0d4db46-a0c8-4445-8527-600e67dcd394"
+used_cards: ["singularity_steel_core_4"]
+required_output_keys: ["ok", "status_code", "selected_tier", "charged_micros", "margin_pct", "receipt_sha256"]
+outputs_spec: "Deterministic 4-tier waterfall routing plan (BYOK $0 -> ArchiveCache 10% repeat -> Free-Tier $0 COGS -> Wholesale with >=30% margin circuit breaker) + unbilled 422/402 guard and SHA-256 proof."
+inputs_example: {"job_id": "verify.domain", "required_inputs": ["domain"], "inputs": {"domain": "fastmesh.dev"}, "price_micros": 10000, "max_cost_micros": 20000, "cache_hit": true}
