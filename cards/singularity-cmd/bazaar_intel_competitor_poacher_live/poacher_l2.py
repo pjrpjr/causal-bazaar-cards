@@ -318,7 +318,14 @@ def _default_bazaar_subcard_invoker(card_id: str, inputs: Dict[str, Any], max_pr
     if not caller_key:
         return {"ok": False, "card_id": card_id, "error": "missing_BAZAAR_BUYER_KEY", "billed_micros": 0}
     url = f"{_resolve_bazaar_url()}/use/{urllib_parse.quote(card_id, safe='')}"
-    body = json.dumps({"inputs": inputs, "max_price_micros": int(max_price_micros), "idem_key": idem_key}).encode("utf-8")
+    body = json.dumps(
+        {
+            "input": inputs,
+            "max_cost_micros": int(max_price_micros),
+            "timeout_sec": 25.0,
+            "idem_key": idem_key,
+        }
+    ).encode("utf-8")
     req = urllib_request.Request(
         url,
         data=body,
@@ -327,10 +334,12 @@ def _default_bazaar_subcard_invoker(card_id: str, inputs: Dict[str, Any], max_pr
     )
     opener = urllib_request.build_opener(urllib_request.ProxyHandler({}))
     try:
-        with opener.open(req, timeout=18.0) as resp:
+        with opener.open(req, timeout=28.0) as resp:
             parsed = json.loads(resp.read(1024 * 1024).decode("utf-8", errors="replace"))
             if isinstance(parsed, dict):
                 parsed.setdefault("card_id", card_id)
+                if "paid_micros" in parsed and "billed_micros" not in parsed:
+                    parsed["billed_micros"] = int(parsed.get("paid_micros") or 0)
                 return parsed
             return {"ok": False, "card_id": card_id, "error": "unexpected_non_object_response", "billed_micros": 0}
     except Exception as exc:
@@ -480,19 +489,23 @@ class CompetitorPoacherEngine:
         subcard_calls: List[Dict[str, Any]] = []
         subcard_cogs_micros = 0
         if invoker is not None:
+            def _sub_ok(res_obj: Mapping[str, Any]) -> bool:
+                return bool(res_obj.get("ok") and str(res_obj.get("outcome") or "ok") == "ok")
+
             if target["target_url"]:
                 fetch_res = invoker(
                     "us_zero_ram_web_markdown_fetch_live",
-                    {"url": target["target_url"], "max_chars": 8000, "include_tsa": False, "timeout": 12},
+                    {"url": target["target_url"], "max_chars": 8000, "include_tsa": False, "timeout": 10},
                     20_000,
                     f"l2:{target['slug']}:fetch",
                 )
                 hand_used = str(fetch_res.get("hand_id") or "h_us_zero_ram_fetch_live_v1")
                 if hand_used == self.hand_id:
                     raise ValueError(f"Self-deadlock detected: subcard share identical hand_id {self.hand_id}")
-                billed = int(fetch_res.get("billed_micros") or (20_000 if fetch_res.get("ok") else 0))
+                f_ok = _sub_ok(fetch_res)
+                billed = int(fetch_res.get("paid_micros") or fetch_res.get("billed_micros") or (20_000 if f_ok else 0)) if f_ok else 0
                 subcard_cogs_micros += billed
-                subcard_calls.append({"card_id": "us_zero_ram_web_markdown_fetch_live", "hand_id": hand_used, "ok": bool(fetch_res.get("ok")), "billed_micros": billed})
+                subcard_calls.append({"card_id": "us_zero_ram_web_markdown_fetch_live", "hand_id": hand_used, "ok": f_ok, "billed_micros": billed, "run_id": fetch_res.get("run_id")})
 
             audit_spec = {
                 "openapi": "3.1.0",
@@ -508,9 +521,10 @@ class CompetitorPoacherEngine:
             audit_hand = str(audit_res.get("hand_id") or "h_barbarian_vmcp_audit_v1")
             if audit_hand == self.hand_id:
                 raise ValueError(f"Self-deadlock detected: subcard share identical hand_id {self.hand_id}")
-            audit_billed = int(audit_res.get("billed_micros") or (30_000 if audit_res.get("ok") else 0))
+            a_ok = _sub_ok(audit_res)
+            audit_billed = int(audit_res.get("paid_micros") or audit_res.get("billed_micros") or (30_000 if a_ok else 0)) if a_ok else 0
             subcard_cogs_micros += audit_billed
-            subcard_calls.append({"card_id": "barbarian_virtual_mcp_policy_auditor_live", "hand_id": audit_hand, "ok": bool(audit_res.get("ok")), "billed_micros": audit_billed})
+            subcard_calls.append({"card_id": "barbarian_virtual_mcp_policy_auditor_live", "hand_id": audit_hand, "ok": a_ok, "billed_micros": audit_billed, "run_id": audit_res.get("run_id")})
 
         # 3. 3-Year TCO collapse & Idiot Index
         tco = calculate_switching_savings(
