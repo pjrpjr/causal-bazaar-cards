@@ -11,8 +11,8 @@
   "parent_meta": "sovereign-proof-clearinghouse",
   "demand_id": "PD-001",
   "demand_status": "FULFILLED",
-  "graduation_status": "PENDING_REDTEAM",
-  "status": "ACTIVE",
+  "graduation_status": "APPROVED",
+  "status": "LIVE_CRUISE",
   "conversation_id": "39dab36f-a71d-48c6-9079-e420f23b4509",
   "price_micros": 10000,
   "archive_cache_repeat_micros": 1000,
@@ -24,12 +24,12 @@
   "x402_use_url": "https://bazaar.fastmesh.dev/x402/use/gleif_iso17442_lei_graph_quark_live",
   "repo_pr_url": "https://github.com/pjrpjr/causal-bazaar-cards/pull/8",
   "bazaar_live_verification": {
-    "passed": 5,
+    "passed": 7,
     "required": 4,
     "status_tag": "proven",
     "presence_state": "in",
     "freshness_state": "fresh",
-    "external_paid_ok_count": 5,
+    "external_paid_ok_count": 7,
     "openssl_ts_reply_verified": true,
     "http_402_x402_verified": true,
     "receipts_verified_by_card": [
@@ -96,7 +96,15 @@
       "mod97_valid": false,
       "paid_micros": 0,
       "receipt_sig": "09e3f48f416f1de688a8a202322dab20ec40b967ded0f0ee8427a3c06d8d201c"
-    }
+    },
+    "extra_live_runs": [
+      "r_2f8d1543600a",
+      "r_52947ec8a06f"
+    ]
   },
-  "updated_at_utc": "2026-12-07T18:00:00Z"
+  "updated_at_utc": "2026-12-07T18:16:00Z",
+  "s2_tech_badge": "S2_TECH_PASS",
+  "s3_cash_badge": "S3_UNVERIFIED_0_USD",
+  "approved_at": "2026-12-07T18:12:27Z",
+  "redteam_verdict": "Auto-Musk Gate 1-5 APPROVED (LIVE_CRUISE): external_paid_ok_count=7, PR #8 & #13 MERGED, 0 Mock/castration"
 }
