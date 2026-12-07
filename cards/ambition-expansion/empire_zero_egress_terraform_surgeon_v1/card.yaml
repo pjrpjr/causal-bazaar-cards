@@ -1,0 +1,41 @@
+schema_version: "causal-hand/1.0"
+card_id: "empire_zero_egress_terraform_surgeon_v1"
+mother: "ambition-expansion"
+hand_id: "h_empire_zero_egress_v1"
+title: "Empire Zero-Egress Terraform Surgeon & Savings Proof"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 250000
+archive_cache_ttl_sec: 300
+external_egress: false
+owner_session_id: "173a359b-2de6-40db-bf17-bb668fcceb0e"
+used_cards:
+  - "verifiable_savings_x402_invoice_molecule"
+required_output_keys:
+  - "ok"
+  - "source_cloud"
+  - "target_rail"
+  - "baseline_monthly_usd"
+  - "target_monthly_usd"
+  - "monthly_savings_usd"
+  - "annual_savings_usd"
+  - "egress_collapse_pct"
+  - "patches"
+  - "savings_proof_sha256"
+outputs_spec: "Exact Fraction-based multi-cloud egress/cross-AZ/NAT baseline vs zero-egress rail comparison, Terraform HCL + rclone sync + Cloudflare Worker migration patches, and SHA-256 verifiable savings digest."
+inputs_example:
+  source_cloud: "aws_s3_cloudfront"
+  target_rail: "cloudflare_r2"
+  monthly_egress_gb: 100000
+  monthly_cross_az_gb: 25000
+  monthly_nat_gb: 20000
+  storage_gb: 40000
+  bucket_or_domain: "media.acme.io"

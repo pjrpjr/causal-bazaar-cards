@@ -1,18 +1,18 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 72,
+  "cards_total": 76,
   "counts_by_layer": {
     "L0_leaf": 6,
     "L1_meta_routed": 42,
-    "L2_sovereign_organism": 24
+    "L2_sovereign_organism": 28
   },
   "counts_by_tier": {
-    "curated": 66,
+    "curated": 70,
     "lab": 6
   },
   "counts_by_mother": {
-    "ambition-expansion": 21,
+    "ambition-expansion": 25,
     "ambition-main": 12,
     "ambition-wilder": 6,
     "bazaar-meta": 15,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 70
+    "stateless_inline": 74
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -51,6 +51,10 @@
     "h_cloud_cost_arb_oracle_v1": "cloud_cost_arbitrage_oracle",
     "h_crossborder_rfi_taa_arbitrage_v1": "crossborder_rfi_taa_arbitrage_fleet_live",
     "h_dark_matter_redteam_radar_v1": "dark_matter_residual_and_redteam_radar_live",
+    "h_empire_prepaid_gw_v1": "empire_prepaid_compileout_gateway_v1",
+    "h_empire_sla_refund_v1": "empire_cloud_sla_refund_witness_v1",
+    "h_empire_warrant_wf_v1": "empire_compute_warrant_waterfall_v1",
+    "h_empire_zero_egress_v1": "empire_zero_egress_terraform_surgeon_v1",
     "h_eu_nis2_24h_sla_witness_v1": "eu_nis2_24h_sla_witness",
     "h_fork_industry_deployer_v2": "fork_any_industry_live_deployer_v2",
     "h_gen0_axiom_02_zero_custody_settlement_rail_v1": "gen0_axiom_02_zero_custody_settlement_rail",
@@ -98,7 +102,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "b7559f40f4ed9617bf04233c35e00bce4e9191296d31e3383336bd9c6b3a1e3a",
+  "manifest_sha256": "ce87b979d4c369b26cb2e75307df32746f0315c9c2616e969eef2fb4ee17c14e",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -758,6 +762,218 @@
       },
       "card_yaml_sha256": "ad1ad800ea2c4ff2473ffada82e9b28eba96abcb0dbffd7f99d0637805f4716b",
       "handler_sha256": "3de5de56ad2e0b9523dff2c3ed64b17f8816ea631fc04f7d007a7a7f1c1e24e8"
+    },
+    {
+      "card_id": "empire_cloud_sla_refund_witness_v1",
+      "mother": "ambition-expansion",
+      "hand_id": "h_empire_sla_refund_v1",
+      "title": "Cloud SLA Outage RFC-3161 TSA Refund Claim Witness",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/empire_cloud_sla_refund_witness_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 15,
+      "max_memory_mb": 64,
+      "price_micros": 300000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "173a359b-2de6-40db-bf17-bb668fcceb0e",
+      "required_output_keys": [
+        "ok",
+        "customer_domain",
+        "cloud_provider",
+        "sla_credit_pct",
+        "claim_amount_usd",
+        "contingency_fee_usd",
+        "tsa_verified",
+        "tsa_provider",
+        "dossier_sha256",
+        "claim_markdown"
+      ],
+      "outputs_spec": "Verified AWS/GCP/Azure/Cloudflare SLA outage credit calculation, contingency fee split, RFC-3161 ASN.1 DER timestamp receipt (Sectigo/DigiCert failover), and audit-ready refund claim dossier.",
+      "inputs_example": {
+        "customer_domain": "stream.example.org",
+        "cloud_provider": "aws_s3_ec2",
+        "monthly_cloud_bill_usd": 120000,
+        "outage_minutes": 65,
+        "outage_windows_utc": [
+          "2026-12-07T14:00:00Z/2026-12-07T15:05:00Z"
+        ],
+        "contingency_fee_bps": 4000,
+        "include_live_tsa": true
+      },
+      "card_yaml_sha256": "c121ac962bdf083e18fd1b8260a8c07bfc5462a10f053ebe3d30936b21f671d2",
+      "handler_sha256": "86b8789850c20368396b5c223e6119d4075217faa5eae1c9e2482c95ec288d44"
+    },
+    {
+      "card_id": "empire_compute_warrant_waterfall_v1",
+      "mother": "ambition-expansion",
+      "hand_id": "h_empire_warrant_wf_v1",
+      "title": "Compute-for-Warrant Perpetual Waterfall & Blind-Pod Settler",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/empire_compute_warrant_waterfall_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 15,
+      "max_memory_mb": 64,
+      "price_micros": 200000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": false,
+      "used_cards": [
+        "cash_mouth_myerson_menu_escrow"
+      ],
+      "owner_session_id": "173a359b-2de6-40db-bf17-bb668fcceb0e",
+      "required_output_keys": [
+        "ok",
+        "beneficiary",
+        "credit_limit_usd",
+        "royalty_pct",
+        "waterfall_deduction_usd",
+        "beneficiary_net_usd",
+        "remaining_principal_usd",
+        "barter_cycles",
+        "kill_switch_ready",
+        "warrant_contract_sha256"
+      ],
+      "outputs_spec": "Exact Fraction perpetual royalty waterfall settlement (repayment + ongoing warrant), N-hop 0-cash compute barter cycle matching, ITAR/OFAC compliance check, and vulture endpoint lien digest.",
+      "inputs_example": {
+        "beneficiary": "alpha_quant_bot_v2",
+        "pledged_endpoint": "https://agent.alphaquant.example.org/mcp",
+        "credit_limit_usd": 500,
+        "royalty_bps": 2500,
+        "downstream_settled_revenue_usd": 400,
+        "previous_collected_usd": 150,
+        "export_task_label": "public_sec_filing_classification",
+        "pod_barter_offers": [
+          {
+            "node_id": "pod_a",
+            "offers_asset": "aws_gpu",
+            "wants_asset": "r2_egress"
+          },
+          {
+            "node_id": "pod_b",
+            "offers_asset": "r2_egress",
+            "wants_asset": "tsa_notary"
+          },
+          {
+            "node_id": "pod_c",
+            "offers_asset": "tsa_notary",
+            "wants_asset": "aws_gpu"
+          }
+        ]
+      },
+      "card_yaml_sha256": "f7a4075cad9f15a03bce57b7425eec7a7d48e61fb1de77748d2555a44e62261b",
+      "handler_sha256": "da45bf87cb3055a09d0a4ca6f7aab47f24f1293f58167fe45d810b175cb2eb32"
+    },
+    {
+      "card_id": "empire_prepaid_compileout_gateway_v1",
+      "mother": "ambition-expansion",
+      "hand_id": "h_empire_prepaid_gw_v1",
+      "title": "Prepaid Compile-Out & Arbitrage Clearing Planner",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/empire_prepaid_compileout_gateway_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 15,
+      "max_memory_mb": 64,
+      "price_micros": 150000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": false,
+      "used_cards": [
+        "iron_router_live_proxy_actuator_v2",
+        "llm_endpoint_latency_ratelimit_probe_quark",
+        "cloud_cost_arbitrage_oracle"
+      ],
+      "owner_session_id": "173a359b-2de6-40db-bf17-bb668fcceb0e",
+      "required_output_keys": [
+        "ok",
+        "mode",
+        "upstream_model",
+        "customer_retail_monthly_usd",
+        "track_a_50pct_price_usd",
+        "track_a_gross_margin_pct",
+        "track_b_pack_margin_pct",
+        "dfa_extractor_code",
+        "clearing_digest_sha256"
+      ],
+      "outputs_spec": "Exact Fraction-based Track-A (50% retail discount, 75-92% margin) vs Track-B deterministic DFA compile-out (95-98% margin) gateway clearing plan, synthesized pure-Python DFA extractor code, and SHA-256 settlement digest.",
+      "inputs_example": {
+        "mode": "compile_out_dfa",
+        "upstream_model": "claude-sonnet-4-5",
+        "monthly_calls": 250000,
+        "avg_input_tokens": 1800,
+        "avg_output_tokens": 450,
+        "prompt_or_spec": "Extract email, invoice_usd, and order_id from incoming JSON support tickets strictly as valid JSON.",
+        "cache_hit_ratio": 0.72
+      },
+      "card_yaml_sha256": "2e468dba90c43c052b640cdabb525a9442f98be42be1040b35659143dbd98036",
+      "handler_sha256": "ccb12027032c5d5ea7238a51002e3a652e89abc3fd364eef103517f8ba251864"
+    },
+    {
+      "card_id": "empire_zero_egress_terraform_surgeon_v1",
+      "mother": "ambition-expansion",
+      "hand_id": "h_empire_zero_egress_v1",
+      "title": "Empire Zero-Egress Terraform Surgeon & Savings Proof",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/empire_zero_egress_terraform_surgeon_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 15,
+      "max_memory_mb": 64,
+      "price_micros": 250000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": false,
+      "used_cards": [
+        "verifiable_savings_x402_invoice_molecule"
+      ],
+      "owner_session_id": "173a359b-2de6-40db-bf17-bb668fcceb0e",
+      "required_output_keys": [
+        "ok",
+        "source_cloud",
+        "target_rail",
+        "baseline_monthly_usd",
+        "target_monthly_usd",
+        "monthly_savings_usd",
+        "annual_savings_usd",
+        "egress_collapse_pct",
+        "patches",
+        "savings_proof_sha256"
+      ],
+      "outputs_spec": "Exact Fraction-based multi-cloud egress/cross-AZ/NAT baseline vs zero-egress rail comparison, Terraform HCL + rclone sync + Cloudflare Worker migration patches, and SHA-256 verifiable savings digest.",
+      "inputs_example": {
+        "source_cloud": "aws_s3_cloudfront",
+        "target_rail": "cloudflare_r2",
+        "monthly_egress_gb": 100000,
+        "monthly_cross_az_gb": 25000,
+        "monthly_nat_gb": 20000,
+        "storage_gb": 40000,
+        "bucket_or_domain": "media.acme.io"
+      },
+      "card_yaml_sha256": "ffa2ef3c14b0903e106879be9fbd5ac2b6dea7926592b91645bc4daa82a05a6a",
+      "handler_sha256": "42ad1b7df85b935c243148e7b04330c5eacc544450486c5cd3c5a036f5342a30"
     },
     {
       "card_id": "fda_505b2_paragraph_iv_litigation_molecule",

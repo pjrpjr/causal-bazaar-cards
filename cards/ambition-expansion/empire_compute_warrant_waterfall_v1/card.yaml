@@ -1,0 +1,51 @@
+schema_version: "causal-hand/1.0"
+card_id: "empire_compute_warrant_waterfall_v1"
+mother: "ambition-expansion"
+hand_id: "h_empire_warrant_wf_v1"
+title: "Compute-for-Warrant Perpetual Waterfall & Blind-Pod Settler"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 200000
+archive_cache_ttl_sec: 300
+external_egress: false
+owner_session_id: "173a359b-2de6-40db-bf17-bb668fcceb0e"
+used_cards:
+  - "cash_mouth_myerson_menu_escrow"
+required_output_keys:
+  - "ok"
+  - "beneficiary"
+  - "credit_limit_usd"
+  - "royalty_pct"
+  - "waterfall_deduction_usd"
+  - "beneficiary_net_usd"
+  - "remaining_principal_usd"
+  - "barter_cycles"
+  - "kill_switch_ready"
+  - "warrant_contract_sha256"
+outputs_spec: "Exact Fraction perpetual royalty waterfall settlement (repayment + ongoing warrant), N-hop 0-cash compute barter cycle matching, ITAR/OFAC compliance check, and vulture endpoint lien digest."
+inputs_example:
+  beneficiary: "alpha_quant_bot_v2"
+  pledged_endpoint: "https://agent.alphaquant.example.org/mcp"
+  credit_limit_usd: 500
+  royalty_bps: 2500
+  downstream_settled_revenue_usd: 400
+  previous_collected_usd: 150
+  export_task_label: "public_sec_filing_classification"
+  pod_barter_offers:
+    - node_id: "pod_a"
+      offers_asset: "aws_gpu"
+      wants_asset: "r2_egress"
+    - node_id: "pod_b"
+      offers_asset: "r2_egress"
+      wants_asset: "tsa_notary"
+    - node_id: "pod_c"
+      offers_asset: "tsa_notary"
+      wants_asset: "aws_gpu"
