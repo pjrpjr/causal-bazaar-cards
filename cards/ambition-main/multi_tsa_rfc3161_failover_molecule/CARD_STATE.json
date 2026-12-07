@@ -3,6 +3,7 @@
   "card_id": "multi-tsa-rfc3161-failover",
   "bazaar_card_id": "multi_tsa_rfc3161_failover_molecule",
   "hand_id": "h_multi_tsa_rfc3161_failover_v1",
+  "seller_owner_id": "p2p_c136e475823d",
   "mother": "ambition-main",
   "scale": "molecule",
   "layer": "L1_meta_routed",
@@ -10,6 +11,24 @@
   "demand_id": "PD-003",
   "conversation_id": "b09ee0d0-fd6a-4b0a-94ca-b2cd55b15c70",
   "price_micros": 15000,
-  "status": "IMPLEMENTED_AND_VERIFIED_LOCAL",
-  "updated_at_utc": "2026-12-07T16:00:00Z"
+  "archive_cache_repeat_micros": 1500,
+  "git_baseline_sha": "0d847e1e348d8e628ceb2098874ca9c13f628c53",
+  "racknerd_sla_evidence": {
+    "primary_granted": "10/10",
+    "primary_avg_ms": 342.6,
+    "failover_granted": "10/10",
+    "failover_avg_ms": 2776.8,
+    "overall_pct": 100.0,
+    "composite_availability_pct": 99.9775,
+    "openssl_cross_verified": true,
+    "archive_cache_cold_ms": 355.8,
+    "archive_cache_warm_ms": 2.9
+  },
+  "bazaar_live_4of4": {
+    "passed": 0,
+    "required": 4,
+    "blocker": "Upstream store-v2 (ports 8802/8831) HTTP 504 since 2026-12-07T16:08:44Z (G-17 / Custodian 41af73a0 triage)"
+  },
+  "status": "DEPLOYED_ON_RACKNERD_AWAITING_STORE_V2_RECOVERY",
+  "updated_at_utc": "2026-12-07T16:22:00Z"
 }
