@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "bazaar_seo_geo_live_publisher_v2"
+mother: "ambition-wilder"
+hand_id: "h_bazaar_seo_publisher_v2"
+title: "Bazaar SEO & GEO V2 Live Readiness Auditor & IndexNow Submission Actuator"
+version: "2.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 64
+price_micros: 120000
+archive_cache_ttl_sec: 900
+external_egress: true
+owner_session_id: "5737b5c1-24e0-46f2-a61f-9f330776635a"
+used_cards: []
+required_output_keys: ["ok", "url", "geo_readiness_score", "audit_sha256"]
+outputs_spec: "Audits live page HTML, robots.txt, llms.txt, schema JSON-LD, and canonical headers, with real IndexNow API URL submission."
+inputs_example: {"url": "https://bazaar.fastmesh.dev"}

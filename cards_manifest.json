@@ -1,28 +1,28 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 46,
+  "cards_total": 60,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 31,
-    "L2_sovereign_organism": 9
+    "L1_meta_routed": 39,
+    "L2_sovereign_organism": 15
   },
   "counts_by_tier": {
-    "curated": 40,
+    "curated": 54,
     "lab": 6
   },
   "counts_by_mother": {
-    "ambition-expansion": 16,
-    "ambition-main": 7,
-    "ambition-wilder": 4,
-    "bazaar-meta": 6,
+    "ambition-expansion": 18,
+    "ambition-main": 8,
+    "ambition-wilder": 6,
+    "bazaar-meta": 15,
     "infra-ainaive": 4,
     "singularity-cmd": 9
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 44
+    "stateless_inline": 58
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -35,16 +35,21 @@
     "h_atom6_graph_ot_v1": "atom6_graph_ot_core",
     "h_atom7_causal_bandit_v1": "atom7_causal_bandit_core",
     "h_atom8_streaming_spectral_v1": "atom8_streaming_spectral_core",
+    "h_bazaar_antientropy_amp_v1": "bazaar_antientropy_tool_amplifier_v1",
     "h_bazaar_intel_l1_v1": "bazaar_intel_ad_social_waterfall_live",
     "h_bazaar_intel_poacher_v1": "bazaar_intel_competitor_poacher_live",
     "h_bazaar_people_outcome_v1": "bazaar_people_outcome_v1",
+    "h_bazaar_people_outreach_v2": "bazaar_people_verified_outreach_v2",
     "h_bazaar_people_routed_v1": "bazaar_people_routed_v1",
     "h_bazaar_seo_geo_dominator_v1": "bazaar_seo_geo_dominator_live",
+    "h_bazaar_seo_publisher_v2": "bazaar_seo_geo_live_publisher_v2",
     "h_bazaar_seo_serp_waterfall_v1": "bazaar_seo_serp_waterfall_live",
     "h_c01_audit_anything_v1": "c01_audit_anything",
     "h_cloud_cost_arb_oracle_v1": "cloud_cost_arbitrage_oracle",
     "h_eu_nis2_24h_sla_witness_v1": "eu_nis2_24h_sla_witness",
+    "h_fork_industry_deployer_v2": "fork_any_industry_live_deployer_v2",
     "h_gen0_axiom_02_zero_custody_settlement_rail_v1": "gen0_axiom_02_zero_custody_settlement_rail",
+    "h_iron_router_actuator_v2": "iron_router_live_proxy_actuator_v2",
     "h_leaf_freetsa_rfc3161_tsr_v1": "leaf_freetsa_rfc3161_tsr",
     "h_leaf_people_byok_wholesale_v1": "leaf_people_byok_wholesale_bridge",
     "h_leaf_people_domain_dns_mx_v1": "leaf_people_domain_dns_mx",
@@ -54,6 +59,15 @@
     "h_m02_solve_anybounty_v1": "m02_solve_anybounty",
     "h_m04_stateful_anyworker_v1": "m04_stateful_anyworker",
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
+    "h_oss_arxiv_scholar_v1": "oss_arxiv_scholar_radar_mcp",
+    "h_oss_defillama_tvl_v1": "oss_defillama_tvl_oracle_mcp",
+    "h_oss_github_audit_v1": "oss_github_repo_auditor_mcp",
+    "h_oss_hn_pain_radar_v1": "oss_hn_lobsters_pain_radar_mcp",
+    "h_oss_openmeteo_grid_v1": "oss_openmeteo_carbon_grid_mcp",
+    "h_oss_pypi_npm_cve_v1": "oss_pypi_npm_cve_shield_mcp",
+    "h_oss_rdap_nettruth_v1": "oss_rdap_bgp_nettruth_mcp",
+    "h_oss_sec_edgar_v1": "oss_sec_insider_flow_mcp",
+    "h_patent_fda_505b2_v2": "patent_fda_505b2_breakout_actuator_v2",
     "h_pd001_gleif_lei_graph_live_v1": "gleif_iso17442_lei_graph_quark_live",
     "h_pd004_llm_probe_v1": "llm_endpoint_latency_ratelimit_probe_quark",
     "h_pd006_openapi_graphql_mealy_v1": "openapi_graphql_mealy_testbench_quark",
@@ -72,7 +86,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "6fdd948dc49b152208d453683c0fad760cfc950f8c7b6c6e329a786e6c3f4c00",
+  "manifest_sha256": "06a70bd524579d4907f7df0b8f451836722ceae0ee234f7a71cc1252c30c6f12",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -579,6 +593,41 @@
       "handler_sha256": "13ab530838ed8e8eaaea40f7d7156f1469592e6d7863db3cf22efb241ed6e798"
     },
     {
+      "card_id": "bazaar_people_verified_outreach_v2",
+      "mother": "ambition-expansion",
+      "hand_id": "h_bazaar_people_outreach_v2",
+      "title": "Bazaar People V2 Verified Decision-Maker DNS/MX & Live AgentMail Actuator",
+      "version": "2.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/bazaar_people_verified_outreach_v2",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 200000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "domain",
+        "mx_deliverable",
+        "verification_sha256"
+      ],
+      "outputs_spec": "Verifies domain MX/SPF deliverability via DoH, extracts public GitHub commit author leads, and dispatches live AgentMail outreach messages.",
+      "inputs_example": {
+        "domain": "fastmesh.dev",
+        "github_repo": "pjrpjr/causal-bazaar"
+      },
+      "card_yaml_sha256": "0f2fb5dd8dba5aabfc773b87009a26478ee7e9181b124df4ca1a434cb4c0308f",
+      "handler_sha256": "bf0bdcc14d11c54113b8f7621cc8cefda4c1f882f8e630a7baff5a1d51b53026"
+    },
+    {
       "card_id": "fda_505b2_paragraph_iv_litigation_molecule",
       "mother": "ambition-expansion",
       "hand_id": "hand_pd010_fda_piv_litigation_v1",
@@ -738,6 +787,40 @@
       },
       "card_yaml_sha256": "5ef29326e8389cd6c0a09f8f9795da58d2e7ba973160fdba40e24231b3f501f5",
       "handler_sha256": "9f1478ae791149a88fffa745d54609976f409e2de4f196d4170fc7e22caf6517"
+    },
+    {
+      "card_id": "patent_fda_505b2_breakout_actuator_v2",
+      "mother": "ambition-expansion",
+      "hand_id": "h_patent_fda_505b2_v2",
+      "title": "Patent & FDA 505(b)(2) V2 Live OpenFDA + ClinicalTrials Dossier Actuator",
+      "version": "2.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/patent_fda_505b2_breakout_actuator_v2",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 500000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "query",
+        "clinical_trials_count",
+        "dossier_sha256"
+      ],
+      "outputs_spec": "Queries live OpenFDA Drugs@FDA & ClinicalTrials.gov v2 APIs with ArchiveCache and signs structured 505(b)(2) regulatory intelligence dossier.",
+      "inputs_example": {
+        "drug": "semaglutide"
+      },
+      "card_yaml_sha256": "f5a2a9dadd5bbe703e933925fc23e4964da7cc7b16eac105e64abdf390a6ab13",
+      "handler_sha256": "60a10eeaf35a9fa8ba5235da41949ad0f67e082a473941ad62f57b4cbb197b40"
     },
     {
       "card_id": "sec_edgar_8k_item105_witness_quark",
@@ -945,6 +1028,42 @@
       },
       "card_yaml_sha256": "26e43ece38445ce7c78620996f08c71c826a06c6bbdfdf54c6f4f31ef275df29",
       "handler_sha256": "7d0bac2581f33b6f8edd205ea5cefaad4898a966a2405882a9a950927fb356bf"
+    },
+    {
+      "card_id": "iron_router_live_proxy_actuator_v2",
+      "mother": "ambition-main",
+      "hand_id": "h_iron_router_actuator_v2",
+      "title": "Iron Router V2 Live Pareto LLM Clearing & Completion Actuator",
+      "version": "2.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/iron_router_live_proxy_actuator_v2",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 100000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "recommended_model",
+        "clearing_receipt_sha256",
+        "billing"
+      ],
+      "outputs_spec": "Verifies live upstream LLM model routing, computes multi-rail Pareto cost savings, executes zero-custody upstream completions when supplied key/messages, and signs receipt.",
+      "inputs_example": {
+        "action": "live_route_and_catalog",
+        "input_tokens": 4000,
+        "output_tokens": 1200
+      },
+      "card_yaml_sha256": "d3d1c46f3d360260ecc0ae307b604dd854376745ec13fdee9b267a9db514339a",
+      "handler_sha256": "10f94ed228e9b1eaab64904119413b9c2413d13d12cfeb498d3a952f7eb07803"
     },
     {
       "card_id": "llm_endpoint_latency_ratelimit_probe_quark",
@@ -1222,6 +1341,40 @@
       "handler_sha256": "ca68ad0f8d4d21a21d663f455768dc82181c40e6d045208d9cd677bdfd018271"
     },
     {
+      "card_id": "bazaar_seo_geo_live_publisher_v2",
+      "mother": "ambition-wilder",
+      "hand_id": "h_bazaar_seo_publisher_v2",
+      "title": "Bazaar SEO & GEO V2 Live Readiness Auditor & IndexNow Submission Actuator",
+      "version": "2.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-wilder/bazaar_seo_geo_live_publisher_v2",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 120000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "url",
+        "geo_readiness_score",
+        "audit_sha256"
+      ],
+      "outputs_spec": "Audits live page HTML, robots.txt, llms.txt, schema JSON-LD, and canonical headers, with real IndexNow API URL submission.",
+      "inputs_example": {
+        "url": "https://bazaar.fastmesh.dev"
+      },
+      "card_yaml_sha256": "63198b22fc4d9e6d7ebd8c8f7f8a288f52e519d35a8b3a657fd1330b99d808d3",
+      "handler_sha256": "3abccab94510d395b1cc5530e9b8c6fa54e332bc41594d58c68287166cbb1051"
+    },
+    {
       "card_id": "bazaar_seo_serp_waterfall_live",
       "mother": "ambition-wilder",
       "hand_id": "h_bazaar_seo_serp_waterfall_v1",
@@ -1307,6 +1460,41 @@
       "handler_sha256": "9374d13558f1b5fa14b3b7f2e4165456b3341c668af7281a666e1dafe1880a77"
     },
     {
+      "card_id": "fork_any_industry_live_deployer_v2",
+      "mother": "ambition-wilder",
+      "hand_id": "h_fork_industry_deployer_v2",
+      "title": "Fork-Any-Industry V2 Live SaaS Teardown & GitHub Gist/Webhook Actuator",
+      "version": "2.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-wilder/fork_any_industry_live_deployer_v2",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 350000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "target_origin",
+        "blueprint",
+        "fork_receipt_sha256"
+      ],
+      "outputs_spec": "Fetches live competitor surface, extracts pricing/llms.txt signals, compiles clean-room Bazaar fork architecture, and deploys Gist/webhook artifacts externally.",
+      "inputs_example": {
+        "target_url": "https://pypi.org",
+        "product_name": "pypi-cve-mirror"
+      },
+      "card_yaml_sha256": "c13916fa7e7fab5804a36976f747a7a7f3871fe5f430bef3662e160a71ab01a1",
+      "handler_sha256": "1dd9acffb104367ca9c6c089476fbd502fefcdf812602c1ee694f3832b904dcb"
+    },
+    {
       "card_id": "verifiable_savings_x402_invoice_molecule",
       "mother": "ambition-wilder",
       "hand_id": "h_sov_savings_x402_v1",
@@ -1356,6 +1544,41 @@
       },
       "card_yaml_sha256": "65967edd9a38cf1e94a2abf54403f0c14abb8450249cac26abad068d8c764767",
       "handler_sha256": "74fc014f3aba0c8916e9327ee88fbded249f32786b66795e90bd31acb43df8be"
+    },
+    {
+      "card_id": "bazaar_antientropy_tool_amplifier_v1",
+      "mother": "bazaar-meta",
+      "hand_id": "h_bazaar_antientropy_amp_v1",
+      "title": "Bazaar Anti-Entropy Q15 Tool Amplifier & Remote MCP Truth Probe",
+      "version": "2.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/bazaar_antientropy_tool_amplifier_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 50000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "upstream_verified",
+        "receipt_sha256",
+        "billing"
+      ],
+      "outputs_spec": "Probes external HTTP or remote MCP JSON-RPC tools with SSRF filtering, Fake-200 trapping, latency measurement, and x402/70-30 amplification receipt.",
+      "inputs_example": {
+        "url": "https://registry.modelcontextprotocol.io/v0/servers?limit=5",
+        "probe_mode": "http"
+      },
+      "card_yaml_sha256": "24cfd0471b37c9f6f414b67d48e1119c61a763c5675112b1e317b38bdec31d4c",
+      "handler_sha256": "cbee21789284ca3932bdaf81b5ff32a6ef394dcab1d858f4bbc43d6a82d66531"
     },
     {
       "card_id": "leaf_freetsa_rfc3161_tsr",
@@ -1573,6 +1796,280 @@
       },
       "card_yaml_sha256": "55186f4ef494d8489762fa0ee927f490617af2a3edda11a83fea39c41cf10d29",
       "handler_sha256": "fbf53f2949c5fdef9bb7aa35c66f90da49acb1535b6366fc16bb7d4185a60564"
+    },
+    {
+      "card_id": "oss_arxiv_scholar_radar_mcp",
+      "mother": "bazaar-meta",
+      "hand_id": "h_oss_arxiv_scholar_v1",
+      "title": "Q15 Cloud Crossref/ArXiv Scholar Citation & DOI Verifier (70/30 Split)",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/oss_arxiv_scholar_radar_mcp",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 15000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "verified_papers_count",
+        "papers",
+        "billing"
+      ],
+      "outputs_spec": "Returns live Crossref DOI-verified academic citations eliminating hallucinated references.",
+      "inputs_example": {
+        "query": "model context protocol"
+      },
+      "card_yaml_sha256": "0691b275dcb511703d2a22d25ec58d177bd2bef078711ba91311c3ee1383f448",
+      "handler_sha256": "f63ed133eb645f1fcce8f0cb6c25309ad13d39b54dc3953dea2a40cbce985e3c"
+    },
+    {
+      "card_id": "oss_defillama_tvl_oracle_mcp",
+      "mother": "bazaar-meta",
+      "hand_id": "h_oss_defillama_tvl_v1",
+      "title": "Q15 Cloud DeFiLlama Live Protocol TVL Oracle (70/30 Split)",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/oss_defillama_tvl_oracle_mcp",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 25000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "protocol",
+        "tvl_usd",
+        "billing"
+      ],
+      "outputs_spec": "Fetches live DeFiLlama TVL with Fake-200 guard and SHA-256 verification.",
+      "inputs_example": {
+        "protocol": "aave"
+      },
+      "card_yaml_sha256": "2f7bf07bdedd982cce9e7886450aaef8bbd0b3b8df521e0cc58530fe3bd24e44",
+      "handler_sha256": "d7f8a9ede8058a3d5e5f3a06f9f3c6a54170302198354459e435f4f9ca122049"
+    },
+    {
+      "card_id": "oss_github_repo_auditor_mcp",
+      "mother": "bazaar-meta",
+      "hand_id": "h_oss_github_audit_v1",
+      "title": "Q15 Cloud GitHub Repo Health, License & Release Auditor (70/30 Split)",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/oss_github_repo_auditor_mcp",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 12000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "repo",
+        "stars",
+        "license_spdx"
+      ],
+      "outputs_spec": "Audits live GitHub repository stars, SPDX license, archive state, and push recency via SQLite ArchiveCache.",
+      "inputs_example": {
+        "repo": "modelcontextprotocol/servers"
+      },
+      "card_yaml_sha256": "7540e373cd59f9e76f61d5c2b93dacef26042855c4d545f9e385baf8d9b04dff",
+      "handler_sha256": "dcfb1463fbef4a6a02b25013cb3534ab5d4915d733f997380a0abd2b19779277"
+    },
+    {
+      "card_id": "oss_hn_lobsters_pain_radar_mcp",
+      "mother": "bazaar-meta",
+      "hand_id": "h_oss_hn_pain_radar_v1",
+      "title": "Q15 Cloud HackerNews Live Developer Pain Signal Extractor (70/30 Split)",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/oss_hn_lobsters_pain_radar_mcp",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 15000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "signals_count",
+        "signals",
+        "billing"
+      ],
+      "outputs_spec": "Queries live HN Algolia index for ranked developer pain points and buyer signals.",
+      "inputs_example": {
+        "query": "mcp server auth"
+      },
+      "card_yaml_sha256": "4b4092764829b7e16e76cb86ec9868f608dff30bf73c36f1647ee2fe5cddb571",
+      "handler_sha256": "bd58a78e0b7dc7f5327d364516e10ed095d0d7979a81e8b489d51280a2351640"
+    },
+    {
+      "card_id": "oss_openmeteo_carbon_grid_mcp",
+      "mother": "bazaar-meta",
+      "hand_id": "h_oss_openmeteo_grid_v1",
+      "title": "Q15 Cloud Open-Meteo Live Weather & Solar Grid Oracle (70/30 Split)",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/oss_openmeteo_carbon_grid_mcp",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 8000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "latitude",
+        "longitude",
+        "current"
+      ],
+      "outputs_spec": "Delivers live temperature, wind, and shortwave solar radiation telemetry via Open-Meteo.",
+      "inputs_example": {
+        "latitude": 37.7749,
+        "longitude": -122.4194
+      },
+      "card_yaml_sha256": "50ab4aaa46f91bc86dcd0f2f08f94395357acdcecde2170e491cd3ce872b0c2f",
+      "handler_sha256": "c734351c4f37b321f96dda15e6182e536d95ed9568ba4804fce167df31462095"
+    },
+    {
+      "card_id": "oss_pypi_npm_cve_shield_mcp",
+      "mother": "bazaar-meta",
+      "hand_id": "h_oss_pypi_npm_cve_v1",
+      "title": "Q15 Cloud OSS PyPI/npm + OSV.dev Supply-Chain CVE Shield (70/30 Split)",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/oss_pypi_npm_cve_shield_mcp",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 15000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "package",
+        "cve_count",
+        "billing"
+      ],
+      "outputs_spec": "Queries live OSV.dev vulnerability DB + PyPI/npm registries with zero-Fake-200 gate & 70/30 maintainer royalty metadata.",
+      "inputs_example": {
+        "ecosystem": "PyPI",
+        "package": "requests"
+      },
+      "card_yaml_sha256": "3556a445d8402f69288b97398630afa9c4569860708d6762ac977cd02cdefea9",
+      "handler_sha256": "431f5df331749e1ace2da494efb84edc1665c12fdcbb3bb2b7f92d681be5f69c"
+    },
+    {
+      "card_id": "oss_rdap_bgp_nettruth_mcp",
+      "mother": "bazaar-meta",
+      "hand_id": "h_oss_rdap_nettruth_v1",
+      "title": "Q15 Cloud RDAP Domain & Cloudflare DoH Network Truth Auditor (70/30 Split)",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/oss_rdap_bgp_nettruth_mcp",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 10000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "domain",
+        "resolved_ips",
+        "rdap_status"
+      ],
+      "outputs_spec": "Combines Cloudflare DNS-over-HTTPS with authoritative RDAP domain registration state.",
+      "inputs_example": {
+        "domain": "fastmesh.dev"
+      },
+      "card_yaml_sha256": "a292aab93c4ec42caf97bcb35f90bcfedd7aa93c3fed6ec66ca57ee9abb26307",
+      "handler_sha256": "94cfb86f125ad4ba6126ced0f7f24f1a09d5bf5672f671a1b4591520fa9ac954"
+    },
+    {
+      "card_id": "oss_sec_insider_flow_mcp",
+      "mother": "bazaar-meta",
+      "hand_id": "h_oss_sec_edgar_v1",
+      "title": "Q15 Cloud SEC EDGAR Live Filings & Entity Extractor (70/30 Split)",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/oss_sec_insider_flow_mcp",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 30000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "cik",
+        "entity_name",
+        "recent_filings"
+      ],
+      "outputs_spec": "Queries official data.sec.gov CIK submissions JSON with compliant SEC headers and ArchiveCache.",
+      "inputs_example": {
+        "cik": "0000320193"
+      },
+      "card_yaml_sha256": "ee292a19ab65495ed6d8e06a41f017d075a6db3901cad5e95c4e42b59d8e53b7",
+      "handler_sha256": "4c80773a6be7c6e7ce2a10465c4397ae66fc3b39e94312ee090dd59b706d77e0"
     },
     {
       "card_id": "cloud_cost_arbitrage_oracle",

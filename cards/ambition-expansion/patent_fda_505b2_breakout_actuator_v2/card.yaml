@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "patent_fda_505b2_breakout_actuator_v2"
+mother: "ambition-expansion"
+hand_id: "h_patent_fda_505b2_v2"
+title: "Patent & FDA 505(b)(2) V2 Live OpenFDA + ClinicalTrials Dossier Actuator"
+version: "2.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 64
+price_micros: 500000
+archive_cache_ttl_sec: 900
+external_egress: true
+owner_session_id: "5737b5c1-24e0-46f2-a61f-9f330776635a"
+used_cards: []
+required_output_keys: ["ok", "query", "clinical_trials_count", "dossier_sha256"]
+outputs_spec: "Queries live OpenFDA Drugs@FDA & ClinicalTrials.gov v2 APIs with ArchiveCache and signs structured 505(b)(2) regulatory intelligence dossier."
+inputs_example: {"drug": "semaglutide"}
