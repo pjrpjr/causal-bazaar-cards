@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "apex_platform_genome_radar_live"
+mother: "singularity-cmd"
+hand_id: "h_apex_platform_genome_radar_v1"
+title: "Apex Agent-Native Platform Genome & Viral Launch Radar (Top 86)"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 96
+price_micros: 50000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "c615797e-19bb-43fc-8a34-d8f23e625cfc"
+used_cards: []
+required_output_keys: ["ok", "card_id", "mode", "data", "billing", "witness"]
+outputs_spec: "Verified external genome radar output: {ok, card_id, hand_id, mode, data, billing (verified/ArchiveCache 10%/anti-fake-200 $0 void), witness (snapshot_at, db_platforms_live, sha256)}."
+inputs_example: {"mode": "diff_feed", "since_cursor": 0, "limit": 10}

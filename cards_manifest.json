@@ -1,14 +1,14 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 45,
+  "cards_total": 46,
   "counts_by_layer": {
     "L0_leaf": 6,
     "L1_meta_routed": 31,
-    "L2_sovereign_organism": 8
+    "L2_sovereign_organism": 9
   },
   "counts_by_tier": {
-    "curated": 39,
+    "curated": 40,
     "lab": 6
   },
   "counts_by_mother": {
@@ -17,15 +17,16 @@
     "ambition-wilder": 4,
     "bazaar-meta": 6,
     "infra-ainaive": 4,
-    "singularity-cmd": 8
+    "singularity-cmd": 9
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 43
+    "stateless_inline": 44
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
+    "h_apex_platform_genome_radar_v1": "apex_platform_genome_radar_live",
     "h_atom1_cliff_arb_v1": "atom1_cliff_arb",
     "h_atom2_active_interrogator_v1": "atom2_active_interrogator",
     "h_atom3_native_superopt_v1": "atom3_native_superopt",
@@ -71,7 +72,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "3793ca3f931911f03d8da6f87750366daf2a122f6617c09f87ddb89af5155400",
+  "manifest_sha256": "d096c4b15c737b7b19f890bf0e86348cfe698f15b5c107998fa464dd03302fa3",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1728,6 +1729,44 @@
       },
       "card_yaml_sha256": "278664d0e7717b6944fded3a53aff2de35ff903643505cc9146211b7193c5fb5",
       "handler_sha256": "e1488590f701eb22b1dcfbb714cc26abbb12997820a7ebd4ed5730e0cd4aa99d"
+    },
+    {
+      "card_id": "apex_platform_genome_radar_live",
+      "mother": "singularity-cmd",
+      "hand_id": "h_apex_platform_genome_radar_v1",
+      "title": "Apex Agent-Native Platform Genome & Viral Launch Radar (Top 86)",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/apex_platform_genome_radar_live",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 96,
+      "price_micros": 50000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "c615797e-19bb-43fc-8a34-d8f23e625cfc",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "mode",
+        "data",
+        "billing",
+        "witness"
+      ],
+      "outputs_spec": "Verified external genome radar output: {ok, card_id, hand_id, mode, data, billing (verified/ArchiveCache 10%/anti-fake-200 $0 void), witness (snapshot_at, db_platforms_live, sha256)}.",
+      "inputs_example": {
+        "mode": "diff_feed",
+        "since_cursor": 0,
+        "limit": 10
+      },
+      "card_yaml_sha256": "dba15774b1961bcb05e379eb442ec56a1ad9bb744030997bc69abeedcaf41548",
+      "handler_sha256": "05f2826098356203bec0724a2231e4760947052fcf2589d191a32204e18e49c8"
     },
     {
       "card_id": "bazaar_intel_ad_social_waterfall_live",
