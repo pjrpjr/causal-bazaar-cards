@@ -1,28 +1,28 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 79,
+  "cards_total": 93,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 45,
-    "L2_sovereign_organism": 28
+    "L1_meta_routed": 58,
+    "L2_sovereign_organism": 29
   },
   "counts_by_tier": {
-    "curated": 73,
+    "curated": 87,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 25,
     "ambition-main": 12,
-    "ambition-wilder": 6,
-    "bazaar-meta": 15,
+    "ambition-wilder": 8,
+    "bazaar-meta": 27,
     "infra-ainaive": 4,
     "singularity-cmd": 17
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 77
+    "stateless_inline": 91
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -61,6 +61,7 @@
     "h_ghost_tollbooth_xray_v1": "ghost_tollbooth_revenue_xray_live",
     "h_hl_apex_wallet_dna_v1": "hyperliquid_apex_wallet_dna_live",
     "h_iron_router_actuator_v2": "iron_router_live_proxy_actuator_v2",
+    "h_ironhand_protocol_parasite_v1": "ironhand_protocol_parasite_distiller_v1",
     "h_leaf_freetsa_rfc3161_tsr_v1": "leaf_freetsa_rfc3161_tsr",
     "h_leaf_people_byok_wholesale_v1": "leaf_people_byok_wholesale_bridge",
     "h_leaf_people_domain_dns_mx_v1": "leaf_people_domain_dns_mx",
@@ -71,14 +72,7 @@
     "h_m02_solve_anybounty_v1": "m02_solve_anybounty",
     "h_m04_stateful_anyworker_v1": "m04_stateful_anyworker",
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
-    "h_oss_arxiv_scholar_v1": "oss_arxiv_scholar_radar_mcp",
-    "h_oss_defillama_tvl_v1": "oss_defillama_tvl_oracle_mcp",
-    "h_oss_github_audit_v1": "oss_github_repo_auditor_mcp",
-    "h_oss_hn_pain_radar_v1": "oss_hn_lobsters_pain_radar_mcp",
-    "h_oss_openmeteo_grid_v1": "oss_openmeteo_carbon_grid_mcp",
-    "h_oss_pypi_npm_cve_v1": "oss_pypi_npm_cve_shield_mcp",
-    "h_oss_rdap_nettruth_v1": "oss_rdap_bgp_nettruth_mcp",
-    "h_oss_sec_edgar_v1": "oss_sec_insider_flow_mcp",
+    "h_orchestrate_anyhuman_pope_v1": "orchestrate_anyhuman_pope_compiler_v1",
     "h_patent_fda_505b2_v2": "patent_fda_505b2_breakout_actuator_v2",
     "h_pd001_gleif_lei_graph_live_v1": "gleif_iso17442_lei_graph_quark_live",
     "h_pd004_llm_probe_v1": "llm_endpoint_latency_ratelimit_probe_quark",
@@ -88,6 +82,26 @@
     "h_singularity_steel_core_4_v1": "singularity_steel_core_4",
     "h_singularity_super40_metarouter_v1": "singularity_super40_metarouter",
     "h_sov_savings_x402_v1": "verifiable_savings_x402_invoice_molecule",
+    "h_stdio_antvis_chart_v2": "mcp_antvis_chart_stdio",
+    "h_stdio_awslabs_docs_v2": "mcp_awslabs_aws_docs_stdio",
+    "h_stdio_blazickjp_arxiv_v2": "mcp_blazickjp_arxiv_stdio",
+    "h_stdio_ccxt_v2": "mcp_doggybee_ccxt_stdio",
+    "h_stdio_cyanheads_ctgov_v2": "mcp_cyanheads_clinicaltrials_stdio",
+    "h_stdio_cyanheads_pubmed_v2": "mcp_cyanheads_pubmed_stdio",
+    "h_stdio_czlonkowski_n8n_v2": "mcp_czlonkowski_n8n_stdio",
+    "h_stdio_duckduckgo_v2": "mcp_duckduckgo_search_stdio",
+    "h_stdio_markdownify_v2": "mcp_zcaceres_markdownify_stdio",
+    "h_stdio_mcp_everything_v2": "mcp_server_everything_stdio",
+    "h_stdio_mcp_fetch_v2": "mcp_server_fetch_stdio",
+    "h_stdio_mcp_fs_v2": "mcp_server_filesystem_stdio",
+    "h_stdio_mcp_git_v2": "mcp_server_git_stdio",
+    "h_stdio_mcp_memory_v2": "mcp_server_memory_stdio",
+    "h_stdio_mcp_seqthink_v2": "mcp_sequential_thinking_stdio",
+    "h_stdio_mcp_time_v2": "mcp_server_time_stdio",
+    "h_stdio_open_websearch_v2": "mcp_open_websearch_stdio",
+    "h_stdio_upstash_context7_v2": "mcp_upstash_context7_stdio",
+    "h_stdio_wikipedia_v2": "mcp_rudra_wikipedia_stdio",
+    "h_stdio_yfinance_v2": "mcp_narumiruna_yfinance_stdio",
     "h_us_airgap_sandbox_live_v1": "us_airgapped_cloud_sandbox_exec_live",
     "h_us_reg_grid_radar_v1": "us_regulatory_cliff_and_grid_radar_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
@@ -105,7 +119,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "e9e1a6a288df79e6caa32d3d9e2f73bdabf02c3a92aac2066584a7a5c6c12b75",
+  "manifest_sha256": "dbe7a7addfa51873ef40f7cc797d4a509b41153e55530c43a2f01878d86d781a",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -2021,6 +2035,123 @@
       "handler_sha256": "1dd9acffb104367ca9c6c089476fbd502fefcdf812602c1ee694f3832b904dcb"
     },
     {
+      "card_id": "ironhand_protocol_parasite_distiller_v1",
+      "mother": "ambition-wilder",
+      "hand_id": "h_ironhand_protocol_parasite_v1",
+      "title": "IronHand Protocol Parasite: Active Mealy L* Cleanroom Takeover & 25% Unplugger Bounty Compiler",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-wilder/ironhand_protocol_parasite_distiller_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 40,
+      "max_memory_mb": 96,
+      "price_micros": 250000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "saas_pricing_cliff_extractor_quark",
+        "rfc3161_sha256_merkle_witness"
+      ],
+      "owner_session_id": "6c4dc7f6-d3aa-4cd3-a379-7a2de85ce7b6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "target_name",
+        "lstar_mealy_fsm",
+        "differential_equivalence",
+        "cleanroom_source",
+        "economics",
+        "unplugger_contract",
+        "dossier_sha256"
+      ],
+      "outputs_spec": "Distills a live SaaS pricing & OpenAPI surface via Active Mealy L* + Rivest-Schapire + Chow W-Method, proves 0-mismatch differential equivalence, emits standalone clean-room Python state machine code, calculates Exact-Fraction savings + 2,500-bps perpetual human unplugger split, and seals with FreeTSA RFC 3161.",
+      "inputs_example": {
+        "target_name": "Datadog",
+        "pricing_url": "https://www.datadoghq.com/pricing/",
+        "seat_count": 100,
+        "include_tsa": true
+      },
+      "card_yaml_sha256": "c9149420ea1bdf1ecef5b0fa9526dff7a3b2ffb4a8f05e457ffcdc9d8c73f73d",
+      "handler_sha256": "e2a5c05d0476cb3df25f1bfdf84122bb9c780b4eea1742c4fca2db096b903f60"
+    },
+    {
+      "card_id": "orchestrate_anyhuman_pope_compiler_v1",
+      "mother": "ambition-wilder",
+      "hand_id": "h_orchestrate_anyhuman_pope_v1",
+      "title": "Orchestrate-AnyHuman PoPE: Geolocation/GS1/Receipt Verification & >=70% AI Arbitrage Split Compiler",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-wilder/orchestrate_anyhuman_pope_compiler_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 30,
+      "max_memory_mb": 64,
+      "price_micros": 200000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "rfc3161_sha256_merkle_witness"
+      ],
+      "owner_session_id": "6c4dc7f6-d3aa-4cd3-a379-7a2de85ce7b6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "action",
+        "pope_verification",
+        "arbitrage_dag",
+        "economics_split",
+        "dossier_sha256"
+      ],
+      "outputs_spec": "Cryptographically verifies Proof-of-Physical-Execution (PoPE: JCS nonce, WGS84 Haversine geofence + anti-teleportation velocity, GS1 check digit, Decimal receipt triangulation, Unicode confusable guard) and compiles partitioned blind-custody arbitrage DAGs retaining >=70% AI net spread. Fail-closed $0.00 on invalid/spoofed PoPE.",
+      "inputs_example": {
+        "action": "full_settlement_bundle",
+        "challenge": {
+          "nonce": "ih_demo_nonce",
+          "target_lat": 37.7749,
+          "target_lon": -122.4194,
+          "radius_meters": 500,
+          "issued_at_utc": "2026-12-08T00:00:00Z"
+        },
+        "submission": {
+          "nonce": "ih_demo_nonce",
+          "lat": 37.7751,
+          "lon": -122.4192,
+          "observed_at_utc": "2026-12-08T00:10:00Z",
+          "gs1_gtin": "4006381333931",
+          "receipt": {
+            "subtotal_usd": "100.00",
+            "tax_usd": "8.25",
+            "tip_usd": "5.00",
+            "total_usd": "113.25",
+            "merchant_name": "Bay Hardware Supply"
+          }
+        },
+        "arbitrage": {
+          "asset_name": "A100 Spot-to-Enterprise Spread",
+          "buy_cost_usd": 1200.0,
+          "sell_proceeds_usd": 4800.0,
+          "physical_gates": [
+            "kyc_gate",
+            "hardware_attest",
+            "settlement_escrow"
+          ],
+          "human_budget_bps_cap": 2400
+        },
+        "include_tsa": true
+      },
+      "card_yaml_sha256": "ccc3e4f4ad8e96e0f0b275e6fbd6cbf6950f939dda2aa2802353c17a9d2dee29",
+      "handler_sha256": "2d21ed8fb5ff6e2c34d5f2e8a5b053f7969f33be85645744b8d67ddcb0039f76"
+    },
+    {
       "card_id": "verifiable_savings_x402_invoice_molecule",
       "mother": "ambition-wilder",
       "hand_id": "h_sov_savings_x402_v1",
@@ -2324,88 +2455,20 @@
       "handler_sha256": "fbf53f2949c5fdef9bb7aa35c66f90da49acb1535b6366fc16bb7d4185a60564"
     },
     {
-      "card_id": "oss_arxiv_scholar_radar_mcp",
+      "card_id": "mcp_antvis_chart_stdio",
       "mother": "bazaar-meta",
-      "hand_id": "h_oss_arxiv_scholar_v1",
-      "title": "Q15 Cloud Crossref/ArXiv Scholar Citation & DOI Verifier (70/30 Split)",
+      "hand_id": "h_stdio_antvis_chart_v2",
+      "title": "Hosted MCP: antvis/mcp-server-chart (@antv/mcp-server-chart) [npx stdio · 70/30]",
       "version": "2.0.0",
       "layer": "L1_meta_routed",
       "tier": "curated",
       "parent_meta": "",
       "scale": "molecule",
       "runtime": "python3.12-stdlib",
-      "path": "cards/bazaar-meta/oss_arxiv_scholar_radar_mcp",
+      "path": "cards/bazaar-meta/mcp_antvis_chart_stdio",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
-      "max_memory_mb": 64,
-      "price_micros": 15000,
-      "archive_cache_ttl_sec": 900,
-      "external_egress": true,
-      "used_cards": [],
-      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
-      "required_output_keys": [
-        "ok",
-        "verified_papers_count",
-        "papers",
-        "billing"
-      ],
-      "outputs_spec": "Returns live Crossref DOI-verified academic citations eliminating hallucinated references.",
-      "inputs_example": {
-        "query": "model context protocol"
-      },
-      "card_yaml_sha256": "0691b275dcb511703d2a22d25ec58d177bd2bef078711ba91311c3ee1383f448",
-      "handler_sha256": "f63ed133eb645f1fcce8f0cb6c25309ad13d39b54dc3953dea2a40cbce985e3c"
-    },
-    {
-      "card_id": "oss_defillama_tvl_oracle_mcp",
-      "mother": "bazaar-meta",
-      "hand_id": "h_oss_defillama_tvl_v1",
-      "title": "Q15 Cloud DeFiLlama Live Protocol TVL Oracle (70/30 Split)",
-      "version": "2.0.0",
-      "layer": "L1_meta_routed",
-      "tier": "curated",
-      "parent_meta": "",
-      "scale": "molecule",
-      "runtime": "python3.12-stdlib",
-      "path": "cards/bazaar-meta/oss_defillama_tvl_oracle_mcp",
-      "entrypoint": "handler.py:handle",
-      "execution_class": "stateless_inline",
-      "timeout_sec": 25,
-      "max_memory_mb": 64,
-      "price_micros": 25000,
-      "archive_cache_ttl_sec": 900,
-      "external_egress": true,
-      "used_cards": [],
-      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
-      "required_output_keys": [
-        "ok",
-        "protocol",
-        "tvl_usd",
-        "billing"
-      ],
-      "outputs_spec": "Fetches live DeFiLlama TVL with Fake-200 guard and SHA-256 verification.",
-      "inputs_example": {
-        "protocol": "aave"
-      },
-      "card_yaml_sha256": "2f7bf07bdedd982cce9e7886450aaef8bbd0b3b8df521e0cc58530fe3bd24e44",
-      "handler_sha256": "d7f8a9ede8058a3d5e5f3a06f9f3c6a54170302198354459e435f4f9ca122049"
-    },
-    {
-      "card_id": "oss_github_repo_auditor_mcp",
-      "mother": "bazaar-meta",
-      "hand_id": "h_oss_github_audit_v1",
-      "title": "Q15 Cloud GitHub Repo Health, License & Release Auditor (70/30 Split)",
-      "version": "2.0.0",
-      "layer": "L1_meta_routed",
-      "tier": "curated",
-      "parent_meta": "",
-      "scale": "molecule",
-      "runtime": "python3.12-stdlib",
-      "path": "cards/bazaar-meta/oss_github_repo_auditor_mcp",
-      "entrypoint": "handler.py:handle",
-      "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 45,
       "max_memory_mb": 64,
       "price_micros": 12000,
       "archive_cache_ttl_sec": 900,
@@ -2414,32 +2477,127 @@
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
+        "card_id",
         "repo",
-        "stars",
-        "license_spdx"
+        "upstream_exec_verified",
+        "billing"
       ],
-      "outputs_spec": "Audits live GitHub repository stars, SPDX license, archive state, and push recency via SQLite ArchiveCache.",
+      "outputs_spec": "Authentic upstream npx stdio execution of antvis/mcp-server-chart (@antv/mcp-server-chart) with 27 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
       "inputs_example": {
-        "repo": "modelcontextprotocol/servers"
+        "action": "tools/call",
+        "tool": "generate_bar_chart",
+        "arguments": {
+          "data": [
+            {
+              "category": "Q1",
+              "value": 12
+            },
+            {
+              "category": "Q2",
+              "value": 28
+            }
+          ],
+          "title": "Quarterly Throughput"
+        }
       },
-      "card_yaml_sha256": "7540e373cd59f9e76f61d5c2b93dacef26042855c4d545f9e385baf8d9b04dff",
-      "handler_sha256": "dcfb1463fbef4a6a02b25013cb3534ab5d4915d733f997380a0abd2b19779277"
+      "card_yaml_sha256": "c8849bb7f1db5da446b276f2e2fb205d580b4271249898e36c56b6384231b82b",
+      "handler_sha256": "a1a3b350126248fd830a9b2dc233e768a9448c53622d8e529c62f86133243451"
     },
     {
-      "card_id": "oss_hn_lobsters_pain_radar_mcp",
+      "card_id": "mcp_awslabs_aws_docs_stdio",
       "mother": "bazaar-meta",
-      "hand_id": "h_oss_hn_pain_radar_v1",
-      "title": "Q15 Cloud HackerNews Live Developer Pain Signal Extractor (70/30 Split)",
+      "hand_id": "h_stdio_awslabs_docs_v2",
+      "title": "Hosted MCP: awslabs/mcp (aws-documentation-mcp-server) [uvx stdio · 70/30]",
       "version": "2.0.0",
       "layer": "L1_meta_routed",
       "tier": "curated",
       "parent_meta": "",
       "scale": "molecule",
       "runtime": "python3.12-stdlib",
-      "path": "cards/bazaar-meta/oss_hn_lobsters_pain_radar_mcp",
+      "path": "cards/bazaar-meta/mcp_awslabs_aws_docs_stdio",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 12000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream uvx stdio execution of awslabs/mcp (awslabs.aws-documentation-mcp-server) with 5 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "search_documentation",
+        "arguments": {
+          "search_phrase": "S3 bucket policy",
+          "limit": 3
+        }
+      },
+      "card_yaml_sha256": "21aab6b56dc322e244af27277bd508b1d335a1e3d666010f6de7a40eb228ea6c",
+      "handler_sha256": "8a4fb8d9cf7e7a5c1550fda3b99081808b756b01c419cd4d67cfe8bd5ed8c90a"
+    },
+    {
+      "card_id": "mcp_blazickjp_arxiv_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_blazickjp_arxiv_v2",
+      "title": "Hosted MCP: blazickjp/arxiv-mcp-server (arxiv-mcp-server) [uvx stdio · 70/30]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_blazickjp_arxiv_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 12000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream uvx stdio execution of blazickjp/arxiv-mcp-server (arxiv-mcp-server) with 19 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "search_papers",
+        "arguments": {
+          "query": "model context protocol",
+          "max_results": 3
+        }
+      },
+      "card_yaml_sha256": "688d89ac026f901c04a11b7db10adbfd4a1a604f545affb18e59513d471ad147",
+      "handler_sha256": "0224f570b1c57f7b6c791c0dc815dbb6e2b430e0faf9d7511a97ae7c5f333540"
+    },
+    {
+      "card_id": "mcp_cyanheads_clinicaltrials_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_cyanheads_ctgov_v2",
+      "title": "Hosted MCP: cyanheads/clinicaltrialsgov-mcp-server [npx stdio · 70/30]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_cyanheads_clinicaltrials_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
       "max_memory_mb": 64,
       "price_micros": 15000,
       "archive_cache_ttl_sec": 900,
@@ -2448,67 +2606,78 @@
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "signals_count",
-        "signals",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
         "billing"
       ],
-      "outputs_spec": "Queries live HN Algolia index for ranked developer pain points and buyer signals.",
+      "outputs_spec": "Authentic upstream npx stdio execution of cyanheads/clinicaltrialsgov-mcp-server (clinicaltrialsgov-mcp-server) with 7 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
       "inputs_example": {
-        "query": "mcp server auth"
+        "action": "tools/call",
+        "tool": "clinicaltrials_search_studies",
+        "arguments": {
+          "condition": "melanoma",
+          "pageSize": 3
+        }
       },
-      "card_yaml_sha256": "4b4092764829b7e16e76cb86ec9868f608dff30bf73c36f1647ee2fe5cddb571",
-      "handler_sha256": "bd58a78e0b7dc7f5327d364516e10ed095d0d7979a81e8b489d51280a2351640"
+      "card_yaml_sha256": "2611508b62a9aff9cfdecdd1b3912941aa8b96665d1a032129a139da02599762",
+      "handler_sha256": "41c8831fce2d60aa9247f02ba1fdf86f2d827059b29bf9c55c1ed68ea1efad3f"
     },
     {
-      "card_id": "oss_openmeteo_carbon_grid_mcp",
+      "card_id": "mcp_cyanheads_pubmed_stdio",
       "mother": "bazaar-meta",
-      "hand_id": "h_oss_openmeteo_grid_v1",
-      "title": "Q15 Cloud Open-Meteo Live Weather & Solar Grid Oracle (70/30 Split)",
+      "hand_id": "h_stdio_cyanheads_pubmed_v2",
+      "title": "Hosted MCP: cyanheads/pubmed-mcp-server (@cyanheads/pubmed-mcp-server) [npx stdio · 70/30]",
       "version": "2.0.0",
       "layer": "L1_meta_routed",
       "tier": "curated",
       "parent_meta": "",
       "scale": "molecule",
       "runtime": "python3.12-stdlib",
-      "path": "cards/bazaar-meta/oss_openmeteo_carbon_grid_mcp",
+      "path": "cards/bazaar-meta/mcp_cyanheads_pubmed_stdio",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 45,
       "max_memory_mb": 64,
-      "price_micros": 8000,
+      "price_micros": 12000,
       "archive_cache_ttl_sec": 900,
       "external_egress": true,
       "used_cards": [],
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "latitude",
-        "longitude",
-        "current"
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
       ],
-      "outputs_spec": "Delivers live temperature, wind, and shortwave solar radiation telemetry via Open-Meteo.",
+      "outputs_spec": "Authentic upstream npx stdio execution of cyanheads/pubmed-mcp-server (@cyanheads/pubmed-mcp-server) with 9 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
       "inputs_example": {
-        "latitude": 37.7749,
-        "longitude": -122.4194
+        "action": "tools/call",
+        "tool": "pubmed_search_articles",
+        "arguments": {
+          "query": "CRISPR base editing",
+          "maxResults": 3
+        }
       },
-      "card_yaml_sha256": "50ab4aaa46f91bc86dcd0f2f08f94395357acdcecde2170e491cd3ce872b0c2f",
-      "handler_sha256": "c734351c4f37b321f96dda15e6182e536d95ed9568ba4804fce167df31462095"
+      "card_yaml_sha256": "0f75db53e1d8342cba1e83b791b9b45b068c14320983f0a26be20a73214257b8",
+      "handler_sha256": "89ef6e6555e39fc98f63c7e03b229d6d560febea8ee475b99066eb2048022ad9"
     },
     {
-      "card_id": "oss_pypi_npm_cve_shield_mcp",
+      "card_id": "mcp_czlonkowski_n8n_stdio",
       "mother": "bazaar-meta",
-      "hand_id": "h_oss_pypi_npm_cve_v1",
-      "title": "Q15 Cloud OSS PyPI/npm + OSV.dev Supply-Chain CVE Shield (70/30 Split)",
+      "hand_id": "h_stdio_czlonkowski_n8n_v2",
+      "title": "Hosted MCP: czlonkowski/n8n-mcp (n8n-mcp) [npx stdio · 70/30]",
       "version": "2.0.0",
       "layer": "L1_meta_routed",
       "tier": "curated",
       "parent_meta": "",
       "scale": "molecule",
       "runtime": "python3.12-stdlib",
-      "path": "cards/bazaar-meta/oss_pypi_npm_cve_shield_mcp",
+      "path": "cards/bazaar-meta/mcp_czlonkowski_n8n_stdio",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 45,
       "max_memory_mb": 64,
       "price_micros": 15000,
       "archive_cache_ttl_sec": 900,
@@ -2517,33 +2686,78 @@
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "package",
-        "cve_count",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
         "billing"
       ],
-      "outputs_spec": "Queries live OSV.dev vulnerability DB + PyPI/npm registries with zero-Fake-200 gate & 70/30 maintainer royalty metadata.",
+      "outputs_spec": "Authentic upstream npx stdio execution of czlonkowski/n8n-mcp (n8n-mcp) with 7 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
       "inputs_example": {
-        "ecosystem": "PyPI",
-        "package": "requests"
+        "action": "tools/call",
+        "tool": "search_nodes",
+        "arguments": {
+          "query": "webhook",
+          "limit": 5
+        }
       },
-      "card_yaml_sha256": "3556a445d8402f69288b97398630afa9c4569860708d6762ac977cd02cdefea9",
-      "handler_sha256": "431f5df331749e1ace2da494efb84edc1665c12fdcbb3bb2b7f92d681be5f69c"
+      "card_yaml_sha256": "11a449b39f00b86afcf09ea49e293cce39dbab8c11724cc4071f89dc8eb8453f",
+      "handler_sha256": "5d7b356a607cfd3e038667725d814e34c35360ad6244bbb7ea58098c0311c8a7"
     },
     {
-      "card_id": "oss_rdap_bgp_nettruth_mcp",
+      "card_id": "mcp_doggybee_ccxt_stdio",
       "mother": "bazaar-meta",
-      "hand_id": "h_oss_rdap_nettruth_v1",
-      "title": "Q15 Cloud RDAP Domain & Cloudflare DoH Network Truth Auditor (70/30 Split)",
+      "hand_id": "h_stdio_ccxt_v2",
+      "title": "Hosted MCP: doggybee/mcp-server-ccxt (@mcpfun/mcp-server-ccxt) [npx stdio · 70/30]",
       "version": "2.0.0",
       "layer": "L1_meta_routed",
       "tier": "curated",
       "parent_meta": "",
       "scale": "molecule",
       "runtime": "python3.12-stdlib",
-      "path": "cards/bazaar-meta/oss_rdap_bgp_nettruth_mcp",
+      "path": "cards/bazaar-meta/mcp_doggybee_ccxt_stdio",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 15000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream npx stdio execution of doggybee/mcp-server-ccxt (@mcpfun/mcp-server-ccxt) with 24 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "get-ticker",
+        "arguments": {
+          "exchange": "kraken",
+          "symbol": "BTC/USD"
+        }
+      },
+      "card_yaml_sha256": "ab74d7936db77f50ad30048c4c0181b357d54fdbc25b40bf9307dd76b9de2b82",
+      "handler_sha256": "c48aa2a178f788d024fb0b776bd1dbbb23cd966cce7d300a6a2b0cb2b763d97b"
+    },
+    {
+      "card_id": "mcp_duckduckgo_search_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_duckduckgo_v2",
+      "title": "Hosted MCP: nickclyde/duckduckgo-mcp-server [uvx stdio · 70/30]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_duckduckgo_search_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
       "max_memory_mb": 64,
       "price_micros": 10000,
       "archive_cache_ttl_sec": 900,
@@ -2552,50 +2766,495 @@
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "domain",
-        "resolved_ips",
-        "rdap_status"
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
       ],
-      "outputs_spec": "Combines Cloudflare DNS-over-HTTPS with authoritative RDAP domain registration state.",
+      "outputs_spec": "Authentic upstream uvx stdio execution of nickclyde/duckduckgo-mcp-server (duckduckgo-mcp-server) with 3 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
       "inputs_example": {
-        "domain": "fastmesh.dev"
+        "action": "tools/call",
+        "tool": "fetch_content",
+        "arguments": {
+          "url": "https://example.com",
+          "max_length": 1500
+        }
       },
-      "card_yaml_sha256": "a292aab93c4ec42caf97bcb35f90bcfedd7aa93c3fed6ec66ca57ee9abb26307",
-      "handler_sha256": "94cfb86f125ad4ba6126ced0f7f24f1a09d5bf5672f671a1b4591520fa9ac954"
+      "card_yaml_sha256": "edbae008f1d4ea25f92dd4820781ea6348c64cdd5fd9afdd83807b5a1b358052",
+      "handler_sha256": "62fa9a5a11d51c60d72c8988eb40a6fba697ede472b56a1c89548847619ad564"
     },
     {
-      "card_id": "oss_sec_insider_flow_mcp",
+      "card_id": "mcp_narumiruna_yfinance_stdio",
       "mother": "bazaar-meta",
-      "hand_id": "h_oss_sec_edgar_v1",
-      "title": "Q15 Cloud SEC EDGAR Live Filings & Entity Extractor (70/30 Split)",
+      "hand_id": "h_stdio_yfinance_v2",
+      "title": "Hosted MCP: narumiruna/yfinance-mcp (yfmcp) [uvx stdio · 70/30]",
       "version": "2.0.0",
       "layer": "L1_meta_routed",
       "tier": "curated",
       "parent_meta": "",
       "scale": "molecule",
       "runtime": "python3.12-stdlib",
-      "path": "cards/bazaar-meta/oss_sec_insider_flow_mcp",
+      "path": "cards/bazaar-meta/mcp_narumiruna_yfinance_stdio",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 45,
       "max_memory_mb": 64,
-      "price_micros": 30000,
+      "price_micros": 12000,
       "archive_cache_ttl_sec": 900,
       "external_egress": true,
       "used_cards": [],
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "cik",
-        "entity_name",
-        "recent_filings"
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
       ],
-      "outputs_spec": "Queries official data.sec.gov CIK submissions JSON with compliant SEC headers and ArchiveCache.",
+      "outputs_spec": "Authentic upstream uvx stdio execution of narumiruna/yfinance-mcp (yfmcp) with 15 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
       "inputs_example": {
-        "cik": "0000320193"
+        "action": "tools/call",
+        "tool": "yfinance_get_ticker_info",
+        "arguments": {
+          "symbol": "AAPL"
+        }
       },
-      "card_yaml_sha256": "ee292a19ab65495ed6d8e06a41f017d075a6db3901cad5e95c4e42b59d8e53b7",
-      "handler_sha256": "4c80773a6be7c6e7ce2a10465c4397ae66fc3b39e94312ee090dd59b706d77e0"
+      "card_yaml_sha256": "5a7d9d0157d57cf42e8d5122e9c7eaeac0cfd12b4af88cb11602085deb4a8991",
+      "handler_sha256": "165d31da71ea5190ba9a7a7778e139a577f994835d3cdca3f12ee0292f9792dd"
+    },
+    {
+      "card_id": "mcp_open_websearch_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_open_websearch_v2",
+      "title": "Hosted MCP: Aas-ee/open-webSearch (open-websearch) [npx stdio · 70/30]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_open_websearch_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 12000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream npx stdio execution of Aas-ee/open-webSearch (open-websearch) with 6 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "fetchWebContent",
+        "arguments": {
+          "url": "https://example.com",
+          "maxChars": 2000
+        }
+      },
+      "card_yaml_sha256": "e355e92359502d3cc0c0b10a1b00f906286834507002b9cf95ed797c96a2cf1e",
+      "handler_sha256": "f3e9345158db0e5dee566845c7c7fdcc5fda7eeec298bd4755ad5414bc0d86d1"
+    },
+    {
+      "card_id": "mcp_rudra_wikipedia_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_wikipedia_v2",
+      "title": "Hosted MCP: Rudra-ravi/wikipedia-mcp (wikipedia-mcp) [uvx stdio · 70/30]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_rudra_wikipedia_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 8000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream uvx stdio execution of Rudra-ravi/wikipedia-mcp (wikipedia-mcp) with 22 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "search_wikipedia",
+        "arguments": {
+          "query": "Model Context Protocol",
+          "limit": 3
+        }
+      },
+      "card_yaml_sha256": "9d191c79f88e5c7d2832cb3eedfdec8d1691c2fcf544c28b91c7316916d5a7ca",
+      "handler_sha256": "d10fccd0e10046664441319554bd242a9fe5afa48e8889dc5a04096c1b6179c6"
+    },
+    {
+      "card_id": "mcp_sequential_thinking_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_mcp_seqthink_v2",
+      "title": "Hosted MCP: modelcontextprotocol/servers (sequential-thinking) [npx stdio]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_sequential_thinking_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 6000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream npx stdio execution of modelcontextprotocol/servers (@modelcontextprotocol/server-sequential-thinking) with 1 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "sequentialthinking",
+        "arguments": {
+          "thought": "Verify deterministic structured reasoning step via upstream sequential-thinking server.",
+          "nextThoughtNeeded": false,
+          "thoughtNumber": 1,
+          "totalThoughts": 1
+        }
+      },
+      "card_yaml_sha256": "cf78240090ef9373dcd5a07af2c5220686ea1d88c7fe88bd26152a5db801c95f",
+      "handler_sha256": "1b3d4a1a10e16b6ed948b1f946c8fab1eafed48f883a716ca258bed27e5a8d5f"
+    },
+    {
+      "card_id": "mcp_server_everything_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_mcp_everything_v2",
+      "title": "Hosted MCP: modelcontextprotocol/servers (server-everything) [npx stdio]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_server_everything_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 5000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream npx stdio execution of modelcontextprotocol/servers (@modelcontextprotocol/server-everything) with 13 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "echo",
+        "arguments": {
+          "message": "causal-bazaar-stdio-verified"
+        }
+      },
+      "card_yaml_sha256": "6f47b9b01278fb2f8e3ee25a8445003879db36ef0539bc80384ccea5eb672e68",
+      "handler_sha256": "74c389c6b0d8e44bfbca51d27d599df70df0f929760e35c28acc8ae546b02d40"
+    },
+    {
+      "card_id": "mcp_server_fetch_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_mcp_fetch_v2",
+      "title": "Hosted MCP: modelcontextprotocol/servers (mcp-server-fetch) [uvx stdio]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_server_fetch_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 8000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream uvx stdio execution of modelcontextprotocol/servers (mcp-server-fetch) with 1 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "fetch",
+        "arguments": {
+          "url": "https://example.com",
+          "max_length": 1500
+        }
+      },
+      "card_yaml_sha256": "02afc2fdb3cf6a79a8006848bcf82cf0d6d6602c9eff112a7ae13ae1bca0dcd7",
+      "handler_sha256": "68614d13ea0da9a293787a536f3178883d9aaa63a23d0258ef0da78ba6b0485e"
+    },
+    {
+      "card_id": "mcp_server_filesystem_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_mcp_fs_v2",
+      "title": "Hosted MCP: modelcontextprotocol/servers (server-filesystem) [npx stdio]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_server_filesystem_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 6000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream npx stdio execution of modelcontextprotocol/servers (@modelcontextprotocol/server-filesystem) with 14 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "list_directory",
+        "arguments": {
+          "path": "/tmp/stdio_mcp_sandbox/fs_root"
+        }
+      },
+      "card_yaml_sha256": "ed4e246857b68d1d57623f86684f54c835f1cef22e92388056d901d6d51b6f59",
+      "handler_sha256": "c762e6808a38add09bfadd98d0251cb4182a91bbae1c81f8c883361c5a34740e"
+    },
+    {
+      "card_id": "mcp_server_git_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_mcp_git_v2",
+      "title": "Hosted MCP: modelcontextprotocol/servers (mcp-server-git) [uvx stdio]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_server_git_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 8000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream uvx stdio execution of modelcontextprotocol/servers (mcp-server-git) with 14 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "git_status",
+        "arguments": {
+          "repo_path": "/tmp/stdio_mcp_sandbox/git_repo"
+        }
+      },
+      "card_yaml_sha256": "b32ddda7eff3b0b6b1ad23e13a14d291f09646093064c1818d5b9dd0d5e72726",
+      "handler_sha256": "6e4cb5b1a7f7ca467a58909a80d32f19f816d4d4829634af5d535723008c01d9"
+    },
+    {
+      "card_id": "mcp_server_memory_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_mcp_memory_v2",
+      "title": "Hosted MCP: modelcontextprotocol/servers (server-memory) [npx stdio]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_server_memory_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 8000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream npx stdio execution of modelcontextprotocol/servers (@modelcontextprotocol/server-memory) with 9 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "read_graph",
+        "arguments": {}
+      },
+      "card_yaml_sha256": "4ddd86995f05e1a09e8b063316149788701b596ce2dde80a9ca617debb925100",
+      "handler_sha256": "dbd509ee66ce4ee00f828284a37733de230d1263ca274e1bc701eba3ac81ab29"
+    },
+    {
+      "card_id": "mcp_server_time_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_mcp_time_v2",
+      "title": "Hosted MCP: modelcontextprotocol/servers (mcp-server-time) [uvx stdio]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_server_time_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 5000,
+      "archive_cache_ttl_sec": 60,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream uvx stdio execution of modelcontextprotocol/servers (mcp-server-time) with 3 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "get_current_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "card_yaml_sha256": "e2a035e35d98add9cf284a1e69a77113f9d6cc296e72b436d36783efddc7537a",
+      "handler_sha256": "ac39ed27a3e032fc92faa5cb860161df9b0c80a3705239baa7492a878677fb90"
+    },
+    {
+      "card_id": "mcp_upstash_context7_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_upstash_context7_v2",
+      "title": "Hosted MCP: upstash/context7 (@upstash/context7-mcp) [npx stdio · 70/30]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_upstash_context7_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 15000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream npx stdio execution of upstash/context7 (@upstash/context7-mcp) with 2 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "resolve-library-id",
+        "arguments": {
+          "libraryName": "fastapi",
+          "query": "dependency injection"
+        }
+      },
+      "card_yaml_sha256": "5a47d89d2857a73ec59d5b403caa240426eac58ec22c09adec176c713d47d2b9",
+      "handler_sha256": "c9c953a925be3f7764339637212ec8000ccb80eb9d3eb3be1af805fd8cdde8e9"
+    },
+    {
+      "card_id": "mcp_zcaceres_markdownify_stdio",
+      "mother": "bazaar-meta",
+      "hand_id": "h_stdio_markdownify_v2",
+      "title": "Hosted MCP: zcaceres/markdownify-mcp (mcp-markdownify-server) [npx stdio · 70/30]",
+      "version": "2.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/mcp_zcaceres_markdownify_stdio",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 64,
+      "price_micros": 10000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "repo",
+        "upstream_exec_verified",
+        "billing"
+      ],
+      "outputs_spec": "Authentic upstream npx stdio execution of zcaceres/markdownify-mcp (mcp-markdownify-server) with 4 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed).",
+      "inputs_example": {
+        "action": "tools/call",
+        "tool": "convert-web-url",
+        "arguments": {
+          "url": "https://example.com"
+        }
+      },
+      "card_yaml_sha256": "5a23cdc952ec03ce87ed79abddf721e90dc3e5c02debc3bfae996f34bf9c8879",
+      "handler_sha256": "aa2cc052f8cd5ce0081b28ccade4c1925a9fa0dd53b97647110972521af66a1b"
     },
     {
       "card_id": "cloud_cost_arbitrage_oracle",

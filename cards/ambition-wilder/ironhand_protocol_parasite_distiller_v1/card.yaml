@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "ironhand_protocol_parasite_distiller_v1"
+mother: "ambition-wilder"
+hand_id: "h_ironhand_protocol_parasite_v1"
+title: "IronHand Protocol Parasite: Active Mealy L* Cleanroom Takeover & 25% Unplugger Bounty Compiler"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 40
+max_memory_mb: 96
+price_micros: 250000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "6c4dc7f6-d3aa-4cd3-a379-7a2de85ce7b6"
+used_cards: ["saas_pricing_cliff_extractor_quark", "rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "card_id", "target_name", "lstar_mealy_fsm", "differential_equivalence", "cleanroom_source", "economics", "unplugger_contract", "dossier_sha256"]
+outputs_spec: "Distills a live SaaS pricing & OpenAPI surface via Active Mealy L* + Rivest-Schapire + Chow W-Method, proves 0-mismatch differential equivalence, emits standalone clean-room Python state machine code, calculates Exact-Fraction savings + 2,500-bps perpetual human unplugger split, and seals with FreeTSA RFC 3161."
+inputs_example: {"target_name": "Datadog", "pricing_url": "https://www.datadoghq.com/pricing/", "seat_count": 100, "include_tsa": true}
