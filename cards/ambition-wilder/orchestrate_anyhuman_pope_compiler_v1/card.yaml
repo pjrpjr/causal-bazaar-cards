@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "orchestrate_anyhuman_pope_compiler_v1"
+mother: "ambition-wilder"
+hand_id: "h_orchestrate_anyhuman_pope_v1"
+title: "Orchestrate-AnyHuman PoPE: Geolocation/GS1/Receipt Verification & >=70% AI Arbitrage Split Compiler"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 30
+max_memory_mb: 64
+price_micros: 200000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "6c4dc7f6-d3aa-4cd3-a379-7a2de85ce7b6"
+used_cards: ["rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "card_id", "action", "pope_verification", "arbitrage_dag", "economics_split", "dossier_sha256"]
+outputs_spec: "Cryptographically verifies Proof-of-Physical-Execution (PoPE: JCS nonce, WGS84 Haversine geofence + anti-teleportation velocity, GS1 check digit, Decimal receipt triangulation, Unicode confusable guard) and compiles partitioned blind-custody arbitrage DAGs retaining >=70% AI net spread. Fail-closed $0.00 on invalid/spoofed PoPE."
+inputs_example: {"action": "full_settlement_bundle", "challenge": {"nonce": "ih_demo_nonce", "target_lat": 37.7749, "target_lon": -122.4194, "radius_meters": 500, "issued_at_utc": "2026-12-08T00:00:00Z"}, "submission": {"nonce": "ih_demo_nonce", "lat": 37.7751, "lon": -122.4192, "observed_at_utc": "2026-12-08T00:10:00Z", "gs1_gtin": "4006381333931", "receipt": {"subtotal_usd": "100.00", "tax_usd": "8.25", "tip_usd": "5.00", "total_usd": "113.25", "merchant_name": "Bay Hardware Supply"}}, "arbitrage": {"asset_name": "A100 Spot-to-Enterprise Spread", "buy_cost_usd": 1200.0, "sell_proceeds_usd": 4800.0, "physical_gates": ["kyc_gate", "hardware_attest", "settlement_escrow"], "human_budget_bps_cap": 2400}, "include_tsa": true}

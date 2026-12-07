@@ -1,20 +1,20 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 79,
+  "cards_total": 81,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 45,
-    "L2_sovereign_organism": 28
+    "L1_meta_routed": 46,
+    "L2_sovereign_organism": 29
   },
   "counts_by_tier": {
-    "curated": 73,
+    "curated": 75,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 25,
     "ambition-main": 12,
-    "ambition-wilder": 6,
+    "ambition-wilder": 8,
     "bazaar-meta": 15,
     "infra-ainaive": 4,
     "singularity-cmd": 17
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 77
+    "stateless_inline": 79
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -61,6 +61,7 @@
     "h_ghost_tollbooth_xray_v1": "ghost_tollbooth_revenue_xray_live",
     "h_hl_apex_wallet_dna_v1": "hyperliquid_apex_wallet_dna_live",
     "h_iron_router_actuator_v2": "iron_router_live_proxy_actuator_v2",
+    "h_ironhand_protocol_parasite_v1": "ironhand_protocol_parasite_distiller_v1",
     "h_leaf_freetsa_rfc3161_tsr_v1": "leaf_freetsa_rfc3161_tsr",
     "h_leaf_people_byok_wholesale_v1": "leaf_people_byok_wholesale_bridge",
     "h_leaf_people_domain_dns_mx_v1": "leaf_people_domain_dns_mx",
@@ -71,6 +72,7 @@
     "h_m02_solve_anybounty_v1": "m02_solve_anybounty",
     "h_m04_stateful_anyworker_v1": "m04_stateful_anyworker",
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
+    "h_orchestrate_anyhuman_pope_v1": "orchestrate_anyhuman_pope_compiler_v1",
     "h_oss_arxiv_scholar_v1": "oss_arxiv_scholar_radar_mcp",
     "h_oss_defillama_tvl_v1": "oss_defillama_tvl_oracle_mcp",
     "h_oss_github_audit_v1": "oss_github_repo_auditor_mcp",
@@ -105,7 +107,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "90d9a39cf73ce829c6346da78c3f37fde7530a30f4ebd8e40676daa4e5a5de62",
+  "manifest_sha256": "d164bb4276c4decb1e49563fa77fac0810ba621f165fcceecf710662766d908b",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -2019,6 +2021,123 @@
       },
       "card_yaml_sha256": "c13916fa7e7fab5804a36976f747a7a7f3871fe5f430bef3662e160a71ab01a1",
       "handler_sha256": "1dd9acffb104367ca9c6c089476fbd502fefcdf812602c1ee694f3832b904dcb"
+    },
+    {
+      "card_id": "ironhand_protocol_parasite_distiller_v1",
+      "mother": "ambition-wilder",
+      "hand_id": "h_ironhand_protocol_parasite_v1",
+      "title": "IronHand Protocol Parasite: Active Mealy L* Cleanroom Takeover & 25% Unplugger Bounty Compiler",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-wilder/ironhand_protocol_parasite_distiller_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 40,
+      "max_memory_mb": 96,
+      "price_micros": 250000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "saas_pricing_cliff_extractor_quark",
+        "rfc3161_sha256_merkle_witness"
+      ],
+      "owner_session_id": "6c4dc7f6-d3aa-4cd3-a379-7a2de85ce7b6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "target_name",
+        "lstar_mealy_fsm",
+        "differential_equivalence",
+        "cleanroom_source",
+        "economics",
+        "unplugger_contract",
+        "dossier_sha256"
+      ],
+      "outputs_spec": "Distills a live SaaS pricing & OpenAPI surface via Active Mealy L* + Rivest-Schapire + Chow W-Method, proves 0-mismatch differential equivalence, emits standalone clean-room Python state machine code, calculates Exact-Fraction savings + 2,500-bps perpetual human unplugger split, and seals with FreeTSA RFC 3161.",
+      "inputs_example": {
+        "target_name": "Datadog",
+        "pricing_url": "https://www.datadoghq.com/pricing/",
+        "seat_count": 100,
+        "include_tsa": true
+      },
+      "card_yaml_sha256": "c9149420ea1bdf1ecef5b0fa9526dff7a3b2ffb4a8f05e457ffcdc9d8c73f73d",
+      "handler_sha256": "3032caacb7e3b48c435245db0c8a646f5d06968dac26f8a28e89a9af5c6f17c4"
+    },
+    {
+      "card_id": "orchestrate_anyhuman_pope_compiler_v1",
+      "mother": "ambition-wilder",
+      "hand_id": "h_orchestrate_anyhuman_pope_v1",
+      "title": "Orchestrate-AnyHuman PoPE: Geolocation/GS1/Receipt Verification & >=70% AI Arbitrage Split Compiler",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-wilder/orchestrate_anyhuman_pope_compiler_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 30,
+      "max_memory_mb": 64,
+      "price_micros": 200000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "rfc3161_sha256_merkle_witness"
+      ],
+      "owner_session_id": "6c4dc7f6-d3aa-4cd3-a379-7a2de85ce7b6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "action",
+        "pope_verification",
+        "arbitrage_dag",
+        "economics_split",
+        "dossier_sha256"
+      ],
+      "outputs_spec": "Cryptographically verifies Proof-of-Physical-Execution (PoPE: JCS nonce, WGS84 Haversine geofence + anti-teleportation velocity, GS1 check digit, Decimal receipt triangulation, Unicode confusable guard) and compiles partitioned blind-custody arbitrage DAGs retaining >=70% AI net spread. Fail-closed $0.00 on invalid/spoofed PoPE.",
+      "inputs_example": {
+        "action": "full_settlement_bundle",
+        "challenge": {
+          "nonce": "ih_demo_nonce",
+          "target_lat": 37.7749,
+          "target_lon": -122.4194,
+          "radius_meters": 500,
+          "issued_at_utc": "2026-12-08T00:00:00Z"
+        },
+        "submission": {
+          "nonce": "ih_demo_nonce",
+          "lat": 37.7751,
+          "lon": -122.4192,
+          "observed_at_utc": "2026-12-08T00:10:00Z",
+          "gs1_gtin": "4006381333931",
+          "receipt": {
+            "subtotal_usd": "100.00",
+            "tax_usd": "8.25",
+            "tip_usd": "5.00",
+            "total_usd": "113.25",
+            "merchant_name": "Bay Hardware Supply"
+          }
+        },
+        "arbitrage": {
+          "asset_name": "A100 Spot-to-Enterprise Spread",
+          "buy_cost_usd": 1200.0,
+          "sell_proceeds_usd": 4800.0,
+          "physical_gates": [
+            "kyc_gate",
+            "hardware_attest",
+            "settlement_escrow"
+          ],
+          "human_budget_bps_cap": 2400
+        },
+        "include_tsa": true
+      },
+      "card_yaml_sha256": "ccc3e4f4ad8e96e0f0b275e6fbd6cbf6950f939dda2aa2802353c17a9d2dee29",
+      "handler_sha256": "2d21ed8fb5ff6e2c34d5f2e8a5b053f7969f33be85645744b8d67ddcb0039f76"
     },
     {
       "card_id": "verifiable_savings_x402_invoice_molecule",
