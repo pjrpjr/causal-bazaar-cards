@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "mcp_x402_paid_gateway_wrapper"
+mother: "ambition-expansion"
+hand_id: "hand_pd012_mcp_x402_wrapper_v1"
+title: "MCP + HTTP 402 x402 Base USDC Paid Gateway & Official Registry/Glama/Smithery Packaging Wrapper"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "fastcash-evm-bounty-drift-clearing"
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 30
+max_memory_mb: 96
+price_micros: 6000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "a5b178d8-de73-48e1-9fcb-905afcbfb639"
+used_cards: []
+required_output_keys: ["ok", "mcp_endpoint", "server_json", "glama_smithery_manifests", "template_files", "x402_challenge_verified", "evidence_sha256"]
+outputs_spec: "Verified zero-dependency Python 3.12+ stdio + StreamableHTTP /mcp + HTTP 402 x402 Base Mainnet USDC (eip155:8453) paywall generator & Official MCP Registry server.json / Glama / Smithery / OCI packaging wrapper: {ok, mcp_endpoint, server_json, glama_smithery_manifests, template_files, x402_challenge_verified, x402_live_network_audit, archive_cache, billing, evidence_sha256}. Live-verified against store-v2 /x402/info AND real loopback HTTP 402 PAYMENT-REQUIRED + EIP-712 ERC-3009 ecrecover + replay-guard + stdio JSONL/LSP checks. Fail-closed ($0 charge, never cached) on invalid recipient_wallet, malformed tools schema, or invalid paid_routes. ArchiveCache 100%/10% repeat pricing ($0.0060 fresh / $0.0006 repeat)."
+inputs_example: {"tools": [{"name": "evm_proxy_drift_audit", "description": "Verify EVM EIP-1967 proxy implementation and bytecode drift with cryptographic receipt.", "inputSchema": {"type": "object", "properties": {"address": {"type": "string"}, "chain": {"type": "string", "default": "ethereum"}}, "required": ["address"]}}], "paid_routes": {"/x402/use/evm_proxy_drift_audit": {"price_micros": 50000, "tool_name": "evm_proxy_drift_audit", "description": "Paid EVM proxy drift audit"}}, "recipient_wallet": "0x3A12566500467fa34987BB54791E450680Aa4d7B"}
