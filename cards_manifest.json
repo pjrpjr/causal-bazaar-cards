@@ -72,7 +72,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "d27910f9808d391726579d9e13f5b6344a9b5d7ef421da96bbab59a9fd93128c",
+  "manifest_sha256": "6fdd948dc49b152208d453683c0fad760cfc950f8c7b6c6e329a786e6c3f4c00",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1749,7 +1749,10 @@
       "price_micros": 50000,
       "archive_cache_ttl_sec": 86400,
       "external_egress": true,
-      "used_cards": [],
+      "used_cards": [
+        "us_zero_ram_web_markdown_fetch_live",
+        "bazaar_intel_ad_social_waterfall_live"
+      ],
       "owner_session_id": "c615797e-19bb-43fc-8a34-d8f23e625cfc",
       "required_output_keys": [
         "ok",
@@ -1765,7 +1768,7 @@
         "since_cursor": 0,
         "limit": 10
       },
-      "card_yaml_sha256": "ec7ec0c28ebbe2a9b97029aaae6d53d1eaa5f2fd23514030af07986824fbc940",
+      "card_yaml_sha256": "4ba1ff0c00386462411f7410b68e6a9707a90411b13db9abc92f582c779c0cae",
       "handler_sha256": "05f2826098356203bec0724a2231e4760947052fcf2589d191a32204e18e49c8"
     },
     {
