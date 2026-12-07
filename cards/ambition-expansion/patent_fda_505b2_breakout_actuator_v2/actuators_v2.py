@@ -1685,7 +1685,7 @@ def run_patent_fda_505b2_breakout_actuator_v2(inputs: dict[str, Any]) -> dict[st
     # Step 2: Recursive Bazaar call to live `uspto_ptab_ipr_invalidity_quark` (we issue our own DigiCert RFC3161 .tsr below)
     ptab_call = bazaar_use(
         "uspto_ptab_ipr_invalidity_quark",
-        {"patent_number": patent_number, "include_prior_art": True, "include_tsa": False},
+        {"patent_number": patent_number, "include_prior_art": False, "include_tsa": False},
         max_cost_micros=60_000,
         buyer_key=buyer_key,
         timeout_sec=45.0,
@@ -1707,18 +1707,18 @@ def run_patent_fda_505b2_breakout_actuator_v2(inputs: dict[str, Any]) -> dict[st
     dossier_sha256 = hashlib.sha256(dossier_canonical.encode("utf-8")).hexdigest()
 
     # Step 3: Recursive Bazaar call to `rfc3161_sha256_merkle_witness_paid` + real binary RFC 3161 .tsr
-    merkle_leaves = [
-        f"drug:{drug}|fda_n:{len(fda_apps)}",
-        f"patent:{patent_number}|ptab_run:{ptab_call.get('run_id', '')}",
-        f"trials:{','.join(t['nct_id'] for t in trials_preview)}",
-        f"dossier_sha256:{dossier_sha256}",
+    merkle_records = [
+        {"section": "fda", "drug": drug, "fda_n": len(fda_apps)},
+        {"section": "ptab", "patent_number": patent_number, "ptab_run_id": ptab_call.get("run_id", "")},
+        {"section": "trials", "nct_ids": [t["nct_id"] for t in trials_preview]},
+        {"section": "dossier", "dossier_sha256": dossier_sha256},
     ]
     merkle_call = bazaar_use(
         "rfc3161_sha256_merkle_witness_paid",
-        {"leaves": merkle_leaves, "leaf_index": 0},
+        {"records": merkle_records, "verify_index": 0},
         max_cost_micros=10_000,
         buyer_key=buyer_key,
-        timeout_sec=20.0,
+        timeout_sec=25.0,
     )
     merkle_out = merkle_call.get("output") if isinstance(merkle_call.get("output"), dict) else {}
     merkle_root = str(merkle_out.get("merkle_root") or dossier_sha256)
@@ -1763,6 +1763,7 @@ def run_patent_fda_505b2_breakout_actuator_v2(inputs: dict[str, Any]) -> dict[st
     ok_all = bool(
         (fda_apps or trials_preview)
         and ptab_call.get("ok")
+        and merkle_call.get("ok")
         and rfc3161_tsr.get("ok")
         and creem_pro_49.get("ok")
         and creem_ent_199.get("ok")
