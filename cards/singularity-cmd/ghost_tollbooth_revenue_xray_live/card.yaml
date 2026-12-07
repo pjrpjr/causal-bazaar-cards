@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "ghost_tollbooth_revenue_xray_live"
+mother: "singularity-cmd"
+hand_id: "h_ghost_tollbooth_xray_v1"
+title: "Ghost SaaS/Apify/On-Chain Net Revenue X-Ray & Smart-Money Gaze Heatmap"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 96
+price_micros: 50000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "c615797e-19bb-43fc-8a34-d8f23e625cfc"
+used_cards: []
+required_output_keys: ["ok", "card_id", "hand_id", "mode", "data", "billing", "witness"]
+outputs_spec: "Verified ghost cash tollbooth / Apify run economics / GitHub T+0 / smart-money gaze output: {ok, card_id, hand_id, mode, data, billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}."
+inputs_example: {"mode": "apify_ghost_xray", "limit": 5}

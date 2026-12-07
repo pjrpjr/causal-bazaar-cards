@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "us_regulatory_cliff_and_grid_radar_live"
+mother: "singularity-cmd"
+hand_id: "h_us_reg_grid_radar_v1"
+title: "US Regulatory Cliff, Retiring EIA-860 Substations, DOL PBM & IEEPA Radar"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 96
+price_micros: 80000
+archive_cache_ttl_sec: 86400
+external_egress: false
+owner_session_id: "c615797e-19bb-43fc-8a34-d8f23e625cfc"
+used_cards: []
+required_output_keys: ["ok", "card_id", "hand_id", "mode", "data", "billing", "witness"]
+outputs_spec: "Verified US federal cliff / retiring substation / PBM / IEEPA output: {ok, card_id, hand_id, mode, data, billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}."
+inputs_example: {"mode": "retiring_substations", "state": "PA", "min_mw": 100, "limit": 10}
