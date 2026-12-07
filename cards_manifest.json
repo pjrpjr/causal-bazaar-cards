@@ -72,7 +72,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "d096c4b15c737b7b19f890bf0e86348cfe698f15b5c107998fa464dd03302fa3",
+  "manifest_sha256": "d27910f9808d391726579d9e13f5b6344a9b5d7ef421da96bbab59a9fd93128c",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1734,8 +1734,8 @@
       "card_id": "apex_platform_genome_radar_live",
       "mother": "singularity-cmd",
       "hand_id": "h_apex_platform_genome_radar_v1",
-      "title": "Apex Agent-Native Platform Genome & Viral Launch Radar (Top 86)",
-      "version": "1.0.0",
+      "title": "Apex Agent-Native Platform Genome & Viral Launch Radar (Top 116 S/A/B Purified)",
+      "version": "1.5.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -1765,7 +1765,7 @@
         "since_cursor": 0,
         "limit": 10
       },
-      "card_yaml_sha256": "dba15774b1961bcb05e379eb442ec56a1ad9bb744030997bc69abeedcaf41548",
+      "card_yaml_sha256": "ec7ec0c28ebbe2a9b97029aaae6d53d1eaa5f2fd23514030af07986824fbc940",
       "handler_sha256": "05f2826098356203bec0724a2231e4760947052fcf2589d191a32204e18e49c8"
     },
     {

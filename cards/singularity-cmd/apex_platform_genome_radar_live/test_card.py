@@ -30,9 +30,10 @@ class TestCard(unittest.TestCase):
             self.assertEqual(r_lead["card_id"], "apex_platform_genome_radar_live")
             self.assertEqual(len(r_lead["data"]["platforms"]), 5)
 
-            r_launch = mod.handle({"mode": "launches", "archetype": "REA_REVERSE", "limit": 5}, ctx)
+            r_launch = mod.handle({"mode": "launches", "min_tier": "S", "limit": 5}, ctx)
             self.assertTrue(r_launch["ok"])
             self.assertGreaterEqual(len(r_launch["data"]["launches"]), 3)
+            self.assertTrue(all(x["ambition_tier"] == "S" for x in r_launch["data"]["launches"]))
 
             r_diff = mod.handle({"mode": "diff_feed", "since_cursor": 0, "limit": 5}, ctx)
             self.assertTrue(r_diff["ok"])

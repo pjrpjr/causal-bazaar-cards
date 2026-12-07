@@ -7,42 +7,249 @@
       "category": "Marketplaces & Gateways",
       "yc_batch": null,
       "github_repo": "superdesigndev/treg",
-      "x_handles": ["treg_ai", "jasonzhou1993"],
-      "sitemap_urls": ["https://treg.to/sitemap.xml"],
+      "x_handles": [
+        "treg_ai",
+        "jasonzhou1993"
+      ],
+      "sitemap_urls": [
+        "https://treg.to/sitemap.xml"
+      ],
       "llms_txt_url": "https://treg.to/llms.txt",
-      "launch_pages": ["https://treg.to/blog", "https://treg.to/workflows", "https://treg.to/use-cases"],
+      "launch_pages": [
+        "https://treg.to/blog",
+        "https://treg.to/workflows",
+        "https://treg.to/use-cases"
+      ],
       "pricing_url": "https://treg.to/pricing",
       "rankings_url": "https://treg.to/rankings",
       "showcase_url": "https://treg.to/showcase",
       "pricing_model": "Prepaid pay-per-call, 0% markup claim, $1.00 free starter credit",
       "known_ambitious_cards": [
-        {"url": "https://treg.to/rea-seo", "title": "REA for SEO", "archetype": "REA_REVERSE", "launch_date": "2026-12-02", "published_cost_proof": null, "interactive_playground": false, "description": "Name a company; agent dissects Google and AI search visibility and extracts moves to copy."},
-        {"url": "https://treg.to/rea-marketing", "title": "REA for Marketing", "archetype": "REA_REVERSE", "launch_date": "2026-11-19", "published_cost_proof": null, "interactive_playground": false, "description": "Reverse engineer Black Friday and seasonal campaigns across Meta/Google ads, creators, and offers."},
-        {"url": "https://treg.to/rea-growth", "title": "REA for Growth", "archetype": "REA_REVERSE", "launch_date": "2026-10-29", "published_cost_proof": null, "interactive_playground": false, "description": "Dissect distribution loops of fast-growing apps like Lovable from first touch to sharing."},
-        {"url": "https://treg.to/doomscroll", "title": "Let AI Doomscroll for You", "archetype": "VIRAL_MEDIA_CLONE", "launch_date": "2026-11-19", "published_cost_proof": "$0.02/run", "interactive_playground": false, "description": "Scan X, TikTok, YouTube, Reddit, HN, Product Hunt by time window and return deduplicated signal."},
-        {"url": "https://treg.to/follower-analysis", "title": "Treg x Jev Follower Analysis", "archetype": "LIVE_ARENA_BENCH", "launch_date": "2026-10-20", "published_cost_proof": "$0.05/handle", "interactive_playground": true, "description": "Interactive zero-login X handle analyzer classifying followers into founders, VCs, engineers, and growth."},
-        {"url": "https://treg.to/ugc", "title": "AI UGC Videos for $0.67 a Clip", "archetype": "VIRAL_MEDIA_CLONE", "launch_date": "2026-09-15", "published_cost_proof": "$0.67/clip", "interactive_playground": false, "description": "Trending hook mining + JSON character spec + Seedance 2.5 + cloned voice TikTok UGC pipeline."},
-        {"url": "https://treg.to/aigc", "title": "AI Video Generation for Your Agent", "archetype": "VIRAL_MEDIA_CLONE", "launch_date": "2026-11-11", "published_cost_proof": null, "interactive_playground": false, "description": "Unified comparison and routing across Seedance 2.5, Veo 3.1, Wan 3.0, Hailuo, and Kling."},
-        {"url": "https://treg.to/social", "title": "Social Media Autopilot", "archetype": "VIRAL_MEDIA_CLONE", "launch_date": "2026-11-04", "published_cost_proof": null, "interactive_playground": false, "description": "Spot viral posts, decode structure, dissect comments, auto-post and A/B test."},
-        {"url": "https://treg.to/aeo", "title": "Open-Source AEO Tracker", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-10-17", "published_cost_proof": null, "interactive_playground": false, "description": "Audit how ChatGPT, Gemini, Perplexity, and AI Mode rank buyer queries and trace cited domains."},
-        {"url": "https://treg.to/ai-seo", "title": "12-Step AI SEO Playbook", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-11-27", "published_cost_proof": null, "interactive_playground": false, "description": "Recorded Claude Code prompts from GSC baseline to brief, draft, internal links, and mentions."},
-        {"url": "https://treg.to/ai-ads", "title": "11-Step AI Ads Playbook", "archetype": "VIRAL_MEDIA_CLONE", "launch_date": "2026-11-27", "published_cost_proof": null, "interactive_playground": false, "description": "Competitor Meta ad mining to UGC video brief and paused Meta campaign via Claude Code."},
-        {"url": "https://treg.to/local-business", "title": "Jev x Treg Local Business API", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-12-02", "published_cost_proof": "$0.01/biz", "interactive_playground": false, "description": "City-wide map scraping + Jev qualification + contacts, reviews, and live Meta/Google ads."},
-        {"url": "https://treg.to/people-search", "title": "People Search & Verified Emails", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-09-01", "published_cost_proof": "$0.0005/call", "interactive_playground": false, "description": "1B+ contacts waterfall benchmarked at $0.0056 per verified correct email."},
-        {"url": "https://treg.to/leads-signals", "title": "Monitor Leads Signal", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-09-28", "published_cost_proof": null, "interactive_playground": false, "description": "Scheduled triggers on hiring, funding, tech stack, job changes, and Reddit/X complaints."},
-        {"url": "https://treg.to/recruit", "title": "OpenSource LinkedIn Recruiter", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-10-17", "published_cost_proof": "$0.19/candidate", "interactive_playground": false, "description": "Paste a JD, rank candidates across public social footprints, extract personal email and mobile."},
-        {"url": "https://treg.to/jobs-api", "title": "Jev x Treg Jobs API", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-11-16", "published_cost_proof": null, "interactive_playground": false, "description": "Search open roles, score resume fit via Jev, find hiring manager and salary bands."},
-        {"url": "https://treg.to/enrich-arena", "title": "Enrich Arena Live Blind Benchmark", "archetype": "LIVE_ARENA_BENCH", "launch_date": "2026-09-16", "published_cost_proof": "Free playground", "interactive_playground": true, "description": "Live side-by-side vendor enrichment query shootout with community voting leaderboard."},
-        {"url": "https://treg.to/web-access", "title": "Free WebAccess Waterfall", "archetype": "WRITE_RAIL_INFRA", "launch_date": "2026-10-15", "published_cost_proof": "$0 free tier", "interactive_playground": false, "description": "Zero-cost web search and page reads that failover automatically across providers."},
-        {"url": "https://treg.to/jev", "title": "Jev Judge Model", "archetype": "WRITE_RAIL_INFRA", "launch_date": "2026-09-20", "published_cost_proof": null, "interactive_playground": false, "description": "Fast categorical decision model paired with catalog endpoints in GTM loops."},
-        {"url": "https://treg.to/sheets", "title": "Treg for Google Sheets", "archetype": "WRITE_RAIL_INFRA", "launch_date": "2026-10-05", "published_cost_proof": null, "interactive_playground": false, "description": "Fill spreadsheet rows directly with catalog enrichment and social tools."},
-        {"url": "https://treg.to/fable", "title": "Claude Fable 5.1 + Treg", "archetype": "DAY0_NEWSJACK", "launch_date": "2026-09-02", "published_cost_proof": null, "interactive_playground": false, "description": "Day-0 model newsjacking: one terminal prompt spawning 4 concurrent GTM agents."},
-        {"url": "https://treg.to/grokbot", "title": "Grok Bot for Outreach", "archetype": "DAY0_NEWSJACK", "launch_date": "2026-09-01", "published_cost_proof": null, "interactive_playground": false, "description": "Day-0 plugin landing page + scroll animatic demo for Grok Bot contact enrichment."},
-        {"url": "https://treg.to/gpt6", "title": "Give GPT6 Astra Any Data", "archetype": "DAY0_NEWSJACK", "launch_date": "2026-09-08", "published_cost_proof": null, "interactive_playground": false, "description": "Day-0 Codex plugin showcase wiring 1B+ contacts into GPT6 Astra workflows."}
+        {
+          "url": "https://treg.to/rea-seo",
+          "title": "REA for SEO",
+          "archetype": "REA_REVERSE",
+          "launch_date": "2026-12-02",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Name a company; agent dissects Google and AI search visibility and extracts moves to copy."
+        },
+        {
+          "url": "https://treg.to/rea-marketing",
+          "title": "REA for Marketing",
+          "archetype": "REA_REVERSE",
+          "launch_date": "2026-11-19",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Reverse engineer Black Friday and seasonal campaigns across Meta/Google ads, creators, and offers."
+        },
+        {
+          "url": "https://treg.to/rea-growth",
+          "title": "REA for Growth",
+          "archetype": "REA_REVERSE",
+          "launch_date": "2026-10-29",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Dissect distribution loops of fast-growing apps like Lovable from first touch to sharing."
+        },
+        {
+          "url": "https://treg.to/doomscroll",
+          "title": "Let AI Doomscroll for You",
+          "archetype": "VIRAL_MEDIA_CLONE",
+          "launch_date": "2026-11-19",
+          "published_cost_proof": "$0.02/run",
+          "interactive_playground": false,
+          "description": "Scan X, TikTok, YouTube, Reddit, HN, Product Hunt by time window and return deduplicated signal."
+        },
+        {
+          "url": "https://treg.to/follower-analysis",
+          "title": "Treg x Jev Follower Analysis",
+          "archetype": "LIVE_ARENA_BENCH",
+          "launch_date": "2026-10-20",
+          "published_cost_proof": "$0.05/handle",
+          "interactive_playground": true,
+          "description": "Interactive zero-login X handle analyzer classifying followers into founders, VCs, engineers, and growth."
+        },
+        {
+          "url": "https://treg.to/ugc",
+          "title": "AI UGC Videos for $0.67 a Clip",
+          "archetype": "VIRAL_MEDIA_CLONE",
+          "launch_date": "2026-09-15",
+          "published_cost_proof": "$0.67/clip",
+          "interactive_playground": false,
+          "description": "Trending hook mining + JSON character spec + Seedance 2.5 + cloned voice TikTok UGC pipeline."
+        },
+        {
+          "url": "https://treg.to/aigc",
+          "title": "AI Video Generation for Your Agent",
+          "archetype": "VIRAL_MEDIA_CLONE",
+          "launch_date": "2026-11-11",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Unified comparison and routing across Seedance 2.5, Veo 3.1, Wan 3.0, Hailuo, and Kling."
+        },
+        {
+          "url": "https://treg.to/social",
+          "title": "Social Media Autopilot",
+          "archetype": "VIRAL_MEDIA_CLONE",
+          "launch_date": "2026-11-04",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Spot viral posts, decode structure, dissect comments, auto-post and A/B test."
+        },
+        {
+          "url": "https://treg.to/aeo",
+          "title": "Open-Source AEO Tracker",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-10-17",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Audit how ChatGPT, Gemini, Perplexity, and AI Mode rank buyer queries and trace cited domains."
+        },
+        {
+          "url": "https://treg.to/ai-seo",
+          "title": "12-Step AI SEO Playbook",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-11-27",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Recorded Claude Code prompts from GSC baseline to brief, draft, internal links, and mentions."
+        },
+        {
+          "url": "https://treg.to/ai-ads",
+          "title": "11-Step AI Ads Playbook",
+          "archetype": "VIRAL_MEDIA_CLONE",
+          "launch_date": "2026-11-27",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Competitor Meta ad mining to UGC video brief and paused Meta campaign via Claude Code."
+        },
+        {
+          "url": "https://treg.to/local-business",
+          "title": "Jev x Treg Local Business API",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-12-02",
+          "published_cost_proof": "$0.01/biz",
+          "interactive_playground": false,
+          "description": "City-wide map scraping + Jev qualification + contacts, reviews, and live Meta/Google ads."
+        },
+        {
+          "url": "https://treg.to/people-search",
+          "title": "People Search & Verified Emails",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-09-01",
+          "published_cost_proof": "$0.0005/call",
+          "interactive_playground": false,
+          "description": "1B+ contacts waterfall benchmarked at $0.0056 per verified correct email."
+        },
+        {
+          "url": "https://treg.to/leads-signals",
+          "title": "Monitor Leads Signal",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-09-28",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Scheduled triggers on hiring, funding, tech stack, job changes, and Reddit/X complaints."
+        },
+        {
+          "url": "https://treg.to/recruit",
+          "title": "OpenSource LinkedIn Recruiter",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-10-17",
+          "published_cost_proof": "$0.19/candidate",
+          "interactive_playground": false,
+          "description": "Paste a JD, rank candidates across public social footprints, extract personal email and mobile."
+        },
+        {
+          "url": "https://treg.to/jobs-api",
+          "title": "Jev x Treg Jobs API",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-11-16",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Search open roles, score resume fit via Jev, find hiring manager and salary bands."
+        },
+        {
+          "url": "https://treg.to/enrich-arena",
+          "title": "Enrich Arena Live Blind Benchmark",
+          "archetype": "LIVE_ARENA_BENCH",
+          "launch_date": "2026-09-16",
+          "published_cost_proof": "Free playground",
+          "interactive_playground": true,
+          "description": "Live side-by-side vendor enrichment query shootout with community voting leaderboard."
+        },
+        {
+          "url": "https://treg.to/web-access",
+          "title": "Free WebAccess Waterfall",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-10-15",
+          "published_cost_proof": "$0 free tier",
+          "interactive_playground": false,
+          "description": "Zero-cost web search and page reads that failover automatically across providers."
+        },
+        {
+          "url": "https://treg.to/jev",
+          "title": "Jev Judge Model",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-09-20",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Fast categorical decision model paired with catalog endpoints in GTM loops."
+        },
+        {
+          "url": "https://treg.to/sheets",
+          "title": "Treg for Google Sheets",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-10-05",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Fill spreadsheet rows directly with catalog enrichment and social tools."
+        },
+        {
+          "url": "https://treg.to/fable",
+          "title": "Claude Fable 5.1 + Treg",
+          "archetype": "DAY0_NEWSJACK",
+          "launch_date": "2026-09-02",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Day-0 model newsjacking: one terminal prompt spawning 4 concurrent GTM agents."
+        },
+        {
+          "url": "https://treg.to/grokbot",
+          "title": "Grok Bot for Outreach",
+          "archetype": "DAY0_NEWSJACK",
+          "launch_date": "2026-09-01",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Day-0 plugin landing page + scroll animatic demo for Grok Bot contact enrichment."
+        },
+        {
+          "url": "https://treg.to/gpt6",
+          "title": "Give GPT6 Astra Any Data",
+          "archetype": "DAY0_NEWSJACK",
+          "launch_date": "2026-09-08",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Day-0 Codex plugin showcase wiring 1B+ contacts into GPT6 Astra workflows."
+        }
       ],
       "x_video_examples": [
-        {"post_url": "https://x.com/jasonzhou1993/status/2107423956395589784", "title": "People Search 1B+ Launch Film", "hook_3s": "One terminal prompt extracts 27 verified decision-makers with live $0.14 receipt", "proof_mechanic": "Published 292-person receipt ($0.0056/correct email vs $0.0395 Clay)", "visual_format": "60fps zoomed terminal + receipt counter", "cta_url": "https://treg.to/people-search"},
-        {"post_url": "https://treg.to/grokbot", "title": "Grok Bot Outreach Scroll Animatic", "hook_3s": "Your AI teammate pulls 140+ providers inside chat without subscriptions", "proof_mechanic": "Live provider shootout + misses free guarantee", "visual_format": "Scroll-driven UI animatic", "cta_url": "https://treg.to/grokbot"}
+        {
+          "post_url": "https://x.com/jasonzhou1993/status/2107423956395589784",
+          "title": "People Search 1B+ Launch Film",
+          "hook_3s": "One terminal prompt extracts 27 verified decision-makers with live $0.14 receipt",
+          "proof_mechanic": "Published 292-person receipt ($0.0056/correct email vs $0.0395 Clay)",
+          "visual_format": "60fps zoomed terminal + receipt counter",
+          "cta_url": "https://treg.to/people-search"
+        },
+        {
+          "post_url": "https://treg.to/grokbot",
+          "title": "Grok Bot Outreach Scroll Animatic",
+          "hook_3s": "Your AI teammate pulls 140+ providers inside chat without subscriptions",
+          "proof_mechanic": "Live provider shootout + misses free guarantee",
+          "visual_format": "Scroll-driven UI animatic",
+          "cta_url": "https://treg.to/grokbot"
+        }
       ]
     },
     {
@@ -52,117 +259,2992 @@
       "category": "Marketplaces & Gateways",
       "yc_batch": null,
       "github_repo": null,
-      "x_handles": ["monidhq"],
-      "sitemap_urls": ["https://monid.ai/pages.xml", "https://monid.ai/docs/sitemap.xml"],
+      "x_handles": [
+        "monidhq"
+      ],
+      "sitemap_urls": [
+        "https://monid.ai/pages.xml",
+        "https://monid.ai/docs/sitemap.xml"
+      ],
       "llms_txt_url": "https://monid.ai/llms.txt",
-      "launch_pages": ["https://monid.ai/blog", "https://monid.ai/free-tools"],
+      "launch_pages": [
+        "https://monid.ai/blog",
+        "https://monid.ai/free-tools"
+      ],
       "pricing_url": "https://monid.ai/pricing",
       "rankings_url": "https://monid.ai/rankings",
       "showcase_url": "https://monid.ai/built-with",
       "pricing_model": "Prepaid agent wallet, pay-per-call across 4,300+ Western + Chinese social + 3D/DeFi endpoints",
       "known_ambitious_cards": [
-        {"url": "https://monid.ai/hypit", "title": "Hypit x Monid Viral Video Cloner", "archetype": "VIRAL_MEDIA_CLONE", "launch_date": "2026-11-20", "published_cost_proof": "$0.14/4s 480p", "interactive_playground": false, "description": "Rebuilds any short-form viral video into a re-runnable workflow with shot order, word captions, and B-roll."},
-        {"url": "https://monid.ai/amazon-research", "title": "Amazon 1-Star Review Failure Miner", "archetype": "REA_REVERSE", "launch_date": "2026-10-15", "published_cost_proof": "$0.034/run", "interactive_playground": false, "description": "Scans category best sellers, extracts recent 1-star verified reviews, synthesizes product defects."},
-        {"url": "https://monid.ai/finding-sales-leads", "title": "Claude for Finding Sales Leads", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-10-22", "published_cost_proof": "Cents/lead", "interactive_playground": false, "description": "Watches LinkedIn, Reddit, TikTok pain posts and outputs 4 receipts to verified email and dial."},
-        {"url": "https://monid.ai/grok-bot", "title": "Monid in Grok Bot", "archetype": "DAY0_NEWSJACK", "launch_date": "2026-11-05", "published_cost_proof": null, "interactive_playground": false, "description": "Single plugin install exposing 4,300+ tools on one wallet inside Grok Bot."},
-        {"url": "https://monid.ai/free-tools", "title": "Free Social Media Tools Funnel", "archetype": "LIVE_ARENA_BENCH", "launch_date": "2026-10-01", "published_cost_proof": "3 free/day", "interactive_playground": true, "description": "No-signup Instagram, TikTok, Snapchat, Threads, Bluesky profile/transcript funnel."},
-        {"url": "https://monid.ai/rankings", "title": "Agent Hunt Live Usage Leaderboard", "archetype": "LIVE_ARENA_BENCH", "launch_date": "2026-11-06", "published_cost_proof": null, "interactive_playground": true, "description": "Daily agent transaction leaderboard and head-to-head tool comparisons."},
-        {"url": "https://monid.ai/blog/introducing-suzanne-chatgpt-for-3d-models", "title": "Suzanne ChatGPT for 3D Models", "archetype": "VIRAL_MEDIA_CLONE", "launch_date": "2026-10-10", "published_cost_proof": "Cents/3D mesh", "interactive_playground": false, "description": "Prompt-to-game-ready-3D-model pipeline built atop Monid generative endpoints."}
+        {
+          "url": "https://monid.ai/hypit",
+          "title": "Hypit x Monid Viral Video Cloner",
+          "archetype": "VIRAL_MEDIA_CLONE",
+          "launch_date": "2026-11-20",
+          "published_cost_proof": "$0.14/4s 480p",
+          "interactive_playground": false,
+          "description": "Rebuilds any short-form viral video into a re-runnable workflow with shot order, word captions, and B-roll."
+        },
+        {
+          "url": "https://monid.ai/amazon-research",
+          "title": "Amazon 1-Star Review Failure Miner",
+          "archetype": "REA_REVERSE",
+          "launch_date": "2026-10-15",
+          "published_cost_proof": "$0.034/run",
+          "interactive_playground": false,
+          "description": "Scans category best sellers, extracts recent 1-star verified reviews, synthesizes product defects."
+        },
+        {
+          "url": "https://monid.ai/finding-sales-leads",
+          "title": "Claude for Finding Sales Leads",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-10-22",
+          "published_cost_proof": "Cents/lead",
+          "interactive_playground": false,
+          "description": "Watches LinkedIn, Reddit, TikTok pain posts and outputs 4 receipts to verified email and dial."
+        },
+        {
+          "url": "https://monid.ai/grok-bot",
+          "title": "Monid in Grok Bot",
+          "archetype": "DAY0_NEWSJACK",
+          "launch_date": "2026-11-05",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Single plugin install exposing 4,300+ tools on one wallet inside Grok Bot."
+        },
+        {
+          "url": "https://monid.ai/free-tools",
+          "title": "Free Social Media Tools Funnel",
+          "archetype": "LIVE_ARENA_BENCH",
+          "launch_date": "2026-10-01",
+          "published_cost_proof": "3 free/day",
+          "interactive_playground": true,
+          "description": "No-signup Instagram, TikTok, Snapchat, Threads, Bluesky profile/transcript funnel."
+        },
+        {
+          "url": "https://monid.ai/rankings",
+          "title": "Agent Hunt Live Usage Leaderboard",
+          "archetype": "LIVE_ARENA_BENCH",
+          "launch_date": "2026-11-06",
+          "published_cost_proof": null,
+          "interactive_playground": true,
+          "description": "Daily agent transaction leaderboard and head-to-head tool comparisons."
+        },
+        {
+          "url": "https://monid.ai/blog/introducing-suzanne-chatgpt-for-3d-models",
+          "title": "Suzanne ChatGPT for 3D Models",
+          "archetype": "VIRAL_MEDIA_CLONE",
+          "launch_date": "2026-10-10",
+          "published_cost_proof": "Cents/3D mesh",
+          "interactive_playground": false,
+          "description": "Prompt-to-game-ready-3D-model pipeline built atop Monid generative endpoints."
+        }
       ],
       "x_video_examples": [
-        {"post_url": "https://monid.ai/hypit", "title": "Hypit Clone Any Viral Video Demo", "hook_3s": "Split screen: viral reel left -> shot-by-shot cloned render + $0.14 receipt right", "proof_mechanic": "Deterministic re-runnable shot spec + $0.14 per clip counter", "visual_format": "Side-by-side original vs cloned video", "cta_url": "https://monid.ai/hypit"}
+        {
+          "post_url": "https://monid.ai/hypit",
+          "title": "Hypit Clone Any Viral Video Demo",
+          "hook_3s": "Split screen: viral reel left -> shot-by-shot cloned render + $0.14 receipt right",
+          "proof_mechanic": "Deterministic re-runnable shot spec + $0.14 per clip counter",
+          "visual_format": "Side-by-side original vs cloned video",
+          "cta_url": "https://monid.ai/hypit"
+        }
       ]
     },
-    {"slug": "composio", "name": "Composio", "domain": "composio.dev", "category": "Marketplaces & Gateways", "yc_batch": "W24", "github_repo": "ComposioHQ/composio", "x_handles": ["composiohq"], "sitemap_urls": ["https://composio.dev/sitemap.xml"], "llms_txt_url": "https://docs.composio.dev/llms.txt", "launch_pages": ["https://composio.dev/blog"], "pricing_url": "https://composio.dev/pricing", "rankings_url": "https://composio.dev/tools", "showcase_url": null, "pricing_model": "Developer + Team subscriptions, managed OAuth across 250+ apps", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "apify", "name": "Apify", "domain": "apify.com", "category": "Marketplaces & Gateways", "yc_batch": null, "github_repo": "apify/apify-sdk-python", "x_handles": ["apify"], "sitemap_urls": ["https://apify.com/sitemap.xml"], "llms_txt_url": "https://docs.apify.com/llms.txt", "launch_pages": ["https://blog.apify.com"], "pricing_url": "https://apify.com/pricing", "rankings_url": "https://apify.com/store", "showcase_url": null, "pricing_model": "Compute units + Pay-Per-Event (PPE) creator marketplace, 20% fee", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "smithery", "name": "Smithery", "domain": "smithery.ai", "category": "Marketplaces & Gateways", "yc_batch": null, "github_repo": "smithery-ai/sdk", "x_handles": ["smithery_ai"], "sitemap_urls": ["https://smithery.ai/sitemap.xml"], "llms_txt_url": "https://smithery.ai/llms.txt", "launch_pages": ["https://smithery.ai/docs"], "pricing_url": "https://smithery.ai/pricing", "rankings_url": "https://smithery.ai/", "showcase_url": null, "pricing_model": "Hosted MCP registry & OAuth gateway", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "arcade", "name": "Arcade.dev", "domain": "arcade.dev", "category": "Marketplaces & Gateways", "yc_batch": null, "github_repo": "ArcadeAI/arcade-ai", "x_handles": ["arcade_dev"], "sitemap_urls": ["https://arcade.dev/sitemap.xml"], "llms_txt_url": "https://docs.arcade.dev/llms.txt", "launch_pages": ["https://blog.arcade.dev"], "pricing_url": "https://arcade.dev/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Usage-based authenticated tool calling", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "pica", "name": "Pica", "domain": "picaos.com", "category": "Marketplaces & Gateways", "yc_batch": null, "github_repo": "picahq/pica", "x_handles": ["pica_hq"], "sitemap_urls": ["https://picaos.com/sitemap.xml"], "llms_txt_url": "https://docs.picaos.com/llms.txt", "launch_pages": ["https://picaos.com/blog"], "pricing_url": "https://picaos.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "One-line integration + OneTool for agents", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "glama", "name": "Glama", "domain": "glama.ai", "category": "Marketplaces & Gateways", "yc_batch": null, "github_repo": "punkpeye/glama", "x_handles": ["glama_ai"], "sitemap_urls": ["https://glama.ai/sitemap.xml"], "llms_txt_url": "https://glama.ai/llms.txt", "launch_pages": ["https://glama.ai/blog"], "pricing_url": "https://glama.ai/pricing", "rankings_url": "https://glama.ai/mcp/servers", "showcase_url": null, "pricing_model": "LLM gateway + hosted MCP directory", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "nango", "name": "Nango", "domain": "nango.dev", "category": "Marketplaces & Gateways", "yc_batch": "W23", "github_repo": "NangoHQ/nango", "x_handles": ["NangoHQ"], "sitemap_urls": ["https://nango.dev/sitemap.xml"], "llms_txt_url": "https://docs.nango.dev/llms.txt", "launch_pages": ["https://nango.dev/blog"], "pricing_url": "https://nango.dev/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "OSS OAuth + sync engine", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "pipedream", "name": "Pipedream", "domain": "pipedream.com", "category": "Marketplaces & Gateways", "yc_batch": null, "github_repo": "PipedreamHQ/pipedream", "x_handles": ["pipedream"], "sitemap_urls": ["https://pipedream.com/sitemap.xml"], "llms_txt_url": "https://pipedream.com/docs/llms.txt", "launch_pages": ["https://pipedream.com/blog"], "pricing_url": "https://pipedream.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Credits per workflow + MCP Connect", "known_ambitious_cards": [], "x_video_examples": []},
-
-    {"slug": "firecrawl", "name": "Firecrawl", "domain": "firecrawl.dev", "category": "Web, Search & Grounding", "yc_batch": "S22", "github_repo": "mendableai/firecrawl", "x_handles": ["firecrawl_dev"], "sitemap_urls": ["https://firecrawl.dev/sitemap.xml"], "llms_txt_url": "https://docs.firecrawl.dev/llms.txt", "launch_pages": ["https://firecrawl.dev/blog"], "pricing_url": "https://firecrawl.dev/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Credit tiers ($16-$719/mo) for crawl/extract/agent endpoints", "known_ambitious_cards": [{"url": "https://firecrawl.dev/blog", "title": "Firecrawl /agent Autonomous Web Extraction", "archetype": "WRITE_RAIL_INFRA", "launch_date": "2026-06-01", "published_cost_proof": null, "interactive_playground": true, "description": "Prompt-to-JSON web gatherer replacing brittle custom Playwright scrapers."}], "x_video_examples": []},
-    {"slug": "exa", "name": "Exa", "domain": "exa.ai", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": "exa-labs/exa-py", "x_handles": ["ExaAILabs"], "sitemap_urls": ["https://exa.ai/sitemap.xml"], "llms_txt_url": "https://docs.exa.ai/llms.txt", "launch_pages": ["https://exa.ai/blog"], "pricing_url": "https://exa.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-search & per-research task ($0.005+)", "known_ambitious_cards": [{"url": "https://exa.ai/websets", "title": "Exa Websets Living Prospecting Tables", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-04-01", "published_cost_proof": null, "interactive_playground": true, "description": "Natural-language table generation verifying every cell with web citations."}], "x_video_examples": []},
-    {"slug": "parallel", "name": "Parallel Web Systems", "domain": "parallel.ai", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": null, "x_handles": ["parallel_web"], "sitemap_urls": ["https://parallel.ai/sitemap.xml"], "llms_txt_url": "https://docs.parallel.ai/llms.txt", "launch_pages": ["https://parallel.ai/blog"], "pricing_url": "https://parallel.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-query Web Search, Task API & Monitor webhooks", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "tavily", "name": "Tavily", "domain": "tavily.com", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": "tavily-ai/tavily-python", "x_handles": ["tavilyai"], "sitemap_urls": ["https://tavily.com/sitemap.xml"], "llms_txt_url": "https://docs.tavily.com/llms.txt", "launch_pages": ["https://blog.tavily.com"], "pricing_url": "https://tavily.com/#pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Credit pay-as-you-go RAG search", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "jina", "name": "Jina AI", "domain": "jina.ai", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": "jina-ai/reader", "x_handles": ["JinaAI_"], "sitemap_urls": ["https://jina.ai/sitemap.xml"], "llms_txt_url": "https://jina.ai/llms.txt", "launch_pages": ["https://jina.ai/news"], "pricing_url": "https://jina.ai/reader", "rankings_url": null, "showcase_url": null, "pricing_model": "Free rate-limited Reader r.jina.ai + prepaid token packs", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "perplexity", "name": "Perplexity API", "domain": "perplexity.ai", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": null, "x_handles": ["perplexity_ai"], "sitemap_urls": ["https://docs.perplexity.ai/sitemap.xml"], "llms_txt_url": "https://docs.perplexity.ai/llms.txt", "launch_pages": ["https://perplexity.ai/hub"], "pricing_url": "https://docs.perplexity.ai/guides/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Sonar search + token metered API", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "brightdata", "name": "Bright Data", "domain": "brightdata.com", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": "luminati-io/brightdata-mcp", "x_handles": ["bright_data"], "sitemap_urls": ["https://brightdata.com/sitemap.xml"], "llms_txt_url": "https://docs.brightdata.com/llms.txt", "launch_pages": ["https://brightdata.com/blog"], "pricing_url": "https://brightdata.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-GB proxy + per-record SERP/Scraper API", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "serper", "name": "Serper", "domain": "serper.dev", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": null, "x_handles": ["serper_dev"], "sitemap_urls": ["https://serper.dev/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://serper.dev"], "pricing_url": "https://serper.dev", "rankings_url": null, "showcase_url": null, "pricing_model": "Low-cost prepaid Google SERP packs ($0.30/1k)", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "scrapingbee", "name": "ScrapingBee", "domain": "scrapingbee.com", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": null, "x_handles": ["scrapingbee"], "sitemap_urls": ["https://scrapingbee.com/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://scrapingbee.com/blog"], "pricing_url": "https://scrapingbee.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Monthly credit tiers", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "browserless", "name": "Browserless", "domain": "browserless.io", "category": "Web, Search & Grounding", "yc_batch": null, "github_repo": "browserless/browserless", "x_handles": ["browserless"], "sitemap_urls": ["https://browserless.io/sitemap.xml"], "llms_txt_url": "https://docs.browserless.io/llms.txt", "launch_pages": ["https://browserless.io/blog"], "pricing_url": "https://browserless.io/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Session concurrency + worker minutes", "known_ambitious_cards": [], "x_video_examples": []},
-
-    {"slug": "browser-use", "name": "Browser Use", "domain": "browser-use.com", "category": "Browsers & Computer Use", "yc_batch": "W25", "github_repo": "browser-use/browser-use", "x_handles": ["browser_use"], "sitemap_urls": ["https://browser-use.com/sitemap.xml"], "llms_txt_url": "https://docs.browser-use.com/llms.txt", "launch_pages": ["https://browser-use.com/blog"], "pricing_url": "https://browser-use.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "OSS Apache/MIT + Cloud task/step pricing", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "browserbase", "name": "Browserbase", "domain": "browserbase.com", "category": "Browsers & Computer Use", "yc_batch": null, "github_repo": "browserbase/stagehand", "x_handles": ["browserbasehq"], "sitemap_urls": ["https://browserbase.com/sitemap.xml"], "llms_txt_url": "https://docs.browserbase.com/llms.txt", "launch_pages": ["https://browserbase.com/blog"], "pricing_url": "https://browserbase.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Browser hour + proxy GB + Stagehand OSS wedge", "known_ambitious_cards": [{"url": "https://browserbase.com/director", "title": "Director Prompt-to-Browser Workflow", "archetype": "WRITE_RAIL_INFRA", "launch_date": "2026-07-01", "published_cost_proof": null, "interactive_playground": true, "description": "Natural language browser automation recorded into deterministic Playwright scripts."}], "x_video_examples": []},
-    {"slug": "stagehand", "name": "Stagehand", "domain": "stagehand.dev", "category": "Browsers & Computer Use", "yc_batch": null, "github_repo": "browserbase/stagehand", "x_handles": ["browserbasehq"], "sitemap_urls": ["https://stagehand.dev/sitemap.xml"], "llms_txt_url": "https://docs.stagehand.dev/llms.txt", "launch_pages": ["https://docs.stagehand.dev"], "pricing_url": null, "rankings_url": null, "showcase_url": null, "pricing_model": "Open-source AI browser SDK (act/extract/observe + ActionCache)", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "steel", "name": "Steel", "domain": "steel.dev", "category": "Browsers & Computer Use", "yc_batch": "S24", "github_repo": "steel-dev/steel-browser", "x_handles": ["steel_dev"], "sitemap_urls": ["https://steel.dev/sitemap.xml"], "llms_txt_url": "https://docs.steel.dev/llms.txt", "launch_pages": ["https://steel.dev/blog"], "pricing_url": "https://steel.dev/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Open-source browser sandbox + usage cloud", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "hyperbrowser", "name": "Hyperbrowser", "domain": "hyperbrowser.ai", "category": "Browsers & Computer Use", "yc_batch": null, "github_repo": "hyperbrowserai/HyperAgent", "x_handles": ["hyperbrowser"], "sitemap_urls": ["https://hyperbrowser.ai/sitemap.xml"], "llms_txt_url": "https://docs.hyperbrowser.ai/llms.txt", "launch_pages": ["https://hyperbrowser.ai/blog"], "pricing_url": "https://hyperbrowser.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Session credits + HyperAgent CUA", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "skyvern", "name": "Skyvern", "domain": "skyvern.com", "category": "Browsers & Computer Use", "yc_batch": "S23", "github_repo": "Skyvern-AI/skyvern", "x_handles": ["skyvernai"], "sitemap_urls": ["https://skyvern.com/sitemap.xml"], "llms_txt_url": "https://docs.skyvern.com/llms.txt", "launch_pages": ["https://skyvern.com/blog"], "pricing_url": "https://skyvern.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "OSS vision workflow + Cloud step pricing", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "anchorbrowser", "name": "Anchor Browser", "domain": "anchorbrowser.io", "category": "Browsers & Computer Use", "yc_batch": null, "github_repo": null, "x_handles": ["anchorbrowser"], "sitemap_urls": ["https://anchorbrowser.io/sitemap.xml"], "llms_txt_url": "https://docs.anchorbrowser.io/llms.txt", "launch_pages": ["https://anchorbrowser.io/blog"], "pricing_url": "https://anchorbrowser.io/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Authenticated long-lived browser profiles", "known_ambitious_cards": [], "x_video_examples": []},
-
-    {"slug": "e2b", "name": "E2B", "domain": "e2b.dev", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": "e2b-dev/e2b", "x_handles": ["e2b_dev"], "sitemap_urls": ["https://e2b.dev/sitemap.xml"], "llms_txt_url": "https://e2b.dev/docs/llms.txt", "launch_pages": ["https://e2b.dev/blog"], "pricing_url": "https://e2b.dev/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Firecracker vCPU/RAM per second ($100 free starter)", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "daytona", "name": "Daytona", "domain": "daytona.io", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": "daytonaio/daytona", "x_handles": ["daytonaio"], "sitemap_urls": ["https://daytona.io/sitemap.xml"], "llms_txt_url": "https://daytona.io/docs/llms.txt", "launch_pages": ["https://daytona.io/blog"], "pricing_url": "https://daytona.io/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-second elastic sandboxes + sub-second snapshot forks ($200 credits)", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "modal", "name": "Modal", "domain": "modal.com", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": "modal-labs/modal-client", "x_handles": ["modal_labs"], "sitemap_urls": ["https://modal.com/sitemap.xml"], "llms_txt_url": "https://modal.com/docs/llms.txt", "launch_pages": ["https://modal.com/blog"], "pricing_url": "https://modal.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Serverless CPU/GPU per second, $0 idle", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "runloop", "name": "Runloop", "domain": "runloop.ai", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": null, "x_handles": ["runloop_ai"], "sitemap_urls": ["https://runloop.ai/sitemap.xml"], "llms_txt_url": "https://docs.runloop.ai/llms.txt", "launch_pages": ["https://runloop.ai/blog"], "pricing_url": "https://runloop.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Devbox snapshots & SWE eval environments", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "fal", "name": "fal.ai", "domain": "fal.ai", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": "fal-ai/fal", "x_handles": ["fal"], "sitemap_urls": ["https://fal.ai/sitemap.xml"], "llms_txt_url": "https://docs.fal.ai/llms.txt", "launch_pages": ["https://blog.fal.ai"], "pricing_url": "https://fal.ai/pricing", "rankings_url": "https://fal.ai/models", "showcase_url": null, "pricing_model": "Pay-per-second/output media inference (Seedance, Kling, Veo, Flux)", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "replicate", "name": "Replicate", "domain": "replicate.com", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": "replicate/cog", "x_handles": ["replicate"], "sitemap_urls": ["https://replicate.com/sitemap.xml"], "llms_txt_url": "https://replicate.com/docs/llms.txt", "launch_pages": ["https://replicate.com/blog"], "pricing_url": "https://replicate.com/pricing", "rankings_url": "https://replicate.com/explore", "showcase_url": null, "pricing_model": "Per-second GPU / output pricing", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "openrouter", "name": "OpenRouter", "domain": "openrouter.ai", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": null, "x_handles": ["OpenRouterAI"], "sitemap_urls": ["https://openrouter.ai/sitemap.xml"], "llms_txt_url": "https://openrouter.ai/docs/llms.txt", "launch_pages": ["https://openrouter.ai/announcements"], "pricing_url": "https://openrouter.ai/models", "rankings_url": "https://openrouter.ai/rankings", "showcase_url": null, "pricing_model": "5% prepaid credit top-up fee, unified multi-provider LLM routing", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "together", "name": "Together AI", "domain": "together.ai", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": "togethercomputer/together-python", "x_handles": ["togethercompute"], "sitemap_urls": ["https://together.ai/sitemap.xml"], "llms_txt_url": "https://docs.together.ai/llms.txt", "launch_pages": ["https://together.ai/blog"], "pricing_url": "https://together.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-token open-weights inference + GPU clusters", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "groq", "name": "Groq", "domain": "groq.com", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": "groq/groq-python", "x_handles": ["GroqInc"], "sitemap_urls": ["https://groq.com/sitemap.xml"], "llms_txt_url": "https://console.groq.com/docs/llms.txt", "launch_pages": ["https://groq.com/blog"], "pricing_url": "https://groq.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Ultra-low-latency LPU per-token API", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "baseten", "name": "Baseten", "domain": "baseten.co", "category": "Sandboxes, Compute & Inference", "yc_batch": null, "github_repo": "basetenlabs/truss", "x_handles": ["basetenco"], "sitemap_urls": ["https://baseten.co/sitemap.xml"], "llms_txt_url": "https://docs.baseten.co/llms.txt", "launch_pages": ["https://baseten.co/blog"], "pricing_url": "https://baseten.co/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-minute dedicated + serverless GPU inference", "known_ambitious_cards": [], "x_video_examples": []},
-
-    {"slug": "clay", "name": "Clay", "domain": "clay.com", "category": "GTM, Enrichment & Outbound", "yc_batch": null, "github_repo": null, "x_handles": ["clayhq"], "sitemap_urls": ["https://clay.com/sitemap.xml"], "llms_txt_url": "https://clay.com/llms.txt", "launch_pages": ["https://clay.com/blog"], "pricing_url": "https://clay.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "High-ticket seat + credit SaaS ($149-$800+/mo; BYOK gated to higher tiers)", "known_ambitious_cards": [{"url": "https://clay.com/sculptor", "title": "Claygent / Sculptor AI Research Agent", "archetype": "GTM_ENRICH_POACH", "launch_date": "2026-08-01", "published_cost_proof": null, "interactive_playground": false, "description": "Agentic spreadsheet column enrichment across 75+ providers."}], "x_video_examples": []},
-    {"slug": "apollo", "name": "Apollo.io", "domain": "apollo.io", "category": "GTM, Enrichment & Outbound", "yc_batch": "W16", "github_repo": null, "x_handles": ["apollo_io"], "sitemap_urls": ["https://apollo.io/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://apollo.io/magazine"], "pricing_url": "https://apollo.io/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-seat + annual lock-in database + AI sequence engine", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "instantly", "name": "Instantly.ai", "domain": "instantly.ai", "category": "GTM, Enrichment & Outbound", "yc_batch": null, "github_repo": null, "x_handles": ["instantlyai"], "sitemap_urls": ["https://instantly.ai/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://instantly.ai/blog"], "pricing_url": "https://instantly.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Unlimited warmup + flat sending tier + SuperSearch credits", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "artisan", "name": "Artisan AI", "domain": "artisan.co", "category": "GTM, Enrichment & Outbound", "yc_batch": "W24", "github_repo": null, "x_handles": ["GetArtisanAI"], "sitemap_urls": ["https://artisan.co/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://artisan.co/blog"], "pricing_url": "https://artisan.co/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Enterprise AI SDR Ava annual contract", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "11x", "name": "11x.ai", "domain": "11x.ai", "category": "GTM, Enrichment & Outbound", "yc_batch": null, "github_repo": null, "x_handles": ["11x_ai"], "sitemap_urls": ["https://11x.ai/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://11x.ai/blog"], "pricing_url": "https://11x.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Enterprise digital worker contracts (Alice / Julian)", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "unify", "name": "Unify GTM", "domain": "unifygtm.com", "category": "GTM, Enrichment & Outbound", "yc_batch": null, "github_repo": null, "x_handles": ["unifygtm"], "sitemap_urls": ["https://unifygtm.com/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://unifygtm.com/blog"], "pricing_url": "https://unifygtm.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Intent-triggered warm outbound platform", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "commonroom", "name": "Common Room", "domain": "commonroom.io", "category": "GTM, Enrichment & Outbound", "yc_batch": null, "github_repo": null, "x_handles": ["commonroom"], "sitemap_urls": ["https://commonroom.io/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://commonroom.io/blog"], "pricing_url": "https://commonroom.io/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Person360 developer/social signal intelligence", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "crustdata", "name": "Crustdata", "domain": "crustdata.com", "category": "GTM, Enrichment & Outbound", "yc_batch": "F24", "github_repo": null, "x_handles": ["crustdata"], "sitemap_urls": ["https://crustdata.com/sitemap.xml"], "llms_txt_url": "https://docs.crustdata.com/llms.txt", "launch_pages": ["https://crustdata.com/blog"], "pricing_url": "https://crustdata.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Realtime B2B people/company signal APIs", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "peopledatalabs", "name": "People Data Labs", "domain": "peopledatalabs.com", "category": "GTM, Enrichment & Outbound", "yc_batch": null, "github_repo": "peopledatalabs/peopledatalabs-python", "x_handles": ["peopledatalabs"], "sitemap_urls": ["https://peopledatalabs.com/sitemap.xml"], "llms_txt_url": "https://docs.peopledatalabs.com/llms.txt", "launch_pages": ["https://peopledatalabs.com/blog"], "pricing_url": "https://peopledatalabs.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Credit packs + enterprise licensing for 3B+ profiles", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "hunter", "name": "Hunter.io", "domain": "hunter.io", "category": "GTM, Enrichment & Outbound", "yc_batch": null, "github_repo": null, "x_handles": ["EmailHunter"], "sitemap_urls": ["https://hunter.io/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://hunter.io/blog"], "pricing_url": "https://hunter.io/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Monthly search/verification quota tiers", "known_ambitious_cards": [], "x_video_examples": []},
-
-    {"slug": "vapi", "name": "Vapi", "domain": "vapi.ai", "category": "Voice, Video & Media", "yc_batch": "W21", "github_repo": "VapiAI/docs", "x_handles": ["Vapi_AI"], "sitemap_urls": ["https://vapi.ai/sitemap.xml"], "llms_txt_url": "https://docs.vapi.ai/llms.txt", "launch_pages": ["https://vapi.ai/blog"], "pricing_url": "https://vapi.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "$0.05/min platform orchestration + BYOK voice/LLM", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "retell", "name": "Retell AI", "domain": "retellai.com", "category": "Voice, Video & Media", "yc_batch": "W24", "github_repo": "RetellAI/retell-python-sdk", "x_handles": ["retellai"], "sitemap_urls": ["https://retellai.com/sitemap.xml"], "llms_txt_url": "https://docs.retellai.com/llms.txt", "launch_pages": ["https://retellai.com/blog"], "pricing_url": "https://retellai.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-minute voice agent + telephony", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "elevenlabs", "name": "ElevenLabs", "domain": "elevenlabs.io", "category": "Voice, Video & Media", "yc_batch": null, "github_repo": "elevenlabs/elevenlabs-python", "x_handles": ["elevenlabsio"], "sitemap_urls": ["https://elevenlabs.io/sitemap.xml"], "llms_txt_url": "https://elevenlabs.io/docs/llms.txt", "launch_pages": ["https://elevenlabs.io/blog"], "pricing_url": "https://elevenlabs.io/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Character / minute credits for TTS, dubbing & Conversational AI", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "livekit", "name": "LiveKit", "domain": "livekit.io", "category": "Voice, Video & Media", "yc_batch": null, "github_repo": "livekit/agents", "x_handles": ["livekit"], "sitemap_urls": ["https://livekit.io/sitemap.xml"], "llms_txt_url": "https://docs.livekit.io/llms.txt", "launch_pages": ["https://blog.livekit.io"], "pricing_url": "https://livekit.io/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "OSS WebRTC + Cloud agent session minutes", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "heygen", "name": "HeyGen", "domain": "heygen.com", "category": "Voice, Video & Media", "yc_batch": null, "github_repo": null, "x_handles": ["HeyGen_Official"], "sitemap_urls": ["https://heygen.com/sitemap.xml"], "llms_txt_url": "https://docs.heygen.com/llms.txt", "launch_pages": ["https://heygen.com/blog"], "pricing_url": "https://heygen.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Creator/API avatar video credits", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "runway", "name": "Runway", "domain": "runwayml.com", "category": "Voice, Video & Media", "yc_batch": null, "github_repo": null, "x_handles": ["runwayml"], "sitemap_urls": ["https://runwayml.com/sitemap.xml"], "llms_txt_url": "https://docs.dev.runwayml.com/llms.txt", "launch_pages": ["https://runwayml.com/news"], "pricing_url": "https://runwayml.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Credits per video second ($0.01/credit)", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "cartesia", "name": "Cartesia", "domain": "cartesia.ai", "category": "Voice, Video & Media", "yc_batch": null, "github_repo": "cartesia-ai/cartesia-python", "x_handles": ["cartesia_ai"], "sitemap_urls": ["https://cartesia.ai/sitemap.xml"], "llms_txt_url": "https://docs.cartesia.ai/llms.txt", "launch_pages": ["https://cartesia.ai/blog"], "pricing_url": "https://cartesia.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Sonic SSM low-latency voice character credits", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "bland", "name": "Bland AI", "domain": "bland.ai", "category": "Voice, Video & Media", "yc_batch": "S23", "github_repo": null, "x_handles": ["blandai"], "sitemap_urls": ["https://bland.ai/sitemap.xml"], "llms_txt_url": "https://docs.bland.ai/llms.txt", "launch_pages": ["https://bland.ai/blog"], "pricing_url": "https://bland.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-minute automated phone calls ($0.09/min)", "known_ambitious_cards": [], "x_video_examples": []},
-
-    {"slug": "agentmail", "name": "AgentMail", "domain": "agentmail.to", "category": "Mail, Payments & Auth", "yc_batch": "S24", "github_repo": "agentmail-to/agentmail-python", "x_handles": ["agentmail_to"], "sitemap_urls": ["https://agentmail.to/sitemap.xml"], "llms_txt_url": "https://docs.agentmail.to/llms.txt", "launch_pages": ["https://agentmail.to/blog"], "pricing_url": "https://agentmail.to/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Inbox & email API built specifically for autonomous agents", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "resend", "name": "Resend", "domain": "resend.com", "category": "Mail, Payments & Auth", "yc_batch": "W23", "github_repo": "resend/resend-python", "x_handles": ["resend"], "sitemap_urls": ["https://resend.com/sitemap.xml"], "llms_txt_url": "https://resend.com/docs/llms.txt", "launch_pages": ["https://resend.com/blog"], "pricing_url": "https://resend.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Developer-first transactional email free tier + volume", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "stripe", "name": "Stripe Agent Toolkit", "domain": "stripe.com", "category": "Mail, Payments & Auth", "yc_batch": "S09", "github_repo": "stripe/agent-toolkit", "x_handles": ["stripe"], "sitemap_urls": ["https://docs.stripe.com/sitemap.xml"], "llms_txt_url": "https://docs.stripe.com/llms.txt", "launch_pages": ["https://stripe.com/blog"], "pricing_url": "https://stripe.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "2.9%+$0.30 cards + metered usage billing for AI tokens", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "crossmint", "name": "Crossmint GOAT", "domain": "crossmint.com", "category": "Mail, Payments & Auth", "yc_batch": null, "github_repo": "goat-sdk/goat", "x_handles": ["crossmint"], "sitemap_urls": ["https://crossmint.com/sitemap.xml"], "llms_txt_url": "https://docs.crossmint.com/llms.txt", "launch_pages": ["https://blog.crossmint.com"], "pricing_url": "https://crossmint.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Agent wallets, x402 stablecoin checkout & World AgentKit", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "coinbase-cdp", "name": "Coinbase AgentKit & x402", "domain": "coinbase.com", "category": "Mail, Payments & Auth", "yc_batch": "S12", "github_repo": "coinbase/x402", "x_handles": ["CoinbaseDev"], "sitemap_urls": ["https://docs.cdp.coinbase.com/sitemap.xml"], "llms_txt_url": "https://docs.cdp.coinbase.com/llms.txt", "launch_pages": ["https://coinbase.com/blog"], "pricing_url": "https://x402.org", "rankings_url": null, "showcase_url": null, "pricing_model": "Open HTTP 402 Base USDC agent-to-agent settlement standard", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "clerk", "name": "Clerk", "domain": "clerk.com", "category": "Mail, Payments & Auth", "yc_batch": null, "github_repo": "clerk/javascript", "x_handles": ["ClerkDev"], "sitemap_urls": ["https://clerk.com/sitemap.xml"], "llms_txt_url": "https://clerk.com/docs/llms.txt", "launch_pages": ["https://clerk.com/blog"], "pricing_url": "https://clerk.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Free 10k MAU + per-MAU & M2M auth tokens", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "workos", "name": "WorkOS", "domain": "workos.com", "category": "Mail, Payments & Auth", "yc_batch": null, "github_repo": "workos/workos-python", "x_handles": ["WorkOS"], "sitemap_urls": ["https://workos.com/sitemap.xml"], "llms_txt_url": "https://workos.com/docs/llms.txt", "launch_pages": ["https://workos.com/blog"], "pricing_url": "https://workos.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Free AuthKit up to 1M MAU + enterprise SSO/RBAC/MCP AuthKit", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "unkey", "name": "Unkey", "domain": "unkey.com", "category": "Mail, Payments & Auth", "yc_batch": null, "github_repo": "unkeyed/unkey", "x_handles": ["unkeydev"], "sitemap_urls": ["https://unkey.com/sitemap.xml"], "llms_txt_url": "https://unkey.com/docs/llms.txt", "launch_pages": ["https://unkey.com/blog"], "pricing_url": "https://unkey.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Edge API key verification, rate limiting & usage metering", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "polar", "name": "Polar.sh", "domain": "polar.sh", "category": "Mail, Payments & Auth", "yc_batch": null, "github_repo": "polarsource/polar", "x_handles": ["polar_sh"], "sitemap_urls": ["https://polar.sh/sitemap.xml"], "llms_txt_url": "https://docs.polar.sh/llms.txt", "launch_pages": ["https://polar.sh/blog"], "pricing_url": "https://polar.sh", "rankings_url": null, "showcase_url": null, "pricing_model": "4%+$0.40 MoR for AI/dev SaaS + LLM token ingestion metering", "known_ambitious_cards": [], "x_video_examples": []},
-
-    {"slug": "cursor", "name": "Cursor", "domain": "cursor.com", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": null, "x_handles": ["cursor_ai"], "sitemap_urls": ["https://cursor.com/sitemap.xml"], "llms_txt_url": "https://docs.cursor.com/llms.txt", "launch_pages": ["https://cursor.com/blog"], "pricing_url": "https://cursor.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "$20-$200/mo + cloud background agents", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "lovable", "name": "Lovable", "domain": "lovable.dev", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "lovablelabs/gpt-engineer", "x_handles": ["lovable_dev"], "sitemap_urls": ["https://lovable.dev/sitemap.xml"], "llms_txt_url": "https://docs.lovable.dev/llms.txt", "launch_pages": ["https://lovable.dev/blog"], "pricing_url": "https://lovable.dev/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Subscription credit tiers for prompt-to-full-stack SaaS", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "bolt", "name": "Bolt.new", "domain": "bolt.new", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "stackblitz/bolt.new", "x_handles": ["boltdotnew"], "sitemap_urls": ["https://bolt.new/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://blog.stackblitz.com"], "pricing_url": "https://bolt.new/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "WebContainers browser IDE + token tiers", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "v0", "name": "v0 by Vercel", "domain": "v0.app", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "vercel/ai", "x_handles": ["v0"], "sitemap_urls": ["https://v0.app/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://vercel.com/blog"], "pricing_url": "https://v0.app/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-credit UI/app generation + 1-click Vercel deploy", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "cognition", "name": "Cognition (Devin)", "domain": "cognition.ai", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": null, "x_handles": ["cognition_labs"], "sitemap_urls": ["https://cognition.ai/sitemap.xml"], "llms_txt_url": "https://docs.devin.ai/llms.txt", "launch_pages": ["https://cognition.ai/blog"], "pricing_url": "https://devin.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "ACU pay-as-you-go autonomous software engineering sessions", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "harvey", "name": "Harvey AI", "domain": "harvey.ai", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": null, "x_handles": ["harvey_ai"], "sitemap_urls": ["https://harvey.ai/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://harvey.ai/blog"], "pricing_url": null, "rankings_url": null, "showcase_url": null, "pricing_model": "Enterprise annual legal workflow platform", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "dust", "name": "Dust.tt", "domain": "dust.tt", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "dust-tt/dust", "x_handles": ["dust4ai"], "sitemap_urls": ["https://dust.tt/sitemap.xml"], "llms_txt_url": "https://docs.dust.tt/llms.txt", "launch_pages": ["https://blog.dust.tt"], "pricing_url": "https://dust.tt/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-seat company knowledge & custom agent builder", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "lindy", "name": "Lindy", "domain": "lindy.ai", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": null, "x_handles": ["lindy_ai"], "sitemap_urls": ["https://lindy.ai/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://lindy.ai/blog"], "pricing_url": "https://lindy.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Credits for personal/business inbox, phone & CRM agents", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "gumloop", "name": "Gumloop", "domain": "gumloop.com", "category": "Coding, Workflows & Vertical", "yc_batch": "W24", "github_repo": null, "x_handles": ["gumloop_ai"], "sitemap_urls": ["https://gumloop.com/sitemap.xml"], "llms_txt_url": "https://docs.gumloop.com/llms.txt", "launch_pages": ["https://gumloop.com/blog"], "pricing_url": "https://gumloop.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Visual AI automation canvas credits", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "relevance", "name": "Relevance AI", "domain": "relevanceai.com", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "RelevanceAI/relevanceai-sdk", "x_handles": ["RelevanceAI_"], "sitemap_urls": ["https://relevanceai.com/sitemap.xml"], "llms_txt_url": null, "launch_pages": ["https://relevanceai.com/blog"], "pricing_url": "https://relevanceai.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "AI workforce multi-agent builder credits", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "n8n", "name": "n8n", "domain": "n8n.io", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "n8n-io/n8n", "x_handles": ["n8n_io"], "sitemap_urls": ["https://n8n.io/sitemap.xml"], "llms_txt_url": "https://docs.n8n.io/llms.txt", "launch_pages": ["https://blog.n8n.io"], "pricing_url": "https://n8n.io/pricing", "rankings_url": "https://n8n.io/workflows", "showcase_url": null, "pricing_model": "Fair-code self-host + execution-based cloud workflows", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "activepieces", "name": "Activepieces", "domain": "activepieces.com", "category": "Coding, Workflows & Vertical", "yc_batch": "S22", "github_repo": "activepieces/activepieces", "x_handles": ["activepieces"], "sitemap_urls": ["https://activepieces.com/sitemap.xml"], "llms_txt_url": "https://activepieces.com/docs/llms.txt", "launch_pages": ["https://activepieces.com/blog"], "pricing_url": "https://activepieces.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "MIT OSS automation + MCP piece registry", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "llamaindex", "name": "LlamaIndex (LlamaCloud)", "domain": "llamaindex.ai", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "run-llama/llama_index", "x_handles": ["llama_index"], "sitemap_urls": ["https://llamaindex.ai/sitemap.xml"], "llms_txt_url": "https://docs.llamaindex.ai/llms.txt", "launch_pages": ["https://llamaindex.ai/blog"], "pricing_url": "https://cloud.llamaindex.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Per-page LlamaParse + extraction agent credits", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "mastra", "name": "Mastra", "domain": "mastra.ai", "category": "Coding, Workflows & Vertical", "yc_batch": "W25", "github_repo": "mastra-ai/mastra", "x_handles": ["mastra_ai"], "sitemap_urls": ["https://mastra.ai/sitemap.xml"], "llms_txt_url": "https://mastra.ai/llms.txt", "launch_pages": ["https://mastra.ai/blog"], "pricing_url": "https://mastra.ai/cloud", "rankings_url": null, "showcase_url": null, "pricing_model": "TypeScript OSS agent framework + managed cloud", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "crewai", "name": "CrewAI", "domain": "crewai.com", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "crewAIInc/crewAI", "x_handles": ["crewAIInc"], "sitemap_urls": ["https://crewai.com/sitemap.xml"], "llms_txt_url": "https://docs.crewai.com/llms.txt", "launch_pages": ["https://blog.crewai.com"], "pricing_url": "https://crewai.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "OSS MIT multi-agent orchestration + enterprise AMP", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "mem0", "name": "Mem0", "domain": "mem0.ai", "category": "Coding, Workflows & Vertical", "yc_batch": "S24", "github_repo": "mem0ai/mem0", "x_handles": ["mem0ai"], "sitemap_urls": ["https://mem0.ai/sitemap.xml"], "llms_txt_url": "https://docs.mem0.ai/llms.txt", "launch_pages": ["https://mem0.ai/blog"], "pricing_url": "https://mem0.ai/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "OSS memory layer + retrieval credits", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "posthog", "name": "PostHog", "domain": "posthog.com", "category": "Coding, Workflows & Vertical", "yc_batch": "W20", "github_repo": "PostHog/posthog", "x_handles": ["posthog"], "sitemap_urls": ["https://posthog.com/sitemap.xml"], "llms_txt_url": "https://posthog.com/llms.txt", "launch_pages": ["https://posthog.com/blog"], "pricing_url": "https://posthog.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Usage-based product analytics, session replay & LLM observability", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "supabase", "name": "Supabase", "domain": "supabase.com", "category": "Coding, Workflows & Vertical", "yc_batch": "S20", "github_repo": "supabase/supabase", "x_handles": ["supabase"], "sitemap_urls": ["https://supabase.com/sitemap.xml"], "llms_txt_url": "https://supabase.com/llms.txt", "launch_pages": ["https://supabase.com/blog"], "pricing_url": "https://supabase.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Free + $25/mo Postgres/Auth/Vector backend of choice for AI apps", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "langfuse", "name": "Langfuse", "domain": "langfuse.com", "category": "Coding, Workflows & Vertical", "yc_batch": "W23", "github_repo": "langfuse/langfuse", "x_handles": ["langfuse"], "sitemap_urls": ["https://langfuse.com/sitemap.xml"], "llms_txt_url": "https://langfuse.com/llms.txt", "launch_pages": ["https://langfuse.com/blog", "https://langfuse.com/changelog"], "pricing_url": "https://langfuse.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "MIT OSS LLM tracing, evals & prompt versioning + metered cloud", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "trigger", "name": "Trigger.dev", "domain": "trigger.dev", "category": "Coding, Workflows & Vertical", "yc_batch": "W23", "github_repo": "triggerdotdev/trigger.dev", "x_handles": ["triggerdotdev"], "sitemap_urls": ["https://trigger.dev/sitemap.xml"], "llms_txt_url": "https://trigger.dev/docs/llms.txt", "launch_pages": ["https://trigger.dev/blog"], "pricing_url": "https://trigger.dev/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Durable long-running AI agent compute & queues", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "inngest", "name": "Inngest", "domain": "inngest.com", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "inngest/inngest", "x_handles": ["inngest"], "sitemap_urls": ["https://inngest.com/sitemap.xml"], "llms_txt_url": "https://inngest.com/docs/llms.txt", "launch_pages": ["https://inngest.com/blog"], "pricing_url": "https://inngest.com/pricing", "rankings_url": null, "showcase_url": null, "pricing_model": "Step-executed AI workflow orchestration (AgentKit)", "known_ambitious_cards": [], "x_video_examples": []},
-    {"slug": "cloudflare-agents", "name": "Cloudflare Agents & Workers", "domain": "developers.cloudflare.com", "category": "Coding, Workflows & Vertical", "yc_batch": null, "github_repo": "cloudflare/agents", "x_handles": ["CloudflareDev"], "sitemap_urls": ["https://developers.cloudflare.com/sitemap.xml"], "llms_txt_url": "https://developers.cloudflare.com/llms.txt", "launch_pages": ["https://blog.cloudflare.com"], "pricing_url": "https://workers.cloudflare.com", "rankings_url": null, "showcase_url": null, "pricing_model": "Durable Object Agents + remote MCP hosting + Zero-egress R2", "known_ambitious_cards": [], "x_video_examples": []}
+    {
+      "slug": "composio",
+      "name": "Composio",
+      "domain": "composio.dev",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": "W24",
+      "github_repo": "ComposioHQ/composio",
+      "x_handles": [
+        "composiohq"
+      ],
+      "sitemap_urls": [
+        "https://composio.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.composio.dev/llms.txt",
+      "launch_pages": [
+        "https://composio.dev/blog"
+      ],
+      "pricing_url": "https://composio.dev/pricing",
+      "rankings_url": "https://composio.dev/tools",
+      "showcase_url": null,
+      "pricing_model": "Developer + Team subscriptions, managed OAuth across 250+ apps",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "apify",
+      "name": "Apify",
+      "domain": "apify.com",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": null,
+      "github_repo": "apify/apify-sdk-python",
+      "x_handles": [
+        "apify"
+      ],
+      "sitemap_urls": [
+        "https://apify.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.apify.com/llms.txt",
+      "launch_pages": [
+        "https://blog.apify.com"
+      ],
+      "pricing_url": "https://apify.com/pricing",
+      "rankings_url": "https://apify.com/store",
+      "showcase_url": null,
+      "pricing_model": "Compute units + Pay-Per-Event (PPE) creator marketplace, 20% fee",
+      "known_ambitious_cards": [
+        {
+          "url": "https://apify.com/store",
+          "title": "Apify Store Pay-Per-Event (PPE) Actor Marketplace",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-06-01",
+          "published_cost_proof": "$0.0004/event",
+          "interactive_playground": true,
+          "description": "Hosted serverless scraping and automation actors metered per verified event instead of raw VM hours."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "smithery",
+      "name": "Smithery",
+      "domain": "smithery.ai",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": null,
+      "github_repo": "smithery-ai/sdk",
+      "x_handles": [
+        "smithery_ai"
+      ],
+      "sitemap_urls": [
+        "https://smithery.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://smithery.ai/llms.txt",
+      "launch_pages": [
+        "https://smithery.ai/docs"
+      ],
+      "pricing_url": "https://smithery.ai/pricing",
+      "rankings_url": "https://smithery.ai/",
+      "showcase_url": null,
+      "pricing_model": "Hosted MCP registry & OAuth gateway",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "arcade",
+      "name": "Arcade.dev",
+      "domain": "arcade.dev",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": null,
+      "github_repo": "ArcadeAI/arcade-ai",
+      "x_handles": [
+        "arcade_dev"
+      ],
+      "sitemap_urls": [
+        "https://arcade.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.arcade.dev/llms.txt",
+      "launch_pages": [
+        "https://blog.arcade.dev"
+      ],
+      "pricing_url": "https://arcade.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Usage-based authenticated tool calling",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "pica",
+      "name": "Pica",
+      "domain": "picaos.com",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": null,
+      "github_repo": "picahq/pica",
+      "x_handles": [
+        "pica_hq"
+      ],
+      "sitemap_urls": [
+        "https://picaos.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.picaos.com/llms.txt",
+      "launch_pages": [
+        "https://picaos.com/blog"
+      ],
+      "pricing_url": "https://picaos.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "One-line integration + OneTool for agents",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "glama",
+      "name": "Glama",
+      "domain": "glama.ai",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": null,
+      "github_repo": "punkpeye/glama",
+      "x_handles": [
+        "glama_ai"
+      ],
+      "sitemap_urls": [
+        "https://glama.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://glama.ai/llms.txt",
+      "launch_pages": [
+        "https://glama.ai/blog"
+      ],
+      "pricing_url": "https://glama.ai/pricing",
+      "rankings_url": "https://glama.ai/mcp/servers",
+      "showcase_url": null,
+      "pricing_model": "LLM gateway + hosted MCP directory",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "nango",
+      "name": "Nango",
+      "domain": "nango.dev",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": "W23",
+      "github_repo": "NangoHQ/nango",
+      "x_handles": [
+        "NangoHQ"
+      ],
+      "sitemap_urls": [
+        "https://nango.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.nango.dev/llms.txt",
+      "launch_pages": [
+        "https://nango.dev/blog"
+      ],
+      "pricing_url": "https://nango.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS OAuth + sync engine",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "pipedream",
+      "name": "Pipedream",
+      "domain": "pipedream.com",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": null,
+      "github_repo": "PipedreamHQ/pipedream",
+      "x_handles": [
+        "pipedream"
+      ],
+      "sitemap_urls": [
+        "https://pipedream.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://pipedream.com/docs/llms.txt",
+      "launch_pages": [
+        "https://pipedream.com/blog"
+      ],
+      "pricing_url": "https://pipedream.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Credits per workflow + MCP Connect",
+      "known_ambitious_cards": [],
+      "x_video_examples": [],
+      "home_fallback_urls": [
+        "https://pipedream.com/docs"
+      ]
+    },
+    {
+      "slug": "firecrawl",
+      "name": "Firecrawl",
+      "domain": "firecrawl.dev",
+      "category": "Web, Search & Grounding",
+      "yc_batch": "S22",
+      "github_repo": "mendableai/firecrawl",
+      "x_handles": [
+        "firecrawl_dev"
+      ],
+      "sitemap_urls": [
+        "https://firecrawl.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.firecrawl.dev/llms.txt",
+      "launch_pages": [
+        "https://firecrawl.dev/blog"
+      ],
+      "pricing_url": "https://firecrawl.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Credit tiers ($16-$719/mo) for crawl/extract/agent endpoints",
+      "known_ambitious_cards": [
+        {
+          "url": "https://firecrawl.dev/blog",
+          "title": "Firecrawl /agent Autonomous Web Extraction",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-06-01",
+          "published_cost_proof": null,
+          "interactive_playground": true,
+          "description": "Prompt-to-JSON web gatherer replacing brittle custom Playwright scrapers."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "exa",
+      "name": "Exa",
+      "domain": "exa.ai",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": "exa-labs/exa-py",
+      "x_handles": [
+        "ExaAILabs"
+      ],
+      "sitemap_urls": [
+        "https://exa.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.exa.ai/llms.txt",
+      "launch_pages": [
+        "https://exa.ai/blog"
+      ],
+      "pricing_url": "https://exa.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-search & per-research task ($0.005+)",
+      "known_ambitious_cards": [
+        {
+          "url": "https://exa.ai/websets",
+          "title": "Exa Websets Living Prospecting Tables",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-04-01",
+          "published_cost_proof": null,
+          "interactive_playground": true,
+          "description": "Natural-language table generation verifying every cell with web citations."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "parallel",
+      "name": "Parallel Web Systems",
+      "domain": "parallel.ai",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "parallel_web"
+      ],
+      "sitemap_urls": [
+        "https://parallel.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.parallel.ai/llms.txt",
+      "launch_pages": [
+        "https://parallel.ai/blog"
+      ],
+      "pricing_url": "https://parallel.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-query Web Search, Task API & Monitor webhooks",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "tavily",
+      "name": "Tavily",
+      "domain": "tavily.com",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": "tavily-ai/tavily-python",
+      "x_handles": [
+        "tavilyai"
+      ],
+      "sitemap_urls": [
+        "https://tavily.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.tavily.com/llms.txt",
+      "launch_pages": [
+        "https://blog.tavily.com"
+      ],
+      "pricing_url": "https://tavily.com/#pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Credit pay-as-you-go RAG search",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "jina",
+      "name": "Jina AI",
+      "domain": "jina.ai",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": "jina-ai/reader",
+      "x_handles": [
+        "JinaAI_"
+      ],
+      "sitemap_urls": [
+        "https://jina.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://jina.ai/llms.txt",
+      "launch_pages": [
+        "https://jina.ai/news"
+      ],
+      "pricing_url": "https://jina.ai/reader",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Free rate-limited Reader r.jina.ai + prepaid token packs",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "perplexity",
+      "name": "Perplexity API",
+      "domain": "perplexity.ai",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "perplexity_ai"
+      ],
+      "sitemap_urls": [
+        "https://docs.perplexity.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.perplexity.ai/llms.txt",
+      "launch_pages": [
+        "https://perplexity.ai/hub"
+      ],
+      "pricing_url": "https://docs.perplexity.ai/guides/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Sonar search + token metered API",
+      "known_ambitious_cards": [],
+      "x_video_examples": [],
+      "home_fallback_urls": [
+        "https://docs.perplexity.ai/"
+      ]
+    },
+    {
+      "slug": "brightdata",
+      "name": "Bright Data",
+      "domain": "brightdata.com",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": "luminati-io/brightdata-mcp",
+      "x_handles": [
+        "bright_data"
+      ],
+      "sitemap_urls": [
+        "https://brightdata.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.brightdata.com/llms.txt",
+      "launch_pages": [
+        "https://brightdata.com/blog"
+      ],
+      "pricing_url": "https://brightdata.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-GB proxy + per-record SERP/Scraper API",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "serper",
+      "name": "Serper",
+      "domain": "serper.dev",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "serper_dev"
+      ],
+      "sitemap_urls": [
+        "https://serper.dev/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://serper.dev"
+      ],
+      "pricing_url": "https://serper.dev",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Low-cost prepaid Google SERP packs ($0.30/1k)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "scrapingbee",
+      "name": "ScrapingBee",
+      "domain": "scrapingbee.com",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "scrapingbee"
+      ],
+      "sitemap_urls": [
+        "https://scrapingbee.com/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://scrapingbee.com/blog"
+      ],
+      "pricing_url": "https://scrapingbee.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Monthly credit tiers",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "browserless",
+      "name": "Browserless",
+      "domain": "browserless.io",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": "browserless/browserless",
+      "x_handles": [
+        "browserless"
+      ],
+      "sitemap_urls": [
+        "https://browserless.io/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.browserless.io/llms.txt",
+      "launch_pages": [
+        "https://browserless.io/blog"
+      ],
+      "pricing_url": "https://browserless.io/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Session concurrency + worker minutes",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "browser-use",
+      "name": "Browser Use",
+      "domain": "browser-use.com",
+      "category": "Browsers & Computer Use",
+      "yc_batch": "W25",
+      "github_repo": "browser-use/browser-use",
+      "x_handles": [
+        "browser_use"
+      ],
+      "sitemap_urls": [
+        "https://browser-use.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.browser-use.com/llms.txt",
+      "launch_pages": [
+        "https://browser-use.com/blog"
+      ],
+      "pricing_url": "https://browser-use.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS Apache/MIT + Cloud task/step pricing",
+      "known_ambitious_cards": [
+        {
+          "url": "https://browser-use.com/use-cases",
+          "title": "Browser Use End-to-End Checkout & Flight Agents",
+          "archetype": "VERTICAL_AGENT",
+          "launch_date": "2026-08-15",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Autonomous browser agent executing multi-city flight comparisons and live Home Depot pickup cart checkouts."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "browserbase",
+      "name": "Browserbase",
+      "domain": "browserbase.com",
+      "category": "Browsers & Computer Use",
+      "yc_batch": null,
+      "github_repo": "browserbase/stagehand",
+      "x_handles": [
+        "browserbasehq"
+      ],
+      "sitemap_urls": [
+        "https://browserbase.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.browserbase.com/llms.txt",
+      "launch_pages": [
+        "https://browserbase.com/blog"
+      ],
+      "pricing_url": "https://browserbase.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Browser hour + proxy GB + Stagehand OSS wedge",
+      "known_ambitious_cards": [
+        {
+          "url": "https://browserbase.com/director",
+          "title": "Director Prompt-to-Browser Workflow",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-07-01",
+          "published_cost_proof": null,
+          "interactive_playground": true,
+          "description": "Natural language browser automation recorded into deterministic Playwright scripts."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "stagehand",
+      "name": "Stagehand",
+      "domain": "stagehand.dev",
+      "category": "Browsers & Computer Use",
+      "yc_batch": null,
+      "github_repo": "browserbase/stagehand",
+      "x_handles": [
+        "browserbasehq"
+      ],
+      "sitemap_urls": [
+        "https://stagehand.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.stagehand.dev/llms.txt",
+      "launch_pages": [
+        "https://docs.stagehand.dev"
+      ],
+      "pricing_url": null,
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Open-source AI browser SDK (act/extract/observe + ActionCache)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "steel",
+      "name": "Steel",
+      "domain": "steel.dev",
+      "category": "Browsers & Computer Use",
+      "yc_batch": "S24",
+      "github_repo": "steel-dev/steel-browser",
+      "x_handles": [
+        "steel_dev"
+      ],
+      "sitemap_urls": [
+        "https://steel.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.steel.dev/llms.txt",
+      "launch_pages": [
+        "https://steel.dev/blog"
+      ],
+      "pricing_url": "https://steel.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Open-source browser sandbox + usage cloud",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "hyperbrowser",
+      "name": "Hyperbrowser",
+      "domain": "hyperbrowser.ai",
+      "category": "Browsers & Computer Use",
+      "yc_batch": null,
+      "github_repo": "hyperbrowserai/HyperAgent",
+      "x_handles": [
+        "hyperbrowser"
+      ],
+      "sitemap_urls": [
+        "https://hyperbrowser.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.hyperbrowser.ai/llms.txt",
+      "launch_pages": [
+        "https://hyperbrowser.ai/blog"
+      ],
+      "pricing_url": "https://hyperbrowser.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Session credits + HyperAgent CUA",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "skyvern",
+      "name": "Skyvern",
+      "domain": "skyvern.com",
+      "category": "Browsers & Computer Use",
+      "yc_batch": "S23",
+      "github_repo": "Skyvern-AI/skyvern",
+      "x_handles": [
+        "skyvernai"
+      ],
+      "sitemap_urls": [
+        "https://skyvern.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.skyvern.com/llms.txt",
+      "launch_pages": [
+        "https://skyvern.com/blog"
+      ],
+      "pricing_url": "https://skyvern.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS vision workflow + Cloud step pricing",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "anchorbrowser",
+      "name": "Anchor Browser",
+      "domain": "anchorbrowser.io",
+      "category": "Browsers & Computer Use",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "anchorbrowser"
+      ],
+      "sitemap_urls": [
+        "https://anchorbrowser.io/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.anchorbrowser.io/llms.txt",
+      "launch_pages": [
+        "https://anchorbrowser.io/blog"
+      ],
+      "pricing_url": "https://anchorbrowser.io/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Authenticated long-lived browser profiles",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "e2b",
+      "name": "E2B",
+      "domain": "e2b.dev",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "e2b-dev/e2b",
+      "x_handles": [
+        "e2b_dev"
+      ],
+      "sitemap_urls": [
+        "https://e2b.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://e2b.dev/docs/llms.txt",
+      "launch_pages": [
+        "https://e2b.dev/blog"
+      ],
+      "pricing_url": "https://e2b.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Firecracker vCPU/RAM per second ($100 free starter)",
+      "known_ambitious_cards": [
+        {
+          "url": "https://e2b.dev/",
+          "title": "E2B Firecracker MicroVM Agent Sandbox",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-05-01",
+          "published_cost_proof": "$100 free credits",
+          "interactive_playground": true,
+          "description": "Isolated Firecracker microVMs booting in ~150ms for autonomous code and GUI execution."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "daytona",
+      "name": "Daytona",
+      "domain": "daytona.io",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "daytonaio/daytona",
+      "x_handles": [
+        "daytonaio"
+      ],
+      "sitemap_urls": [
+        "https://daytona.io/sitemap.xml"
+      ],
+      "llms_txt_url": "https://daytona.io/docs/llms.txt",
+      "launch_pages": [
+        "https://daytona.io/blog"
+      ],
+      "pricing_url": "https://daytona.io/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-second elastic sandboxes + sub-second snapshot forks ($200 credits)",
+      "known_ambitious_cards": [
+        {
+          "url": "https://daytona.io/",
+          "title": "Daytona Sub-Second Snapshot Elastic Sandboxes",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-06-15",
+          "published_cost_proof": "$200 free credits",
+          "interactive_playground": false,
+          "description": "Stateful programmatic sandboxes with sub-second filesystem snapshot fork and clone for agent swarms."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "modal",
+      "name": "Modal",
+      "domain": "modal.com",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "modal-labs/modal-client",
+      "x_handles": [
+        "modal_labs"
+      ],
+      "sitemap_urls": [
+        "https://modal.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://modal.com/docs/llms.txt",
+      "launch_pages": [
+        "https://modal.com/blog"
+      ],
+      "pricing_url": "https://modal.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Serverless CPU/GPU per second, $0 idle",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "runloop",
+      "name": "Runloop",
+      "domain": "runloop.ai",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "runloop_ai"
+      ],
+      "sitemap_urls": [
+        "https://runloop.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.runloop.ai/llms.txt",
+      "launch_pages": [
+        "https://runloop.ai/blog"
+      ],
+      "pricing_url": "https://runloop.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Devbox snapshots & SWE eval environments",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "fal",
+      "name": "fal.ai",
+      "domain": "fal.ai",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "fal-ai/fal",
+      "x_handles": [
+        "fal"
+      ],
+      "sitemap_urls": [
+        "https://fal.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.fal.ai/llms.txt",
+      "launch_pages": [
+        "https://blog.fal.ai"
+      ],
+      "pricing_url": "https://fal.ai/pricing",
+      "rankings_url": "https://fal.ai/models",
+      "showcase_url": null,
+      "pricing_model": "Pay-per-second/output media inference (Seedance, Kling, Veo, Flux)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "replicate",
+      "name": "Replicate",
+      "domain": "replicate.com",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "replicate/cog",
+      "x_handles": [
+        "replicate"
+      ],
+      "sitemap_urls": [
+        "https://replicate.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://replicate.com/docs/llms.txt",
+      "launch_pages": [
+        "https://replicate.com/blog"
+      ],
+      "pricing_url": "https://replicate.com/pricing",
+      "rankings_url": "https://replicate.com/explore",
+      "showcase_url": null,
+      "pricing_model": "Per-second GPU / output pricing",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "openrouter",
+      "name": "OpenRouter",
+      "domain": "openrouter.ai",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "OpenRouterAI"
+      ],
+      "sitemap_urls": [
+        "https://openrouter.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://openrouter.ai/docs/llms.txt",
+      "launch_pages": [
+        "https://openrouter.ai/announcements"
+      ],
+      "pricing_url": "https://openrouter.ai/models",
+      "rankings_url": "https://openrouter.ai/rankings",
+      "showcase_url": null,
+      "pricing_model": "5% prepaid credit top-up fee, unified multi-provider LLM routing",
+      "known_ambitious_cards": [
+        {
+          "url": "https://openrouter.ai/rankings",
+          "title": "OpenRouter Live Model Token Rankings",
+          "archetype": "LIVE_ARENA_BENCH",
+          "launch_date": "2026-09-01",
+          "published_cost_proof": "5% top-up fee",
+          "interactive_playground": true,
+          "description": "Live production token volume market share leaderboard across frontier and open models."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "together",
+      "name": "Together AI",
+      "domain": "together.ai",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "togethercomputer/together-python",
+      "x_handles": [
+        "togethercompute"
+      ],
+      "sitemap_urls": [
+        "https://together.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.together.ai/llms.txt",
+      "launch_pages": [
+        "https://together.ai/blog"
+      ],
+      "pricing_url": "https://together.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-token open-weights inference + GPU clusters",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "groq",
+      "name": "Groq",
+      "domain": "groq.com",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "groq/groq-python",
+      "x_handles": [
+        "GroqInc"
+      ],
+      "sitemap_urls": [
+        "https://groq.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://console.groq.com/docs/llms.txt",
+      "launch_pages": [
+        "https://groq.com/blog"
+      ],
+      "pricing_url": "https://groq.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Ultra-low-latency LPU per-token API",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "baseten",
+      "name": "Baseten",
+      "domain": "baseten.co",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "basetenlabs/truss",
+      "x_handles": [
+        "basetenco"
+      ],
+      "sitemap_urls": [
+        "https://baseten.co/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.baseten.co/llms.txt",
+      "launch_pages": [
+        "https://baseten.co/blog"
+      ],
+      "pricing_url": "https://baseten.co/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-minute dedicated + serverless GPU inference",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "clay",
+      "name": "Clay",
+      "domain": "clay.com",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "clayhq"
+      ],
+      "sitemap_urls": [
+        "https://clay.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://clay.com/llms.txt",
+      "launch_pages": [
+        "https://clay.com/blog"
+      ],
+      "pricing_url": "https://clay.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "High-ticket seat + credit SaaS ($149-$800+/mo; BYOK gated to higher tiers)",
+      "known_ambitious_cards": [
+        {
+          "url": "https://clay.com/sculptor",
+          "title": "Claygent / Sculptor AI Research Agent",
+          "archetype": "GTM_ENRICH_POACH",
+          "launch_date": "2026-08-01",
+          "published_cost_proof": null,
+          "interactive_playground": false,
+          "description": "Agentic spreadsheet column enrichment across 75+ providers."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "apollo",
+      "name": "Apollo.io",
+      "domain": "apollo.io",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": "W16",
+      "github_repo": null,
+      "x_handles": [
+        "apollo_io"
+      ],
+      "sitemap_urls": [
+        "https://apollo.io/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://apollo.io/magazine"
+      ],
+      "pricing_url": "https://apollo.io/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-seat + annual lock-in database + AI sequence engine",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "instantly",
+      "name": "Instantly.ai",
+      "domain": "instantly.ai",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "instantlyai"
+      ],
+      "sitemap_urls": [
+        "https://instantly.ai/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://instantly.ai/blog"
+      ],
+      "pricing_url": "https://instantly.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Unlimited warmup + flat sending tier + SuperSearch credits",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "artisan",
+      "name": "Artisan AI",
+      "domain": "artisan.co",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": "W24",
+      "github_repo": null,
+      "x_handles": [
+        "GetArtisanAI"
+      ],
+      "sitemap_urls": [
+        "https://artisan.co/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://artisan.co/blog"
+      ],
+      "pricing_url": "https://artisan.co/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Enterprise AI SDR Ava annual contract",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "11x",
+      "name": "11x.ai",
+      "domain": "11x.ai",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "11x_ai"
+      ],
+      "sitemap_urls": [
+        "https://11x.ai/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://11x.ai/blog"
+      ],
+      "pricing_url": "https://11x.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Enterprise digital worker contracts (Alice / Julian)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "unify",
+      "name": "Unify GTM",
+      "domain": "unifygtm.com",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "unifygtm"
+      ],
+      "sitemap_urls": [
+        "https://unifygtm.com/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://unifygtm.com/blog"
+      ],
+      "pricing_url": "https://unifygtm.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Intent-triggered warm outbound platform",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "commonroom",
+      "name": "Common Room",
+      "domain": "commonroom.io",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "commonroom"
+      ],
+      "sitemap_urls": [
+        "https://commonroom.io/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://commonroom.io/blog"
+      ],
+      "pricing_url": "https://commonroom.io/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Person360 developer/social signal intelligence",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "crustdata",
+      "name": "Crustdata",
+      "domain": "crustdata.com",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": "F24",
+      "github_repo": null,
+      "x_handles": [
+        "crustdata"
+      ],
+      "sitemap_urls": [
+        "https://crustdata.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.crustdata.com/llms.txt",
+      "launch_pages": [
+        "https://crustdata.com/blog"
+      ],
+      "pricing_url": "https://crustdata.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Realtime B2B people/company signal APIs",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "peopledatalabs",
+      "name": "People Data Labs",
+      "domain": "peopledatalabs.com",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": null,
+      "github_repo": "peopledatalabs/peopledatalabs-python",
+      "x_handles": [
+        "peopledatalabs"
+      ],
+      "sitemap_urls": [
+        "https://peopledatalabs.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.peopledatalabs.com/llms.txt",
+      "launch_pages": [
+        "https://peopledatalabs.com/blog"
+      ],
+      "pricing_url": "https://peopledatalabs.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Credit packs + enterprise licensing for 3B+ profiles",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "hunter",
+      "name": "Hunter.io",
+      "domain": "hunter.io",
+      "category": "GTM, Enrichment & Outbound",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "EmailHunter"
+      ],
+      "sitemap_urls": [
+        "https://hunter.io/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://hunter.io/blog"
+      ],
+      "pricing_url": "https://hunter.io/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Monthly search/verification quota tiers",
+      "known_ambitious_cards": [],
+      "x_video_examples": [],
+      "home_fallback_urls": [
+        "https://hunter.io/llms.txt",
+        "https://hunter.io/pricing"
+      ]
+    },
+    {
+      "slug": "vapi",
+      "name": "Vapi",
+      "domain": "vapi.ai",
+      "category": "Voice, Video & Media",
+      "yc_batch": "W21",
+      "github_repo": "VapiAI/docs",
+      "x_handles": [
+        "Vapi_AI"
+      ],
+      "sitemap_urls": [
+        "https://vapi.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.vapi.ai/llms.txt",
+      "launch_pages": [
+        "https://vapi.ai/blog"
+      ],
+      "pricing_url": "https://vapi.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "$0.05/min platform orchestration + BYOK voice/LLM",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "retell",
+      "name": "Retell AI",
+      "domain": "retellai.com",
+      "category": "Voice, Video & Media",
+      "yc_batch": "W24",
+      "github_repo": "RetellAI/retell-python-sdk",
+      "x_handles": [
+        "retellai"
+      ],
+      "sitemap_urls": [
+        "https://retellai.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.retellai.com/llms.txt",
+      "launch_pages": [
+        "https://retellai.com/blog"
+      ],
+      "pricing_url": "https://retellai.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-minute voice agent + telephony",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "elevenlabs",
+      "name": "ElevenLabs",
+      "domain": "elevenlabs.io",
+      "category": "Voice, Video & Media",
+      "yc_batch": null,
+      "github_repo": "elevenlabs/elevenlabs-python",
+      "x_handles": [
+        "elevenlabsio"
+      ],
+      "sitemap_urls": [
+        "https://elevenlabs.io/sitemap.xml"
+      ],
+      "llms_txt_url": "https://elevenlabs.io/docs/llms.txt",
+      "launch_pages": [
+        "https://elevenlabs.io/blog"
+      ],
+      "pricing_url": "https://elevenlabs.io/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Character / minute credits for TTS, dubbing & Conversational AI",
+      "known_ambitious_cards": [
+        {
+          "url": "https://elevenlabs.io/agents",
+          "title": "ElevenLabs Conversational Voice Agents",
+          "archetype": "VERTICAL_AGENT",
+          "launch_date": "2026-07-15",
+          "published_cost_proof": "$0.08/min",
+          "interactive_playground": true,
+          "description": "Low-latency voice agent orchestration with custom turn-taking, telephony, and cloned voices."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "livekit",
+      "name": "LiveKit",
+      "domain": "livekit.io",
+      "category": "Voice, Video & Media",
+      "yc_batch": null,
+      "github_repo": "livekit/agents",
+      "x_handles": [
+        "livekit"
+      ],
+      "sitemap_urls": [
+        "https://livekit.io/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.livekit.io/llms.txt",
+      "launch_pages": [
+        "https://blog.livekit.io"
+      ],
+      "pricing_url": "https://livekit.io/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS WebRTC + Cloud agent session minutes",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "heygen",
+      "name": "HeyGen",
+      "domain": "heygen.com",
+      "category": "Voice, Video & Media",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "HeyGen_Official"
+      ],
+      "sitemap_urls": [
+        "https://heygen.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.heygen.com/llms.txt",
+      "launch_pages": [
+        "https://heygen.com/blog"
+      ],
+      "pricing_url": "https://heygen.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Creator/API avatar video credits",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "runway",
+      "name": "Runway",
+      "domain": "runwayml.com",
+      "category": "Voice, Video & Media",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "runwayml"
+      ],
+      "sitemap_urls": [
+        "https://runwayml.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.dev.runwayml.com/llms.txt",
+      "launch_pages": [
+        "https://runwayml.com/news"
+      ],
+      "pricing_url": "https://runwayml.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Credits per video second ($0.01/credit)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "cartesia",
+      "name": "Cartesia",
+      "domain": "cartesia.ai",
+      "category": "Voice, Video & Media",
+      "yc_batch": null,
+      "github_repo": "cartesia-ai/cartesia-python",
+      "x_handles": [
+        "cartesia_ai"
+      ],
+      "sitemap_urls": [
+        "https://cartesia.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.cartesia.ai/llms.txt",
+      "launch_pages": [
+        "https://cartesia.ai/blog"
+      ],
+      "pricing_url": "https://cartesia.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Sonic SSM low-latency voice character credits",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "bland",
+      "name": "Bland AI",
+      "domain": "bland.ai",
+      "category": "Voice, Video & Media",
+      "yc_batch": "S23",
+      "github_repo": null,
+      "x_handles": [
+        "blandai"
+      ],
+      "sitemap_urls": [
+        "https://bland.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.bland.ai/llms.txt",
+      "launch_pages": [
+        "https://bland.ai/blog"
+      ],
+      "pricing_url": "https://bland.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-minute automated phone calls ($0.09/min)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "agentmail",
+      "name": "AgentMail",
+      "domain": "agentmail.to",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": "S24",
+      "github_repo": "agentmail-to/agentmail-python",
+      "x_handles": [
+        "agentmail_to"
+      ],
+      "sitemap_urls": [
+        "https://agentmail.to/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.agentmail.to/llms.txt",
+      "launch_pages": [
+        "https://agentmail.to/blog"
+      ],
+      "pricing_url": "https://agentmail.to/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Inbox & email API built specifically for autonomous agents",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "resend",
+      "name": "Resend",
+      "domain": "resend.com",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": "W23",
+      "github_repo": "resend/resend-python",
+      "x_handles": [
+        "resend"
+      ],
+      "sitemap_urls": [
+        "https://resend.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://resend.com/docs/llms.txt",
+      "launch_pages": [
+        "https://resend.com/blog"
+      ],
+      "pricing_url": "https://resend.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Developer-first transactional email free tier + volume",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "stripe",
+      "name": "Stripe Agent Toolkit",
+      "domain": "stripe.com",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": "S09",
+      "github_repo": "stripe/agent-toolkit",
+      "x_handles": [
+        "stripe"
+      ],
+      "sitemap_urls": [
+        "https://docs.stripe.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.stripe.com/llms.txt",
+      "launch_pages": [
+        "https://stripe.com/blog"
+      ],
+      "pricing_url": "https://stripe.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "2.9%+$0.30 cards + metered usage billing for AI tokens",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "crossmint",
+      "name": "Crossmint GOAT",
+      "domain": "crossmint.com",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": null,
+      "github_repo": "goat-sdk/goat",
+      "x_handles": [
+        "crossmint"
+      ],
+      "sitemap_urls": [
+        "https://crossmint.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.crossmint.com/llms.txt",
+      "launch_pages": [
+        "https://blog.crossmint.com"
+      ],
+      "pricing_url": "https://crossmint.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Agent wallets, x402 stablecoin checkout & World AgentKit",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "coinbase-cdp",
+      "name": "Coinbase AgentKit & x402",
+      "domain": "coinbase.com",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": "S12",
+      "github_repo": "coinbase/x402",
+      "x_handles": [
+        "CoinbaseDev"
+      ],
+      "sitemap_urls": [
+        "https://docs.cdp.coinbase.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.cdp.coinbase.com/llms.txt",
+      "launch_pages": [
+        "https://coinbase.com/blog"
+      ],
+      "pricing_url": "https://x402.org",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Open HTTP 402 Base USDC agent-to-agent settlement standard",
+      "known_ambitious_cards": [
+        {
+          "url": "https://www.x402.org/",
+          "title": "x402 Open HTTP 402 Machine Payment Protocol",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-05-01",
+          "published_cost_proof": "$0.001 USDC instant",
+          "interactive_playground": false,
+          "description": "Native HTTP 402 status code settlement turning any API endpoint into instant Base USDC autonomous billing."
+        }
+      ],
+      "x_video_examples": [],
+      "home_fallback_urls": [
+        "https://docs.cdp.coinbase.com/",
+        "https://x402.org/"
+      ]
+    },
+    {
+      "slug": "clerk",
+      "name": "Clerk",
+      "domain": "clerk.com",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": null,
+      "github_repo": "clerk/javascript",
+      "x_handles": [
+        "ClerkDev"
+      ],
+      "sitemap_urls": [
+        "https://clerk.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://clerk.com/docs/llms.txt",
+      "launch_pages": [
+        "https://clerk.com/blog"
+      ],
+      "pricing_url": "https://clerk.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Free 10k MAU + per-MAU & M2M auth tokens",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "workos",
+      "name": "WorkOS",
+      "domain": "workos.com",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": null,
+      "github_repo": "workos/workos-python",
+      "x_handles": [
+        "WorkOS"
+      ],
+      "sitemap_urls": [
+        "https://workos.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://workos.com/docs/llms.txt",
+      "launch_pages": [
+        "https://workos.com/blog"
+      ],
+      "pricing_url": "https://workos.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Free AuthKit up to 1M MAU + enterprise SSO/RBAC/MCP AuthKit",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "unkey",
+      "name": "Unkey",
+      "domain": "unkey.com",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": null,
+      "github_repo": "unkeyed/unkey",
+      "x_handles": [
+        "unkeydev"
+      ],
+      "sitemap_urls": [
+        "https://unkey.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://unkey.com/docs/llms.txt",
+      "launch_pages": [
+        "https://unkey.com/blog"
+      ],
+      "pricing_url": "https://unkey.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Edge API key verification, rate limiting & usage metering",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "polar",
+      "name": "Polar.sh",
+      "domain": "polar.sh",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": null,
+      "github_repo": "polarsource/polar",
+      "x_handles": [
+        "polar_sh"
+      ],
+      "sitemap_urls": [
+        "https://polar.sh/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.polar.sh/llms.txt",
+      "launch_pages": [
+        "https://polar.sh/blog"
+      ],
+      "pricing_url": "https://polar.sh",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "4%+$0.40 MoR for AI/dev SaaS + LLM token ingestion metering",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "cursor",
+      "name": "Cursor",
+      "domain": "cursor.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "cursor_ai"
+      ],
+      "sitemap_urls": [
+        "https://cursor.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.cursor.com/llms.txt",
+      "launch_pages": [
+        "https://cursor.com/blog"
+      ],
+      "pricing_url": "https://cursor.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "$20-$200/mo + cloud background agents",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "lovable",
+      "name": "Lovable",
+      "domain": "lovable.dev",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "lovablelabs/gpt-engineer",
+      "x_handles": [
+        "lovable_dev"
+      ],
+      "sitemap_urls": [
+        "https://lovable.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.lovable.dev/llms.txt",
+      "launch_pages": [
+        "https://lovable.dev/blog"
+      ],
+      "pricing_url": "https://lovable.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Subscription credit tiers for prompt-to-full-stack SaaS",
+      "known_ambitious_cards": [
+        {
+          "url": "https://lovable.dev/",
+          "title": "Lovable Full-Stack Prompt-to-SaaS Builder",
+          "archetype": "VIRAL_MEDIA_CLONE",
+          "launch_date": "2026-08-01",
+          "published_cost_proof": "$20/mo starter",
+          "interactive_playground": true,
+          "description": "Natural language prompt compiles full-stack React + Supabase + Stripe applications end-to-end."
+        }
+      ],
+      "x_video_examples": [],
+      "home_fallback_urls": [
+        "https://docs.lovable.dev/"
+      ]
+    },
+    {
+      "slug": "bolt",
+      "name": "Bolt.new",
+      "domain": "bolt.new",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "stackblitz/bolt.new",
+      "x_handles": [
+        "boltdotnew"
+      ],
+      "sitemap_urls": [
+        "https://bolt.new/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://blog.stackblitz.com"
+      ],
+      "pricing_url": "https://bolt.new/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "WebContainers browser IDE + token tiers",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "v0",
+      "name": "v0 by Vercel",
+      "domain": "v0.app",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "vercel/ai",
+      "x_handles": [
+        "v0"
+      ],
+      "sitemap_urls": [
+        "https://v0.app/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://vercel.com/blog"
+      ],
+      "pricing_url": "https://v0.app/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-credit UI/app generation + 1-click Vercel deploy",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "cognition",
+      "name": "Cognition (Devin)",
+      "domain": "cognition.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "cognition_labs"
+      ],
+      "sitemap_urls": [
+        "https://cognition.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.devin.ai/llms.txt",
+      "launch_pages": [
+        "https://cognition.ai/blog"
+      ],
+      "pricing_url": "https://devin.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "ACU pay-as-you-go autonomous software engineering sessions",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "harvey",
+      "name": "Harvey AI",
+      "domain": "harvey.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "harvey_ai"
+      ],
+      "sitemap_urls": [
+        "https://harvey.ai/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://harvey.ai/blog"
+      ],
+      "pricing_url": null,
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Enterprise annual legal workflow platform",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "dust",
+      "name": "Dust.tt",
+      "domain": "dust.tt",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "dust-tt/dust",
+      "x_handles": [
+        "dust4ai"
+      ],
+      "sitemap_urls": [
+        "https://dust.tt/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.dust.tt/llms.txt",
+      "launch_pages": [
+        "https://blog.dust.tt"
+      ],
+      "pricing_url": "https://dust.tt/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-seat company knowledge & custom agent builder",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "lindy",
+      "name": "Lindy",
+      "domain": "lindy.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "lindy_ai"
+      ],
+      "sitemap_urls": [
+        "https://lindy.ai/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://lindy.ai/blog"
+      ],
+      "pricing_url": "https://lindy.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Credits for personal/business inbox, phone & CRM agents",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "gumloop",
+      "name": "Gumloop",
+      "domain": "gumloop.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "W24",
+      "github_repo": null,
+      "x_handles": [
+        "gumloop_ai"
+      ],
+      "sitemap_urls": [
+        "https://gumloop.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.gumloop.com/llms.txt",
+      "launch_pages": [
+        "https://gumloop.com/blog"
+      ],
+      "pricing_url": "https://gumloop.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Visual AI automation canvas credits",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "relevance",
+      "name": "Relevance AI",
+      "domain": "relevanceai.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "RelevanceAI/relevanceai-sdk",
+      "x_handles": [
+        "RelevanceAI_"
+      ],
+      "sitemap_urls": [
+        "https://relevanceai.com/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://relevanceai.com/blog"
+      ],
+      "pricing_url": "https://relevanceai.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "AI workforce multi-agent builder credits",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "n8n",
+      "name": "n8n",
+      "domain": "n8n.io",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "n8n-io/n8n",
+      "x_handles": [
+        "n8n_io"
+      ],
+      "sitemap_urls": [
+        "https://n8n.io/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.n8n.io/llms.txt",
+      "launch_pages": [
+        "https://blog.n8n.io"
+      ],
+      "pricing_url": "https://n8n.io/pricing",
+      "rankings_url": "https://n8n.io/workflows",
+      "showcase_url": null,
+      "pricing_model": "Fair-code self-host + execution-based cloud workflows",
+      "known_ambitious_cards": [
+        {
+          "url": "https://n8n.io/workflows",
+          "title": "n8n AI Agent Workflow & MCP Trigger Templates",
+          "archetype": "VERTICAL_AGENT",
+          "launch_date": "2026-07-01",
+          "published_cost_proof": "Free OSS",
+          "interactive_playground": false,
+          "description": "Community library of multi-step autonomous agent workflows exposing any graph as an MCP server."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "activepieces",
+      "name": "Activepieces",
+      "domain": "activepieces.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "S22",
+      "github_repo": "activepieces/activepieces",
+      "x_handles": [
+        "activepieces"
+      ],
+      "sitemap_urls": [
+        "https://activepieces.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://activepieces.com/docs/llms.txt",
+      "launch_pages": [
+        "https://activepieces.com/blog"
+      ],
+      "pricing_url": "https://activepieces.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "MIT OSS automation + MCP piece registry",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "llamaindex",
+      "name": "LlamaIndex (LlamaCloud)",
+      "domain": "llamaindex.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "run-llama/llama_index",
+      "x_handles": [
+        "llama_index"
+      ],
+      "sitemap_urls": [
+        "https://llamaindex.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.llamaindex.ai/llms.txt",
+      "launch_pages": [
+        "https://llamaindex.ai/blog"
+      ],
+      "pricing_url": "https://cloud.llamaindex.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-page LlamaParse + extraction agent credits",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "mastra",
+      "name": "Mastra",
+      "domain": "mastra.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "W25",
+      "github_repo": "mastra-ai/mastra",
+      "x_handles": [
+        "mastra_ai"
+      ],
+      "sitemap_urls": [
+        "https://mastra.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://mastra.ai/llms.txt",
+      "launch_pages": [
+        "https://mastra.ai/blog"
+      ],
+      "pricing_url": "https://mastra.ai/cloud",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "TypeScript OSS agent framework + managed cloud",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "crewai",
+      "name": "CrewAI",
+      "domain": "crewai.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "crewAIInc/crewAI",
+      "x_handles": [
+        "crewAIInc"
+      ],
+      "sitemap_urls": [
+        "https://crewai.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.crewai.com/llms.txt",
+      "launch_pages": [
+        "https://blog.crewai.com"
+      ],
+      "pricing_url": "https://crewai.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS MIT multi-agent orchestration + enterprise AMP",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "mem0",
+      "name": "Mem0",
+      "domain": "mem0.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "S24",
+      "github_repo": "mem0ai/mem0",
+      "x_handles": [
+        "mem0ai"
+      ],
+      "sitemap_urls": [
+        "https://mem0.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.mem0.ai/llms.txt",
+      "launch_pages": [
+        "https://mem0.ai/blog"
+      ],
+      "pricing_url": "https://mem0.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS memory layer + retrieval credits",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "posthog",
+      "name": "PostHog",
+      "domain": "posthog.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "W20",
+      "github_repo": "PostHog/posthog",
+      "x_handles": [
+        "posthog"
+      ],
+      "sitemap_urls": [
+        "https://posthog.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://posthog.com/llms.txt",
+      "launch_pages": [
+        "https://posthog.com/blog"
+      ],
+      "pricing_url": "https://posthog.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Usage-based product analytics, session replay & LLM observability",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "supabase",
+      "name": "Supabase",
+      "domain": "supabase.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "S20",
+      "github_repo": "supabase/supabase",
+      "x_handles": [
+        "supabase"
+      ],
+      "sitemap_urls": [
+        "https://supabase.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://supabase.com/llms.txt",
+      "launch_pages": [
+        "https://supabase.com/blog"
+      ],
+      "pricing_url": "https://supabase.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Free + $25/mo Postgres/Auth/Vector backend of choice for AI apps",
+      "known_ambitious_cards": [
+        {
+          "url": "https://supabase.com/features",
+          "title": "Supabase AI Branching, Vector & MCP Server",
+          "archetype": "WRITE_RAIL_INFRA",
+          "launch_date": "2026-06-01",
+          "published_cost_proof": "$0 free tier",
+          "interactive_playground": false,
+          "description": "Instant Postgres branches, pgvector embeddings, and native MCP server for coding agents."
+        }
+      ],
+      "x_video_examples": []
+    },
+    {
+      "slug": "langfuse",
+      "name": "Langfuse",
+      "domain": "langfuse.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "W23",
+      "github_repo": "langfuse/langfuse",
+      "x_handles": [
+        "langfuse"
+      ],
+      "sitemap_urls": [
+        "https://langfuse.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://langfuse.com/llms.txt",
+      "launch_pages": [
+        "https://langfuse.com/blog",
+        "https://langfuse.com/changelog"
+      ],
+      "pricing_url": "https://langfuse.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "MIT OSS LLM tracing, evals & prompt versioning + metered cloud",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "trigger",
+      "name": "Trigger.dev",
+      "domain": "trigger.dev",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "W23",
+      "github_repo": "triggerdotdev/trigger.dev",
+      "x_handles": [
+        "triggerdotdev"
+      ],
+      "sitemap_urls": [
+        "https://trigger.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://trigger.dev/docs/llms.txt",
+      "launch_pages": [
+        "https://trigger.dev/blog"
+      ],
+      "pricing_url": "https://trigger.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Durable long-running AI agent compute & queues",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "inngest",
+      "name": "Inngest",
+      "domain": "inngest.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "inngest/inngest",
+      "x_handles": [
+        "inngest"
+      ],
+      "sitemap_urls": [
+        "https://inngest.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://inngest.com/docs/llms.txt",
+      "launch_pages": [
+        "https://inngest.com/blog"
+      ],
+      "pricing_url": "https://inngest.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Step-executed AI workflow orchestration (AgentKit)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "cloudflare-agents",
+      "name": "Cloudflare Agents & Workers",
+      "domain": "developers.cloudflare.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "cloudflare/agents",
+      "x_handles": [
+        "CloudflareDev"
+      ],
+      "sitemap_urls": [
+        "https://developers.cloudflare.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://developers.cloudflare.com/llms.txt",
+      "launch_pages": [
+        "https://blog.cloudflare.com"
+      ],
+      "pricing_url": "https://workers.cloudflare.com",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Durable Object Agents + remote MCP hosting + Zero-egress R2",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "mintmcp",
+      "name": "Mintive (MintMCP)",
+      "domain": "mintive.com",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": "W25",
+      "github_repo": null,
+      "x_handles": [
+        "mintmcp"
+      ],
+      "sitemap_urls": [
+        "https://www.mintive.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://www.mintive.com/llms.txt",
+      "launch_pages": [
+        "https://www.mintive.com/blog"
+      ],
+      "pricing_url": "https://www.mintive.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Hosted Virtual MCP Gateway, SOC2 audit logs & OAuth per tool",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "context7",
+      "name": "Context7",
+      "domain": "context7.com",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": "upstash/context7",
+      "x_handles": [
+        "context7ai",
+        "upstash"
+      ],
+      "sitemap_urls": [
+        "https://context7.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://context7.com/llms.txt",
+      "launch_pages": [
+        "https://context7.com/"
+      ],
+      "pricing_url": "https://context7.com/plans",
+      "rankings_url": "https://context7.com/",
+      "showcase_url": null,
+      "pricing_model": "Free OSS MCP + metered team doc-index API",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "metorial",
+      "name": "Metorial",
+      "domain": "metorial.com",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": "S25",
+      "github_repo": "metorial/metorial-node",
+      "x_handles": [
+        "metorialhq"
+      ],
+      "sitemap_urls": [
+        "https://metorial.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://metorial.com/llms.txt",
+      "launch_pages": [
+        "https://metorial.com/blog"
+      ],
+      "pricing_url": "https://metorial.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Serverless MCP runtime & 600+ verified tool catalog",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "klavis",
+      "name": "Klavis AI",
+      "domain": "klavis.ai",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": "S25",
+      "github_repo": "Klavis-AI/klavis",
+      "x_handles": [
+        "Klavis_AI"
+      ],
+      "sitemap_urls": [
+        "https://www.klavis.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://www.klavis.ai/llms.txt",
+      "launch_pages": [
+        "https://www.klavis.ai/blog"
+      ],
+      "pricing_url": "https://www.klavis.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Open-source MCP integration servers & Strata router",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "dedalus",
+      "name": "Dedalus Labs",
+      "domain": "dedaluslabs.ai",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": "S25",
+      "github_repo": null,
+      "x_handles": [
+        "dedaluslabs"
+      ],
+      "sitemap_urls": [
+        "https://www.dedaluslabs.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://www.dedaluslabs.ai/llms.txt",
+      "launch_pages": [
+        "https://www.dedaluslabs.ai/blog"
+      ],
+      "pricing_url": "https://www.dedaluslabs.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Agent SDK + hosted MCP marketplace & billing",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "mcp-use",
+      "name": "Manufact (mcp-use)",
+      "domain": "manufact.com",
+      "category": "Marketplaces & Gateways",
+      "yc_batch": "S25",
+      "github_repo": "mcp-use/mcp-use",
+      "x_handles": [
+        "mcp_use"
+      ],
+      "sitemap_urls": [
+        "https://manufact.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://manufact.com/llms.txt",
+      "launch_pages": [
+        "https://manufact.com/blog"
+      ],
+      "pricing_url": "https://manufact.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS MCP client/server SDK + cloud runtime",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "valyu",
+      "name": "Valyu",
+      "domain": "valyu.ai",
+      "category": "Web, Search & Grounding",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "valyu_ai"
+      ],
+      "sitemap_urls": [
+        "https://www.valyu.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://www.valyu.ai/llms.txt",
+      "launch_pages": [
+        "https://www.valyu.ai/blog"
+      ],
+      "pricing_url": "https://www.valyu.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Pay-per-search Context & Academic/Finance RAG API",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "nevermined",
+      "name": "Nevermined",
+      "domain": "nevermined.ai",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": null,
+      "github_repo": "nevermined-io/payments-py",
+      "x_handles": [
+        "Nevermined_io"
+      ],
+      "sitemap_urls": [
+        "https://nevermined.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://nevermined.ai/llms.txt",
+      "launch_pages": [
+        "https://nevermined.ai/blog"
+      ],
+      "pricing_url": "https://nevermined.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Agent-to-agent x402 metered payments & credit settlements",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "kernel",
+      "name": "Kernel",
+      "domain": "kernel.sh",
+      "category": "Browsers & Computer Use",
+      "yc_batch": "S25",
+      "github_repo": "onkernel/kernel-images",
+      "x_handles": [
+        "onkernel"
+      ],
+      "sitemap_urls": [
+        "https://www.kernel.sh/sitemap.xml"
+      ],
+      "llms_txt_url": "https://www.kernel.sh/llms.txt",
+      "launch_pages": [
+        "https://www.kernel.sh/blog"
+      ],
+      "pricing_url": "https://www.kernel.sh/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Sub-second standby browsers-as-a-service billed per active ms",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "orgo",
+      "name": "Orgo",
+      "domain": "orgo.ai",
+      "category": "Browsers & Computer Use",
+      "yc_batch": "S25",
+      "github_repo": null,
+      "x_handles": [
+        "orgo_ai"
+      ],
+      "sitemap_urls": [
+        "https://www.orgo.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://www.orgo.ai/llms.txt",
+      "launch_pages": [
+        "https://www.orgo.ai/blog"
+      ],
+      "pricing_url": "https://www.orgo.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Instant cloud Linux/desktop VMs for computer-use agents",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "scrapybara",
+      "name": "Scrapybara",
+      "domain": "scrapybara.com",
+      "category": "Browsers & Computer Use",
+      "yc_batch": "W25",
+      "github_repo": "scrapybara/scrapybara-python",
+      "x_handles": [
+        "scrapybara"
+      ],
+      "sitemap_urls": [
+        "https://scrapybara.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.scrapybara.com/llms.txt",
+      "launch_pages": [
+        "https://scrapybara.com/blog"
+      ],
+      "pricing_url": "https://scrapybara.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Per-hour virtual desktop + browser instances for AI agents",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "magnitude",
+      "name": "Magnitude",
+      "domain": "magnitude.dev",
+      "category": "Browsers & Computer Use",
+      "yc_batch": "S25",
+      "github_repo": "magnitudedev/magnitude",
+      "x_handles": [
+        "magnitudedev"
+      ],
+      "sitemap_urls": [
+        "https://magnitude.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://magnitude.dev/llms.txt",
+      "launch_pages": [
+        "https://magnitude.dev/blog"
+      ],
+      "pricing_url": "https://magnitude.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Open-source vision-first AI browser automation & QA agent",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "neon",
+      "name": "Neon",
+      "domain": "neon.com",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "neondatabase/neon",
+      "x_handles": [
+        "neondatabase"
+      ],
+      "sitemap_urls": [
+        "https://neon.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://neon.com/docs/llms.txt",
+      "launch_pages": [
+        "https://neon.com/blog"
+      ],
+      "pricing_url": "https://neon.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Serverless instant-branching Postgres billed per CU-hour",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "upstash",
+      "name": "Upstash",
+      "domain": "upstash.com",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "upstash/upstash-redis",
+      "x_handles": [
+        "upstash"
+      ],
+      "sitemap_urls": [
+        "https://upstash.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://upstash.com/docs/llms.txt",
+      "launch_pages": [
+        "https://upstash.com/blog"
+      ],
+      "pricing_url": "https://upstash.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Pay-per-request serverless Redis, Vector & QStash",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "morph",
+      "name": "Morph",
+      "domain": "morph.so",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "morphcloud"
+      ],
+      "sitemap_urls": [
+        "https://www.morph.so/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://www.morph.so/"
+      ],
+      "pricing_url": "https://www.morph.so/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Instant snapshot Infinibranch VMs + 4,500 tok/s Fast-Apply API",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "letta",
+      "name": "Letta (MemGPT)",
+      "domain": "letta.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "letta-ai/letta",
+      "x_handles": [
+        "Letta_AI"
+      ],
+      "sitemap_urls": [
+        "https://www.letta.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.letta.com/llms.txt",
+      "launch_pages": [
+        "https://www.letta.com/blog"
+      ],
+      "pricing_url": "https://www.letta.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS stateful agent server + managed Letta Cloud",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "zep",
+      "name": "Zep",
+      "domain": "getzep.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "getzep/graphiti",
+      "x_handles": [
+        "zep_ai"
+      ],
+      "sitemap_urls": [
+        "https://www.getzep.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://help.getzep.com/llms.txt",
+      "launch_pages": [
+        "https://blog.getzep.com"
+      ],
+      "pricing_url": "https://www.getzep.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Temporal knowledge graph memory API + Graphiti OSS",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "supermemory",
+      "name": "Supermemory",
+      "domain": "supermemory.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "supermemoryai/supermemory",
+      "x_handles": [
+        "supermemoryai"
+      ],
+      "sitemap_urls": [
+        "https://supermemory.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://supermemory.ai/docs/llms.txt",
+      "launch_pages": [
+        "https://supermemory.ai/blog"
+      ],
+      "pricing_url": "https://supermemory.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Universal Agent Memory API & MCP server credits",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "braintrust",
+      "name": "Braintrust",
+      "domain": "braintrust.dev",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "braintrustdata/braintrust-sdk",
+      "x_handles": [
+        "braintrust"
+      ],
+      "sitemap_urls": [
+        "https://www.braintrust.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://www.braintrust.dev/docs/llms.txt",
+      "launch_pages": [
+        "https://www.braintrust.dev/blog"
+      ],
+      "pricing_url": "https://www.braintrust.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "AI evals, prompt playground & Loop optimization tiers",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "helicone",
+      "name": "Helicone",
+      "domain": "helicone.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "W23",
+      "github_repo": "Helicone/helicone",
+      "x_handles": [
+        "helicone_ai"
+      ],
+      "sitemap_urls": [
+        "https://www.helicone.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.helicone.ai/llms.txt",
+      "launch_pages": [
+        "https://www.helicone.ai/blog"
+      ],
+      "pricing_url": "https://www.helicone.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "1-line proxy AI gateway & observability usage tiers",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "portkey",
+      "name": "Portkey",
+      "domain": "portkey.ai",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": "Portkey-AI/gateway",
+      "x_handles": [
+        "PortkeyAI"
+      ],
+      "sitemap_urls": [
+        "https://portkey.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://portkey.ai/docs/llms.txt",
+      "launch_pages": [
+        "https://portkey.ai/blog"
+      ],
+      "pricing_url": "https://portkey.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "OSS AI gateway routing 250+ LLMs + enterprise guardrails",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "pydantic-ai",
+      "name": "Pydantic AI",
+      "domain": "pydantic.dev",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": "pydantic/pydantic-ai",
+      "x_handles": [
+        "pydantic"
+      ],
+      "sitemap_urls": [
+        "https://pydantic.dev/sitemap.xml"
+      ],
+      "llms_txt_url": "https://ai.pydantic.dev/llms.txt",
+      "launch_pages": [
+        "https://pydantic.dev/articles"
+      ],
+      "pricing_url": "https://pydantic.dev/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "MIT OSS typed agent framework + Logfire observability",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "replit",
+      "name": "Replit Agent",
+      "domain": "replit.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "W18",
+      "github_repo": null,
+      "x_handles": [
+        "Replit"
+      ],
+      "sitemap_urls": [
+        "https://replit.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.replit.com/llms.txt",
+      "launch_pages": [
+        "https://blog.replit.com"
+      ],
+      "pricing_url": "https://replit.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Core subscription + usage-based Replit Agent checkpoints",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "coderabbit",
+      "name": "CodeRabbit",
+      "domain": "coderabbit.ai",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "coderabbitai"
+      ],
+      "sitemap_urls": [
+        "https://www.coderabbit.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.coderabbit.ai/llms.txt",
+      "launch_pages": [
+        "https://www.coderabbit.ai/blog"
+      ],
+      "pricing_url": "https://www.coderabbit.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Free OSS + $12-$24/seat autonomous PR review agent",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "greptile",
+      "name": "Greptile",
+      "domain": "greptile.com",
+      "category": "Coding, Workflows & Vertical",
+      "yc_batch": "W24",
+      "github_repo": null,
+      "x_handles": [
+        "greptile"
+      ],
+      "sitemap_urls": [
+        "https://www.greptile.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://www.greptile.com/docs/llms.txt",
+      "launch_pages": [
+        "https://www.greptile.com/blog"
+      ],
+      "pricing_url": "https://www.greptile.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Full-codebase graph PR review & query API ($30/dev)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "decagon",
+      "name": "Decagon",
+      "domain": "decagon.ai",
+      "category": "Voice, Video & Media",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "decagon_ai"
+      ],
+      "sitemap_urls": [
+        "https://decagon.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://decagon.ai/llms.txt",
+      "launch_pages": [
+        "https://decagon.ai/blog"
+      ],
+      "pricing_url": null,
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Outcome-based per-resolved-conversation enterprise support AI",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "sierra",
+      "name": "Sierra",
+      "domain": "sierra.ai",
+      "category": "Voice, Video & Media",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "sierra_ai"
+      ],
+      "sitemap_urls": [
+        "https://sierra.ai/sitemap.xml"
+      ],
+      "llms_txt_url": null,
+      "launch_pages": [
+        "https://sierra.ai/blog"
+      ],
+      "pricing_url": null,
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Outcome-based enterprise AI customer experience agent",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "deepgram",
+      "name": "Deepgram",
+      "domain": "deepgram.com",
+      "category": "Voice, Video & Media",
+      "yc_batch": "W16",
+      "github_repo": "deepgram/deepgram-python-sdk",
+      "x_handles": [
+        "deepgramai"
+      ],
+      "sitemap_urls": [
+        "https://deepgram.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://developers.deepgram.com/llms.txt",
+      "launch_pages": [
+        "https://deepgram.com/learn"
+      ],
+      "pricing_url": "https://deepgram.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Pay-as-you-go Nova-3 STT/TTS & Voice Agent API ($0.0043/min+)",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "stytch",
+      "name": "Stytch",
+      "domain": "stytch.com",
+      "category": "Mail, Payments & Auth",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "stytchauth"
+      ],
+      "sitemap_urls": [
+        "https://stytch.com/sitemap.xml"
+      ],
+      "llms_txt_url": "https://stytch.com/docs/llms.txt",
+      "launch_pages": [
+        "https://stytch.com/blog"
+      ],
+      "pricing_url": "https://stytch.com/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Connected Apps OAuth + MCP authentication & fraud detection",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    },
+    {
+      "slug": "fireworks",
+      "name": "Fireworks AI",
+      "domain": "fireworks.ai",
+      "category": "Sandboxes, Compute & Inference",
+      "yc_batch": null,
+      "github_repo": null,
+      "x_handles": [
+        "FireworksAI_HQ"
+      ],
+      "sitemap_urls": [
+        "https://fireworks.ai/sitemap.xml"
+      ],
+      "llms_txt_url": "https://docs.fireworks.ai/llms.txt",
+      "launch_pages": [
+        "https://fireworks.ai/blog"
+      ],
+      "pricing_url": "https://fireworks.ai/pricing",
+      "rankings_url": null,
+      "showcase_url": null,
+      "pricing_model": "Serverless FP8/FP4 ultra-fast per-token & tool-call inference",
+      "known_ambitious_cards": [],
+      "x_video_examples": []
+    }
   ]
 }

@@ -1,4 +1,4 @@
-"""Unified 5-mode query engine: leaderboard | launches | dissect | x_videos | diff_feed."""
+"""Unified 5-mode query engine v1.5: leaderboard | launches | dissect | x_videos | diff_feed."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from _ag_store import GenomeStore
 VALID_MODES = ("leaderboard", "launches", "dissect", "x_videos", "diff_feed")
 LIST_PRICE_MICROS = 50_000
 ARCHIVE_TTL_SEC = 86_400
+CACHE_SCHEMA_VERSION = "v1.5"
 
 
 def _make_billing(*, verified: bool, cache_hit: bool, price_micros: int = LIST_PRICE_MICROS, reason: str = "") -> dict[str, Any]:
@@ -95,7 +96,11 @@ def query_genome(payload: dict[str, Any], db_path: str | Path, *, price_micros: 
     limit = max(1, min(100, int(req.get("limit") or 20)))
     now_epoch = int(time.time())
     use_cache = bool(req.get("use_cache", True)) and not bool(req.get("refresh", False)) and mode != "diff_feed"
-    cache_key = sha256_obj({"mode": mode, **{k: v for k, v in req.items() if k not in ("use_cache", "refresh")}})
+    cache_key = sha256_obj({
+        "v": CACHE_SCHEMA_VERSION,
+        "mode": mode,
+        **{k: v for k, v in req.items() if k not in ("use_cache", "refresh")},
+    })
 
     with GenomeStore(db_path) as store:
         stats = store.count_stats()
@@ -148,13 +153,25 @@ def query_genome(payload: dict[str, Any], db_path: str | Path, *, price_micros: 
                     params.extend([p_q, p_q])
                 if req.get("interactive_only"):
                     clauses.append("l.interactive_playground = 1")
+                min_tier = str(req.get("min_tier") or "").strip().upper()
+                if min_tier == "S":
+                    clauses.append("l.ambition_tier = 'S'")
+                elif min_tier == "A":
+                    clauses.append("l.ambition_tier IN ('S', 'A')")
+                sort_mode = str(req.get("sort") or "ambition").strip().lower()
+                order_sql = (
+                    "ORDER BY COALESCE(l.launch_date, '1970-01-01') DESC, l.ambition_score DESC LIMIT ?"
+                    if sort_mode == "recent"
+                    else "ORDER BY l.ambition_score DESC, COALESCE(l.launch_date, '1970-01-01') DESC, l.last_seen_at DESC LIMIT ?"
+                )
                 sql = (
                     "SELECT l.platform_slug, p.name AS platform_name, p.domain AS platform_domain, "
                     "l.url, l.title, l.h1, l.description, l.archetype, l.launch_date, "
-                    "l.published_cost_proof, l.interactive_playground, l.media_x_links_json, l.verification_status "
+                    "l.published_cost_proof, l.interactive_playground, l.media_x_links_json, "
+                    "l.verification_status, l.ambition_score, l.ambition_tier, "
+                    "l.causal_formula, l.legacy_cost_displaced "
                     "FROM launches l JOIN platforms p ON l.platform_slug = p.slug "
-                    f"WHERE {' AND '.join(clauses)} "
-                    "ORDER BY COALESCE(l.launch_date, '1970-01-01') DESC, l.last_seen_at DESC LIMIT ?"
+                    f"WHERE {' AND '.join(clauses)} {order_sql}"
                 )
                 params.append(limit)
                 rows = []
@@ -162,8 +179,18 @@ def query_genome(payload: dict[str, Any], db_path: str | Path, *, price_micros: 
                     item = dict(r)
                     item["interactive_playground"] = bool(item["interactive_playground"])
                     item["media_x_links"] = json.loads(item.pop("media_x_links_json") or "[]")
+                    item["ambition_score"] = int(item.get("ambition_score") or 50)
                     rows.append(item)
-                data = {"count": len(rows), "launches": rows}
+                tier_rows = store._conn.execute(
+                    "SELECT ambition_tier, COUNT(*) AS cnt FROM launches GROUP BY ambition_tier"
+                ).fetchall()
+                tier_counts = {str(tr["ambition_tier"] or "B"): int(tr["cnt"]) for tr in tier_rows}
+                data = {
+                    "schema_version": CACHE_SCHEMA_VERSION,
+                    "count": len(rows),
+                    "ambition_tier_counts": tier_counts,
+                    "launches": rows,
+                }
 
             elif mode == "x_videos":
                 clauses = ["1=1"]
@@ -194,7 +221,6 @@ def query_genome(payload: dict[str, Any], db_path: str | Path, *, price_micros: 
                 if not target:
                     raise ValueError("Missing required 'target' (platform slug, domain, or public https URL)")
 
-                # First check indexed DB by slug or domain unless explicit refresh
                 row = store._conn.execute(
                     "SELECT snapshot_json FROM platforms WHERE lower(slug) = ? OR lower(domain) = ?",
                     (target.lower(), target.lower().replace("https://", "").replace("http://", "").split("/", 1)[0]),

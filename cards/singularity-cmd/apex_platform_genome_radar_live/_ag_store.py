@@ -51,6 +51,10 @@ CREATE TABLE IF NOT EXISTS launches (
     interactive_playground INTEGER DEFAULT 0,
     media_x_links_json TEXT NOT NULL DEFAULT '[]',
     verification_status TEXT NOT NULL DEFAULT 'seeded',
+    ambition_score INTEGER DEFAULT 50,
+    ambition_tier TEXT DEFAULT 'B',
+    causal_formula TEXT,
+    legacy_cost_displaced TEXT,
     first_seen_at TEXT NOT NULL,
     last_seen_at TEXT NOT NULL,
     PRIMARY KEY (platform_slug, url)
@@ -87,6 +91,8 @@ CREATE TABLE IF NOT EXISTS archive_cache (
     expires_at_epoch INTEGER NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS idx_launches_score ON launches(ambition_score DESC);
+CREATE INDEX IF NOT EXISTS idx_launches_tier ON launches(ambition_tier);
 CREATE INDEX IF NOT EXISTS idx_launches_date ON launches(launch_date DESC);
 CREATE INDEX IF NOT EXISTS idx_launches_arch ON launches(archetype);
 CREATE INDEX IF NOT EXISTS idx_diff_type ON diff_events(event_type);
@@ -102,6 +108,19 @@ class GenomeStore:
         self._conn = sqlite3.connect(str(self.db_path), timeout=10.0)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA_SQL)
+        self._ensure_launch_columns()
+
+    def _ensure_launch_columns(self) -> None:
+        cols = {str(r[1]) for r in self._conn.execute("PRAGMA table_info(launches)").fetchall()}
+        migrations = (
+            ("ambition_score", "INTEGER DEFAULT 50"),
+            ("ambition_tier", "TEXT DEFAULT 'B'"),
+            ("causal_formula", "TEXT"),
+            ("legacy_cost_displaced", "TEXT"),
+        )
+        for col, ddl in migrations:
+            if col not in cols:
+                self._conn.execute(f"ALTER TABLE launches ADD COLUMN {col} {ddl}")
 
     def close(self) -> None:
         if self._conn is not None:
@@ -235,6 +254,10 @@ class GenomeStore:
         interactive_playground: bool,
         media_x_links: list[str],
         verification_status: str,
+        ambition_score: int = 50,
+        ambition_tier: str = "B",
+        causal_formula: str | None = None,
+        legacy_cost_displaced: str | None = None,
         now_iso: str | None = None,
     ) -> bool:
         """Insert or update launch; return True iff newly discovered."""
@@ -253,8 +276,10 @@ class GenomeStore:
                 INSERT INTO launches (
                     platform_slug, url, title, h1, description, archetype,
                     launch_date, published_cost_proof, interactive_playground,
-                    media_x_links_json, verification_status, first_seen_at, last_seen_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    media_x_links_json, verification_status, ambition_score,
+                    ambition_tier, causal_formula, legacy_cost_displaced,
+                    first_seen_at, last_seen_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(platform_slug, url) DO UPDATE SET
                     title=CASE WHEN length(excluded.title) > 0 THEN excluded.title ELSE launches.title END,
                     h1=COALESCE(excluded.h1, launches.h1),
@@ -265,12 +290,17 @@ class GenomeStore:
                     interactive_playground=MAX(launches.interactive_playground, excluded.interactive_playground),
                     media_x_links_json=CASE WHEN length(excluded.media_x_links_json) > 2 THEN excluded.media_x_links_json ELSE launches.media_x_links_json END,
                     verification_status=excluded.verification_status,
+                    ambition_score=excluded.ambition_score,
+                    ambition_tier=excluded.ambition_tier,
+                    causal_formula=COALESCE(excluded.causal_formula, launches.causal_formula),
+                    legacy_cost_displaced=COALESCE(excluded.legacy_cost_displaced, launches.legacy_cost_displaced),
                     last_seen_at=excluded.last_seen_at
                 """,
                 (
                     platform_slug, url, title, h1, description, archetype,
                     launch_date, published_cost_proof, 1 if interactive_playground else 0,
-                    media_json, verification_status, first_seen, now,
+                    media_json, verification_status, int(ambition_score), ambition_tier,
+                    causal_formula, legacy_cost_displaced, first_seen, now,
                 ),
             )
             if is_new:
@@ -281,6 +311,8 @@ class GenomeStore:
                     {
                         "title": title,
                         "archetype": archetype,
+                        "ambition_score": int(ambition_score),
+                        "ambition_tier": ambition_tier,
                         "url": url,
                         "published_cost_proof": published_cost_proof,
                         "interactive_playground": interactive_playground,
@@ -306,7 +338,8 @@ class GenomeStore:
         now_iso: str | None = None,
     ) -> bool:
         now = now_iso or utc_now_iso()
-        vid_id = sha256_text(f"{platform_slug}|{post_url}")[:24]
+        dedup_key = f"{platform_slug}|{cta_url or post_url}"
+        vid_id = sha256_text(dedup_key)[:24]
         self._begin()
         try:
             existing = self._conn.execute(
@@ -320,6 +353,7 @@ class GenomeStore:
                     visual_format, cta_url, discovered_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
+                    post_url=excluded.post_url,
                     title=excluded.title,
                     hook_3s=COALESCE(excluded.hook_3s, x_video_patterns.hook_3s),
                     proof_mechanic=COALESCE(excluded.proof_mechanic, x_video_patterns.proof_mechanic),
@@ -397,12 +431,16 @@ class GenomeStore:
         p_tot = self._conn.execute("SELECT COUNT(*) FROM platforms").fetchone()[0]
         p_live = self._conn.execute("SELECT COUNT(*) FROM platforms WHERE http_status BETWEEN 200 AND 399").fetchone()[0]
         l_tot = self._conn.execute("SELECT COUNT(*) FROM launches").fetchone()[0]
+        s_tot = self._conn.execute("SELECT COUNT(*) FROM launches WHERE ambition_tier = 'S'").fetchone()[0]
+        a_tot = self._conn.execute("SELECT COUNT(*) FROM launches WHERE ambition_tier = 'A'").fetchone()[0]
         x_tot = self._conn.execute("SELECT COUNT(*) FROM x_video_patterns").fetchone()[0]
         d_max = self._conn.execute("SELECT COALESCE(MAX(cursor_id), 0) FROM diff_events").fetchone()[0]
         return {
             "platforms_total": int(p_tot),
             "platforms_live_http": int(p_live),
             "ambitious_launches_total": int(l_tot),
+            "s_tier_launches": int(s_tot),
+            "a_tier_launches": int(a_tot),
             "x_video_patterns_total": int(x_tot),
             "latest_cursor": int(d_max),
         }
@@ -419,7 +457,7 @@ class GenomeStore:
         for r in self._conn.execute(
             "SELECT l.*, p.name AS platform_name, p.domain AS platform_domain "
             "FROM launches l JOIN platforms p ON l.platform_slug = p.slug "
-            "ORDER BY COALESCE(l.launch_date, '1970-01-01') DESC, l.last_seen_at DESC"
+            "ORDER BY l.ambition_score DESC, COALESCE(l.launch_date, '1970-01-01') DESC, l.last_seen_at DESC"
         ).fetchall():
             launches.append({
                 "platform_slug": r["platform_slug"],
@@ -435,6 +473,10 @@ class GenomeStore:
                 "interactive_playground": bool(r["interactive_playground"]),
                 "media_x_links": json.loads(r["media_x_links_json"]),
                 "verification_status": r["verification_status"],
+                "ambition_score": int(r["ambition_score"] or 50),
+                "ambition_tier": str(r["ambition_tier"] or "B"),
+                "causal_formula": r["causal_formula"],
+                "legacy_cost_displaced": r["legacy_cost_displaced"],
             })
         x_videos = [
             dict(r) for r in self._conn.execute(
