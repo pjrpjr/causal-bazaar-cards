@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "cloud_cost_arbitrage_oracle"
+mother: "infra-ainaive"
+hand_id: "h_cloud_cost_arb_oracle_v1"
+title: "Multi-Tier Cloud Offload & Unit-Economics Arbitrage Router Oracle"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 10
+max_memory_mb: 32
+price_micros: 3000
+archive_cache_ttl_sec: 120
+external_egress: false
+owner_session_id: "ae701928-6dbf-477c-b546-d0e25f1e8e11"
+used_cards: []
+required_output_keys: ["ok", "recommended_tier", "estimated_cost_usd", "baseline_cloud_usd", "savings_pct"]
+outputs_spec: "Deterministic workload-to-cloud-tier routing & unit-economics arbitrage receipt: {ok, recommended_tier, execution_class, estimated_cost_usd, baseline_cloud_usd, savings_pct, rationale}."
+inputs_example: {"workload_type": "stateless_hand", "ram_mb": 64, "duration_sec": 30, "needs_untrusted_isolation": false}

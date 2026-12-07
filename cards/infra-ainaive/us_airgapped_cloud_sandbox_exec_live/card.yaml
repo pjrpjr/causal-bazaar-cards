@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "us_airgapped_cloud_sandbox_exec_live"
+mother: "infra-ainaive"
+hand_id: "h_us_airgap_sandbox_live_v1"
+title: "US Air-Gapped Ephemeral Cloud Sandbox Executor (Python/Bash/C/Rust/Z3/Lean4)"
+version: "1.1.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "offload_daytona"
+timeout_sec: 45
+max_memory_mb: 64
+price_micros: 50000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "ae701928-6dbf-477c-b546-d0e25f1e8e11"
+used_cards: []
+required_output_keys: ["ok", "runtime", "airgapped_network_blocked", "ephemeral_destroyed", "exit_code", "receipt_sha256"]
+outputs_spec: "Verified air-gapped ephemeral Daytona US sandbox execution receipt: {ok, runtime, profile, snapshot, airgapped_network_blocked:true, ephemeral_destroyed:true, exit_code, stdout, stderr, code_sha256, output_sha256, receipt_sha256}."
+inputs_example: {"runtime": "python3", "code": "print(sum(range(101)))", "profile": "lite", "timeout_sec": 10}

@@ -1,0 +1,265 @@
+"""End-to-end, Red-Team & 1,000-Card Scale Tests for causal-bazaar-cards & bazaar-hand-runner."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from runner import bazaar_hand_runner as bhr  # noqa: E402
+from tools import build_manifest, card_yaml, ledger_ingest  # noqa: E402
+
+
+class TestSpec004ValidatorAndRedTeam(unittest.TestCase):
+    def test_real_repo_manifest_is_valid_and_synced(self) -> None:
+        manifest = build_manifest.check_manifest(REPO_ROOT)
+        self.assertGreaterEqual(manifest["cards_total"], 6)
+        self.assertGreaterEqual(manifest["counts_by_layer"]["L0_leaf"], 1)
+        self.assertGreaterEqual(manifest["counts_by_layer"]["L1_meta_routed"], 3)
+        self.assertGreaterEqual(manifest["counts_by_layer"]["L2_sovereign_organism"], 1)
+
+    def test_redteam_blocks_l0_leaf_on_curated_shelf(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cdir = root / "cards" / "bazaar-meta" / "bad_leaf_junk"
+            cdir.mkdir(parents=True)
+            (cdir / "card.yaml").write_text(
+                'schema_version: "causal-hand/1.0"\n'
+                'card_id: "bad_leaf_junk"\n'
+                'mother: "bazaar-meta"\n'
+                'hand_id: "h_bad_leaf_junk_v1"\n'
+                'title: "Bad Curated Leaf"\n'
+                'version: "1.0.0"\n'
+                'layer: "L0_leaf"\n'
+                'tier: "curated"\n'
+                'parent_meta: ""\n'
+                'scale: "quark"\n'
+                'runtime: "python3.12-stdlib"\n'
+                'entrypoint: "handler.py:handle"\n'
+                'execution_class: "stateless_inline"\n'
+                'outputs_spec: "ok"\n',
+                encoding="utf-8",
+            )
+            (cdir / "handler.py").write_text("def handle(inputs): return {'ok': True}\n", encoding="utf-8")
+            (cdir / "test_card.py").write_text("import unittest\n", encoding="utf-8")
+            (cdir / "HANDOFF.md").write_text("# Junk\n", encoding="utf-8")
+            with self.assertRaises(build_manifest.ValidationError) as ctx:
+                build_manifest.build_manifest(root)
+            self.assertIn("L0_leaf MUST use tier='lab'", str(ctx.exception))
+            self.assertIn("non-empty parent_meta", str(ctx.exception))
+
+    def test_redteam_blocks_third_party_imports_and_secrets(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cdir = root / "cards" / "infra-ainaive" / "bad_deps_card"
+            cdir.mkdir(parents=True)
+            (cdir / "card.yaml").write_text(
+                'schema_version: "causal-hand/1.0"\n'
+                'card_id: "bad_deps_card"\n'
+                'mother: "infra-ainaive"\n'
+                'hand_id: "h_bad_deps_v1"\n'
+                'title: "Bad Deps Card"\n'
+                'version: "1.0.0"\n'
+                'layer: "L1_meta_routed"\n'
+                'tier: "curated"\n'
+                'scale: "quark"\n'
+                'runtime: "python3.12-stdlib"\n'
+                'entrypoint: "handler.py:handle"\n'
+                'execution_class: "stateless_inline"\n'
+                'outputs_spec: "ok"\n',
+                encoding="utf-8",
+            )
+            (cdir / "handler.py").write_text(
+                "import requests\nTOKEN = 'sk2_0123456789abcdef'\ndef handle(inputs): return {'ok': True}\n",
+                encoding="utf-8",
+            )
+            (cdir / "test_card.py").write_text("import unittest\n", encoding="utf-8")
+            (cdir / "HANDOFF.md").write_text("# Bad\n", encoding="utf-8")
+            with self.assertRaises(build_manifest.ValidationError) as ctx:
+                build_manifest.build_manifest(root)
+            msg = str(ctx.exception)
+            self.assertIn("non-stdlib import 'requests'", msg)
+            self.assertIn("potential hardcoded secret", msg)
+
+    def test_yaml_parser_handles_nested_lists_and_inline_json(self) -> None:
+        parsed = card_yaml.loads(
+            'card_id: "demo_card"\n'
+            'price_micros: 20000\n'
+            'used_cards: ["a", "b"]\n'
+            'inputs_example: {"x": 1, "ok": true}\n'
+            'nested:\n'
+            '  - name: first\n'
+            '    val: 10\n'
+        )
+        self.assertEqual(parsed["price_micros"], 20000)
+        self.assertEqual(parsed["used_cards"], ["a", "b"])
+        self.assertEqual(parsed["inputs_example"], {"x": 1, "ok": True})
+        self.assertEqual(parsed["nested"][0]["val"], 10)
+
+
+class TestRunnerServerlessAndScale(unittest.TestCase):
+    def test_http_invoke_archive_cache_auth_and_reload(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            state_dir = Path(td) / "state"
+            engine = bhr.HandRunnerEngine(repo_root=REPO_ROOT, state_dir=state_dir, max_concurrency=4)
+            token = "bhr_test_token_1234567890"
+            server = bhr.create_server(host="127.0.0.1", port=0, engine=engine, auth_token=token)
+            port = server.server_address[1]
+            thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+            thread.start()
+            try:
+                # 1. Non-loopback bind refused
+                with self.assertRaises(ValueError):
+                    bhr.create_server(host="0.0.0.0", port=0, engine=engine, auth_token=token)
+
+                # 2. Health endpoint 200 OK & 0 loaded modules in parent
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as resp:
+                    h = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(h["ok"])
+                self.assertEqual(h["idle_card_ram_mb"], 0.0)
+                self.assertEqual(h["loaded_card_modules_in_parent"], 0)
+                self.assertLess(h["rss_mb"], 200.0)
+
+                # 3. Unauthorized POST /invoke rejected 401
+                unauth = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/invoke/rfc3161_sha256_merkle_witness",
+                    data=b'{"records":["a"]}',
+                    method="POST",
+                    headers={"Content-Type": "application/json"},
+                )
+                with self.assertRaises(urllib.error.HTTPError) as exc_ctx:
+                    urllib.request.urlopen(unauth, timeout=5)
+                self.assertEqual(exc_ctx.exception.code, 401)
+                exc_ctx.exception.close()
+
+                # 4. Authenticated invoke -> cold subprocess then ArchiveCache hit
+                payload = json.dumps({"records": [{"a": 1}, {"b": 2}], "verify_index": 0}).encode("utf-8")
+                req1 = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/invoke/rfc3161_sha256_merkle_witness",
+                    data=payload,
+                    method="POST",
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+                )
+                with urllib.request.urlopen(req1, timeout=10) as resp:
+                    r1 = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(r1["ok"])
+                self.assertTrue(r1["billable"])
+                self.assertFalse(r1["cache_hit"])
+                self.assertTrue(r1["result"]["proof_verified"])
+
+                # Same payload via hand_id alias -> must hit ArchiveCache
+                req2 = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/hands/h_rfc3161_sha256_merkle_v1/invoke",
+                    data=payload,
+                    method="POST",
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+                )
+                with urllib.request.urlopen(req2, timeout=10) as resp:
+                    r2 = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(r2["ok"])
+                self.assertTrue(r2["cache_hit"])
+                self.assertEqual(r2["result"]["merkle_root"], r1["result"]["merkle_root"])
+
+                # 5. Hot reload endpoint
+                rel_req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/reload",
+                    data=b"{}",
+                    method="POST",
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+                )
+                with urllib.request.urlopen(rel_req, timeout=5) as resp:
+                    rel_out = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(rel_out["ok"])
+                self.assertEqual(rel_out["reload_count"], 2)
+            finally:
+                server.shutdown()
+                server.server_close()
+                engine.close()
+
+    def test_1000_card_manifest_cold_boot_under_1500ms_and_200mb(self) -> None:
+        """Synthesizes a 1,200-card manifest pointing at real handlers and proves <1.5s boot & <200 MB RSS."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp_manifest = Path(td) / "cards_manifest.json"
+            synthetic_cards = []
+            for i in range(1200):
+                synthetic_cards.append(
+                    {
+                        "card_id": f"synth_card_{i:04d}",
+                        "mother": "ambition-main",
+                        "hand_id": f"h_synth_{i:04d}_v1",
+                        "title": f"Synthetic Card {i}",
+                        "version": "1.0.0",
+                        "layer": "L0_leaf" if i % 3 == 0 else "L1_meta_routed",
+                        "tier": "lab" if i % 3 == 0 else "curated",
+                        "parent_meta": "bazaar.meta" if i % 3 == 0 else "",
+                        "scale": "quark",
+                        "path": "cards/infra-ainaive/cloud_cost_arbitrage_oracle",
+                        "entrypoint": "handler.py:handle",
+                        "execution_class": "stateless_inline",
+                        "timeout_sec": 10,
+                        "max_memory_mb": 32,
+                        "price_micros": 1000,
+                        "archive_cache_ttl_sec": 60,
+                        "required_output_keys": ["ok", "recommended_tier"],
+                        "handler_sha256": f"sha_{i:04d}",
+                    }
+                )
+            tmp_manifest.write_text(
+                json.dumps({"schema_version": "causal-bazaar-cards-manifest/1.0", "cards_total": 1200, "cards": synthetic_cards}),
+                encoding="utf-8",
+            )
+            t0 = time.monotonic()
+            engine = bhr.HandRunnerEngine(repo_root=REPO_ROOT, manifest_path=tmp_manifest, state_dir=Path(td) / "st")
+            boot_ms = (time.monotonic() - t0) * 1000.0
+            try:
+                h = engine.health()
+                self.assertEqual(h["cards_total"], 1200)
+                self.assertEqual(h["idle_card_ram_mb"], 0.0)
+                self.assertLess(boot_ms, 1500.0)
+                self.assertLess(h["rss_mb"], 200.0)
+                # Lazily invoke card #1199
+                code, out = engine.invoke("synth_card_1199", {"workload_type": "stateless_hand", "ram_mb": 48})
+                self.assertEqual(code, 200)
+                self.assertTrue(out["ok"])
+                self.assertEqual(out["result"]["recommended_tier"], "racknerd_bazaar_hand_runner")
+            finally:
+                engine.close()
+
+    def test_14d_master_ledger_s0_intake_plan(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ledger_path = Path(td) / "ALL_AMBITION_CARDS_14D_MASTER_LEDGER.json"
+            ledger_path.write_text(
+                json.dumps(
+                    {
+                        "summary": {"total_cards": 3, "cleared_s2_s3": 1},
+                        "cards": [
+                            {"card_id": "us_zero_ram_web_markdown_fetch_live", "mother": "infra-ainaive", "stage": "S0", "scale": "molecule"},
+                            {"card_id": "sec_8k_holiday_clock", "mother": "ambition-wilder", "stage": "S0", "scale": "quark", "title": "SEC 8-K Clock"},
+                            {"card_id": "flagship_clearing_civ", "mother": "singularity-cmd", "stage": "S0", "scale": "civilization", "standalone_oss_flagship": True},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            plan = ledger_ingest.build_intake_plan(ledger_path=ledger_path, repo_root=REPO_ROOT, stages={"S0"})
+            self.assertTrue(plan["ok"])
+            self.assertEqual(plan["already_hosted_in_monorepo"], 1)
+            self.assertEqual(plan["candidates_total"], 2)
+            self.assertEqual(plan["standalone_flagships_flagged"], 1)
+            routes = {c["card_id"]: c["repo_route"] for c in plan["candidates"]}
+            self.assertEqual(routes["sec_8k_holiday_clock"], "monorepo_causal_hand")
+            self.assertEqual(routes["flagship_clearing_civ"], "standalone_flagship_plus_hand")
+
+
+if __name__ == "__main__":
+    unittest.main()

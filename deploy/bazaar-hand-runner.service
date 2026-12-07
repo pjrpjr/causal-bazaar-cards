@@ -1,0 +1,23 @@
+[Unit]
+Description=Causal Bazaar Zero-Idle-RAM Multi-Card Serverless Runner (SPEC-004, <200MB RAM)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+WorkingDirectory=/root/ainaive-work/bazaar-hand-runner/repo
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=NO_PROXY=localhost,127.0.0.1,::1,.local
+ExecStart=/usr/bin/python3.12 /root/ainaive-work/bazaar-hand-runner/repo/runner/bazaar_hand_runner.py --repo-root /root/ainaive-work/bazaar-hand-runner/repo --state-dir /root/ainaive-work/bazaar-hand-runner/state --token-file /root/ainaive-work/bazaar-hand-runner/state/.runner_auth_token --host 127.0.0.1 --port 18890 --max-concurrency 8
+Restart=always
+RestartSec=1
+TimeoutStartSec=10
+TimeoutStopSec=5
+MemoryHigh=160M
+MemoryMax=192M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

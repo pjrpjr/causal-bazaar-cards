@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "eu_nis2_24h_sla_witness"
+mother: "ambition-wilder"
+hand_id: "h_eu_nis2_24h_sla_witness_v1"
+title: "EU NIS2 (EU) 2022/2555 Art. 23 24h/72h/1-Month CSIRT SLA & Art. 21 Gap Witness"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 150000
+archive_cache_ttl_sec: 0
+external_egress: false
+owner_session_id: "e16ee45e-c70d-4063-9682-09e58d4db4df"
+used_cards: ["rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "early_warning_deadline_utc", "incident_notification_deadline_utc", "final_report_deadline_utc", "dossier_sha256"]
+outputs_spec: "Statutorily grounded EU NIS2 Art. 23 incident reporting schedule, Art. 21 readiness score, breach flags, and canonical SHA-256 compliance dossier hash."
+inputs_example: {"entity_name": "Acme Cloud GmbH", "entity_class": "essential", "detected_at_utc": "2026-12-07T10:00:00Z", "art21_controls_present": ["risk_analysis", "incident_handling", "business_continuity"]}

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+.runner_auth_token
+.daytona_api_key
+.edge_seat_key
+.DS_Store
+.venv/
+*.log
