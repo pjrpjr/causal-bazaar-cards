@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 41,
+  "cards_total": 45,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 27,
+    "L1_meta_routed": 31,
     "L2_sovereign_organism": 8
   },
   "counts_by_tier": {
-    "curated": 35,
+    "curated": 39,
     "lab": 6
   },
   "counts_by_mother": {
-    "ambition-expansion": 14,
-    "ambition-main": 5,
+    "ambition-expansion": 16,
+    "ambition-main": 7,
     "ambition-wilder": 4,
     "bazaar-meta": 6,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 39
+    "stateless_inline": 43
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -54,6 +54,7 @@
     "h_m04_stateful_anyworker_v1": "m04_stateful_anyworker",
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
     "h_pd001_gleif_lei_graph_live_v1": "gleif_iso17442_lei_graph_quark_live",
+    "h_pd004_llm_probe_v1": "llm_endpoint_latency_ratelimit_probe_quark",
     "h_pd006_openapi_graphql_mealy_v1": "openapi_graphql_mealy_testbench_quark",
     "h_pd015_sec_ats_trigger_v1": "sec_form_d_funding_and_ats_trigger_quark",
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
@@ -62,12 +63,15 @@
     "h_sov_savings_x402_v1": "verifiable_savings_x402_invoice_molecule",
     "h_us_airgap_sandbox_live_v1": "us_airgapped_cloud_sandbox_exec_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
+    "h_uspto_ptab_ipr_invalidity_v1": "uspto_ptab_ipr_invalidity_quark",
     "hand_pd002_sec_8k_item105_v1": "sec_edgar_8k_item105_witness_quark",
+    "hand_pd007_sqlite_pg_migration_v1": "sqlite_postgres_topological_migration_molecule",
+    "hand_pd010_fda_piv_litigation_v1": "fda_505b2_paragraph_iv_litigation_molecule",
     "hand_pd012_mcp_x402_wrapper_v1": "mcp_x402_paid_gateway_wrapper",
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "d974aec6b831254849ee5db6881b839d72433bf3c83109223dfb004bf9fcbd0d",
+  "manifest_sha256": "0e2f4c7d5938f4c1683435237d20708e31598ca67d4fb50bd93a22faf9ca4f78",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -574,6 +578,49 @@
       "handler_sha256": "13ab530838ed8e8eaaea40f7d7156f1469592e6d7863db3cf22efb241ed6e798"
     },
     {
+      "card_id": "fda_505b2_paragraph_iv_litigation_molecule",
+      "mother": "ambition-expansion",
+      "hand_id": "hand_pd010_fda_piv_litigation_v1",
+      "title": "FDA 505(b)(2) Exclusivity, Paragraph IV & Hatch-Waxman Litigation Witness (Ed25519 + RFC 3161)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "patent-fda-breakout-organism",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/fda_505b2_paragraph_iv_litigation_molecule",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 96,
+      "price_micros": 30000,
+      "archive_cache_ttl_sec": 21600,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "78f632a8-7cc2-4511-b441-5ceb593183d7",
+      "required_output_keys": [
+        "ok",
+        "appl_no",
+        "drug_name",
+        "piv_certifications",
+        "exclusivity_blocks",
+        "hatch_waxman_dockets",
+        "entry_clearance_verdict",
+        "archive_cache",
+        "witness"
+      ],
+      "outputs_spec": "Verified FDA 505(b)(2) exclusivity, Paragraph IV certification & Hatch-Waxman federal litigation witness: {ok, appl_no, appl_type, drug_name, active_ingredient, applicant, reference_date, orange_book_summary, piv_certifications, exclusivity_blocks, hatch_waxman_dockets, entry_clearance_verdict (CLEAR|GATED|LITIGATED), verdict_rationale, sources, composed_nodes, archive_cache, billing, witness: {sha256, ed25519, tsa}}. Pricing: $0.0300/call (30000 micros) live 100%; $0.0030/call (3000 micros, 90% ArchiveCache repeat discount) preserving immutable witness; fail-closed $0 on invalid input, zero match across sources, upstream 5xx, or witness failure.",
+      "inputs_example": {
+        "appl_no": "022549",
+        "patent_id": "US8387612B2",
+        "drug_name": "ADASUVE"
+      },
+      "card_yaml_sha256": "b341b684037b80b66911465bd6937bfe4a8143702d1a136735f695a44208bff1",
+      "handler_sha256": "7d013c81314055435a1fcfb1908c9adddbfc199e1d78507eb330d2b4372db71a"
+    },
+    {
       "card_id": "mcp_x402_paid_gateway_wrapper",
       "mother": "ambition-expansion",
       "hand_id": "hand_pd012_mcp_x402_wrapper_v1",
@@ -732,6 +779,82 @@
       "handler_sha256": "71a59a0a0097261783e80b99ef8745bb0dbe86db371f50f909783e755fe3613a"
     },
     {
+      "card_id": "sqlite_postgres_topological_migration_molecule",
+      "mother": "ambition-expansion",
+      "hand_id": "hand_pd007_sqlite_pg_migration_v1",
+      "title": "Zero-Loss SQLite-WAL <-> Postgres Topological FK Migration & SHA-256 Round-Trip Verifier (PD-007)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "fork-any-industry",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/sqlite_postgres_topological_migration_molecule",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 96,
+      "price_micros": 15000,
+      "archive_cache_ttl_sec": 21600,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "c6acbb94-c031-4df4-b44e-db7144501401",
+      "required_output_keys": [
+        "ok",
+        "topological_order",
+        "migrated_rows_count",
+        "formula_triggers_neutralized",
+        "exported_artifacts",
+        "pg_ddl_and_copy_sql",
+        "roundtrip_sha256",
+        "zero_loss_verified",
+        "rfc3161_tsr"
+      ],
+      "outputs_spec": "Verified Zero-Loss SQLite-WAL <-> Postgres topological FK migration & SHA-256 round-trip proof (PD-007): {ok, topological_order, migrated_rows_count, per_table_row_counts, formula_triggers_neutralized, formula_neutralization_report, exported_artifacts, pg_ddl_and_copy_sql, source_canonical_sha256, roundtrip_sha256, table_digests, conservation_proof, zero_loss_verified, rfc3161_tsr, archive_cache, billing}. Pricing: $0.0150/call (15000 micros) live, $0.0015/call (1500 micros, 90% ArchiveCache repeat discount) with immutable original roundtrip_sha256 & RFC 3161 DER TSR. Fail-closed ($0 buyer charge, never cached) on empty schema, FK cycles (Tarjan SCC), orphan FK table/column/row, SQL identifier/type injection, constraint violations, conservation mismatch, or unverified TSA.",
+      "inputs_example": {
+        "schema_dag": {
+          "orgs": {
+            "columns": {
+              "id": "INTEGER PRIMARY KEY",
+              "name": "TEXT NOT NULL"
+            }
+          },
+          "users": {
+            "columns": {
+              "id": "INTEGER PRIMARY KEY",
+              "org_id": "INTEGER NOT NULL",
+              "bio": "TEXT"
+            },
+            "foreign_keys": [
+              {
+                "column": "org_id",
+                "ref_table": "orgs",
+                "ref_column": "id"
+              }
+            ]
+          }
+        },
+        "source_rows": {
+          "users": [
+            {
+              "id": 10,
+              "org_id": 1,
+              "bio": "=SUM(1,2)"
+            }
+          ],
+          "orgs": [
+            {
+              "id": 1,
+              "name": "Acme"
+            }
+          ]
+        },
+        "format": "both"
+      },
+      "card_yaml_sha256": "9f5ee7c6b8f1fc8f82f914a43e124f6f25110a9e57ae8f3edbf0cdccfd993f30",
+      "handler_sha256": "b7864a985ed2b89bad97f93b5f1a765b676bb6baca5984c7352d669c6a1b816e"
+    },
+    {
       "card_id": "commoncrawl_tranco_authority_quark",
       "mother": "ambition-main",
       "hand_id": "h_90c_cc_tranco_authority_v1",
@@ -821,6 +944,55 @@
       },
       "card_yaml_sha256": "26e43ece38445ce7c78620996f08c71c826a06c6bbdfdf54c6f4f31ef275df29",
       "handler_sha256": "7d0bac2581f33b6f8edd205ea5cefaad4898a966a2405882a9a950927fb356bf"
+    },
+    {
+      "card_id": "llm_endpoint_latency_ratelimit_probe_quark",
+      "mother": "ambition-main",
+      "hand_id": "h_pd004_llm_probe_v1",
+      "title": "Multi-Provider LLM Real-Time Latency, TLS/TTFB & Rate-Limit Probe Quark (PD-004)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/llm_endpoint_latency_ratelimit_probe_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 96,
+      "price_micros": 5000,
+      "archive_cache_ttl_sec": 0,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "a0f2d562-cd2c-4fa8-80d3-7976c699d630",
+      "required_output_keys": [
+        "ok",
+        "measured_at_utc",
+        "probes",
+        "fastest_healthy_provider",
+        "cache_hit",
+        "archive_cache_discount_pct",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Verified real-time multi-provider LLM availability, DNS/TCP/TLS/TTFB/first-byte TTFT latency (p50/p95), and rate-limit header witness across OpenRouter, OpenAI, Anthropic, Groq, Together, DeepSeek, Fireworks, and Google AI: {ok, schema_version, card_id, hand_id, measured_at_utc, cached_at_utc, cache_hit, cache_age_sec, cache_ttl_sec, archive_cache_discount_pct, providers_requested, probes:[{provider, endpoint, ip_address, http_status, dns_ms, tcp_ms, tls_ms, tls_version, tls_cipher, ttfb_ms, first_body_byte_ms, ttft_ms, ttft_mode, total_ms, rate_limit_remaining, rate_limit_headers, retry_after, cf_ray, origin_server_timing_ms, rate_limited, waf_blocked, healthy, health_reason}], healthy_count, unhealthy_count, rate_limited_providers, fastest_healthy_provider, fastest_healthy_ttfb_ms, latency_summary, model_checks, evidence_sha256, rfc3161_tsr?, ed25519_witness?, paid_micros, billing}. Pricing: $0.0050/call (5000 micros) cold live probe / $0.0005/call (500 micros, 90% short-TTL 30s-60s ArchiveCache repeat) / $0 fail-closed on unknown/SSRF provider or total probe failure.",
+      "inputs_example": {
+        "providers": [
+          "openrouter",
+          "openai",
+          "anthropic",
+          "groq",
+          "together",
+          "deepseek",
+          "fireworks",
+          "google_ai"
+        ],
+        "timeout_sec": 6.0
+      },
+      "card_yaml_sha256": "a78e8d1687f21a424e8fcd8cfe8e5a7f95ed510bd24a7a5e8ad75900756363f5",
+      "handler_sha256": "9ca04eef6807a3897c8796d72580639a47283a72fb0768250dc65c98b2c0d38a"
     },
     {
       "card_id": "multi_tsa_rfc3161_failover_molecule",
@@ -947,6 +1119,50 @@
       },
       "card_yaml_sha256": "4e0bbf46ef9998b0ae4b90ffc9077d966b4befe756a6771b2dfc0f6fbc0ed1d6",
       "handler_sha256": "59fad9037064c0eae20a13dc0e00ab2eae803c4cb18b8c321c2157a789b3adfd"
+    },
+    {
+      "card_id": "uspto_ptab_ipr_invalidity_quark",
+      "mother": "ambition-main",
+      "hand_id": "h_uspto_ptab_ipr_invalidity_v1",
+      "title": "USPTO PTAB/IPR Post-Grant Invalidity & Prior-Art Search Quark (PD-009)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "patent-fda-breakout-organism",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/uspto_ptab_ipr_invalidity_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 96,
+      "price_micros": 40000,
+      "archive_cache_ttl_sec": 0,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule",
+        "us_zero_ram_web_markdown_fetch_live"
+      ],
+      "owner_session_id": "c4c78023-b5fc-431b-a6a2-60086b9f2908",
+      "required_output_keys": [
+        "ok",
+        "patent_number",
+        "ptab_trials_count",
+        "trials",
+        "invalidity_risk_tier",
+        "asserted_prior_art",
+        "cache_hit",
+        "archive_cache_discount_pct",
+        "evidence_sha256",
+        "witness"
+      ],
+      "outputs_spec": "Verified dual-source USPTO PTAB (IPR/PGR/CBM/DER) & Google Patents + PQAI prior-art invalidity dossier: {ok, card_id, patent_number, numeric_patent_number, patent_meta, ptab_trials_count, trials, invalidity_risk_tier, invalidity_risk_score, invalidity_risk_rationale, asserted_prior_art, prior_art_summary, sources, cache_hit, archive_cache_ttl_days, archive_cache_discount_pct, cached_at_utc, evidence_sha256, witness: {ed25519, tsa}, used_cards_receipts, paid_micros}. Pricing: $0.0400/call (40000 micros) cold live query / $0.0040/call (4000 micros, 90% discount, 10% repeat rate) within 7d SQLite WAL ArchiveCache / $0.0000 fail-closed on invalid US patent format, non-existent patent, or unverified TSA.",
+      "inputs_example": {
+        "patent_number": "US8387612B2",
+        "include_prior_art": true
+      },
+      "card_yaml_sha256": "e9cf11dd93d7acb104f15a8d7e55ed3dc061321ac5f9c5b23532db57dabd398c",
+      "handler_sha256": "2bbdb6f0fd16314d1b83f7e8e8a4ec2b5799b70c9d939855499d9bc764848332"
     },
     {
       "card_id": "bazaar_seo_geo_dominator_live",

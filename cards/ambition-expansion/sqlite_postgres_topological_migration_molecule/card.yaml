@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "sqlite_postgres_topological_migration_molecule"
+mother: "ambition-expansion"
+hand_id: "hand_pd007_sqlite_pg_migration_v1"
+title: "Zero-Loss SQLite-WAL <-> Postgres Topological FK Migration & SHA-256 Round-Trip Verifier (PD-007)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "fork-any-industry"
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 96
+price_micros: 15000
+archive_cache_ttl_sec: 21600
+external_egress: true
+owner_session_id: "c6acbb94-c031-4df4-b44e-db7144501401"
+used_cards: []
+required_output_keys: ["ok", "topological_order", "migrated_rows_count", "formula_triggers_neutralized", "exported_artifacts", "pg_ddl_and_copy_sql", "roundtrip_sha256", "zero_loss_verified", "rfc3161_tsr"]
+outputs_spec: "Verified Zero-Loss SQLite-WAL <-> Postgres topological FK migration & SHA-256 round-trip proof (PD-007): {ok, topological_order, migrated_rows_count, per_table_row_counts, formula_triggers_neutralized, formula_neutralization_report, exported_artifacts, pg_ddl_and_copy_sql, source_canonical_sha256, roundtrip_sha256, table_digests, conservation_proof, zero_loss_verified, rfc3161_tsr, archive_cache, billing}. Pricing: $0.0150/call (15000 micros) live, $0.0015/call (1500 micros, 90% ArchiveCache repeat discount) with immutable original roundtrip_sha256 & RFC 3161 DER TSR. Fail-closed ($0 buyer charge, never cached) on empty schema, FK cycles (Tarjan SCC), orphan FK table/column/row, SQL identifier/type injection, constraint violations, conservation mismatch, or unverified TSA."
+inputs_example: {"schema_dag": {"orgs": {"columns": {"id": "INTEGER PRIMARY KEY", "name": "TEXT NOT NULL"}}, "users": {"columns": {"id": "INTEGER PRIMARY KEY", "org_id": "INTEGER NOT NULL", "bio": "TEXT"}, "foreign_keys": [{"column": "org_id", "ref_table": "orgs", "ref_column": "id"}]}}, "source_rows": {"users": [{"id": 10, "org_id": 1, "bio": "=SUM(1,2)"}], "orgs": [{"id": 1, "name": "Acme"}]}, "format": "both"}
