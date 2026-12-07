@@ -66,7 +66,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "14f6d2fb6b4abc0f93a02ade516f4f87e5b86366a08a00b66c088fe1d7b1b0ab",
+  "manifest_sha256": "dc9e574c8ddedc946b2b4a3e10ce60e98b9f2ce488565e01725e799bcf8a645e",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1092,7 +1092,7 @@
         "include_tsa": true
       },
       "card_yaml_sha256": "65967edd9a38cf1e94a2abf54403f0c14abb8450249cac26abad068d8c764767",
-      "handler_sha256": "0509fdbbcc7432922efcb7b7593304ea9866be6f59859741176d4977d2401194"
+      "handler_sha256": "74fc014f3aba0c8916e9327ee88fbded249f32786b66795e90bd31acb43df8be"
     },
     {
       "card_id": "leaf_freetsa_rfc3161_tsr",

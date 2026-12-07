@@ -62,9 +62,30 @@ class TestPD005Card(unittest.TestCase):
         self.assertTrue(dd["ok"])
         self.assertEqual(dd["verified_saved_usd"], 432000.0)
         self.assertEqual(dd["clearing_fee_usd"], 43200.0)
+        self.assertEqual(dd["exact_fractions"]["baseline_usd_exact"], "480000")
+        self.assertEqual(dd["exact_fractions"]["routed_usd_exact"], "48000")
+        self.assertEqual(dd["exact_fractions"]["verified_saved_usd_exact"], "432000")
+        self.assertEqual(dd["exact_fractions"]["clearing_fee_usd_exact"], "43200")
+        self.assertEqual(dd["x402_settlement"]["settlement_amount_usd"], "43200")
+
+        r_gw = mod.handle(
+            {
+                "_max_price_micros": 8000,
+                "_trace_id": "gw_01",
+                "_idem_key": "gw_idem",
+                "baseline_vendor": "Datadog",
+                "routed_vendor": "VictoriaMetrics",
+                "baseline_amount_usd": 480000,
+                "routed_amount_usd": 48000,
+                "include_tsa": False,
+            }
+        )
+        self.assertTrue(r_gw["ok"], r_gw)
+        self.assertEqual(r_gw["payload_sha256"], dd["payload_sha256"])
 
         for bad in (
             {},
+            {"_max_price_micros": 8000},
             {"baseline_model": "a", "routed_model": "b", "prompt_tokens": -5, "completion_tokens": 10, "baseline_usd_per_1m": 3, "routed_usd_per_1m": 1},
             {"baseline_model": "a", "routed_model": "b", "prompt_tokens": 100, "completion_tokens": 10, "baseline_usd_per_1m": -3, "routed_usd_per_1m": 1},
             {"baseline_model": "a", "routed_model": "b", "prompt_tokens": 100, "completion_tokens": 10, "baseline_usd_per_1m": 1, "routed_usd_per_1m": 2},

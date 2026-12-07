@@ -174,7 +174,9 @@ def _frac_to_float(val: Fraction, places: int = 8) -> float:
 
 def _frac_to_decimal_str(val: Fraction, places: int = 12) -> str:
     scale = 10**places
-    txt = format(Decimal(round(val * scale)) / Decimal(scale), "f").rstrip("0").rstrip(".")
+    txt = format(Decimal(round(val * scale)) / Decimal(scale), "f")
+    if "." in txt:
+        txt = txt.rstrip("0").rstrip(".")
     return txt if txt else "0"
 
 
@@ -183,7 +185,10 @@ def _frac_repr(val: Fraction) -> str:
 
 
 def compute_savings_ledger(inputs: Mapping[str, Any]) -> dict[str, Any]:
-    if not isinstance(inputs, Mapping) or not inputs:
+    if not isinstance(inputs, Mapping):
+        raise ValidationFailure("EMPTY_OR_INVALID_INPUT", "Input must be a non-empty JSON object")
+    inputs = {k: v for k, v in inputs.items() if not str(k).startswith("_")}
+    if not inputs:
         raise ValidationFailure("EMPTY_OR_INVALID_INPUT", "Input must be a non-empty JSON object")
     unknown = sorted(str(k) for k in inputs.keys() if k not in ALLOWED_INPUT_KEYS)
     if unknown:
