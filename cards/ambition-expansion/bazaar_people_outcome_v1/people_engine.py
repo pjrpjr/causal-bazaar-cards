@@ -349,8 +349,11 @@ def redact_secrets(value: Any) -> Any:
 
 def _resolve_default_cache_db() -> Path:
     preferred = Path("/root/ainaive-work/bazaar-hand-runner/state")
-    if preferred.is_dir() and os.access(preferred, os.W_OK):
-        return preferred / "people_archive_cache.sqlite3"
+    try:
+        if preferred.is_dir() and os.access(preferred, os.W_OK):
+            return preferred / "people_archive_cache.sqlite3"
+    except OSError:
+        pass
     return Path(tempfile.gettempdir()) / "bazaar_people_archive.sqlite3"
 
 
@@ -1460,16 +1463,22 @@ def call_bazaar_card_sync(
     ik = idem_key or f"bp_{sha256_hex(canonical_json({'c': card_id, 'i': inputs}))[:20]}"
     hdrs = {"Authorization": f"Bearer {tok}", "Idempotency-Key": ik}
     body = {"input": inputs, "idem_key": ik, "max_cost_micros": int(max_price_micros)}
-    st, data = http_json("POST", f"{store_url.rstrip('/')}/use/{urllib.parse.quote(card_id)}", body, hdrs, timeout)
-    if st not in (200, 201):
-        return {
-            "ok": False,
-            "outcome": "fail",
-            "http_status": st,
-            "error": data.get("error") or f"HTTP_{st}",
-            "paid_micros": int(data.get("paid_micros") or 0),
-        }
-    return data
+    st, data = 0, {}
+    for attempt in range(3):
+        st, data = http_json("POST", f"{store_url.rstrip('/')}/use/{urllib.parse.quote(card_id)}", body, hdrs, timeout)
+        if st in (200, 201):
+            return data
+        if st in (0, 502, 503, 504) and attempt < 2:
+            time.sleep(1.5 * (attempt + 1))
+            continue
+        break
+    return {
+        "ok": False,
+        "outcome": "fail",
+        "http_status": st,
+        "error": data.get("error") or f"HTTP_{st}",
+        "paid_micros": int(data.get("paid_micros") or 0),
+    }
 
 
 def run_byok_or_wholesale_waterfall(
