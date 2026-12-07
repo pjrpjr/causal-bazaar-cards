@@ -35,7 +35,19 @@ class TestCard(unittest.TestCase):
             self.assertTrue(r1_warm["ok"])
             self.assertEqual(r1_warm["billing"]["price_micros_effective"], 12_000)
 
-            for m in ("item402_blowups", "japan_ma_undervalued", "pbm_industry_benchmarks", "redteam_kill_log"):
+            with mod._fa_store.VaultStore(vdb) as st:
+                now = mod._fa_telescopes._fa_security.utc_now_iso()
+                st.conn.execute(
+                    "INSERT OR REPLACE INTO gravity_anomalies VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    ("adv:test1", "form_adv_d_stealth", "MICRO FUND LP", "test1", "micro.example", 2e9, "aum_usd", 2, "sec_form_adv_item5a", 1e9, 0, 0, 1, 1, 1.0, None, 1e9, "{}", now),
+                )
+                st.conn.execute(
+                    "INSERT OR REPLACE INTO supply_chain_links VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    ("lnk:sn1", "SharkNinja", "sharkninja", "SN", "Kingclean Electric", "kingclean", "China", "CN", "Suzhou", 2523, 54, 1e5, 90.0, '["8508.11"]', "VACUUM", "[]", "apify", now),
+                )
+                st.conn.commit()
+
+            for m in ("item402_blowups", "japan_ma_undervalued", "pbm_industry_benchmarks", "gravity_anomalies", "supply_chain_oem", "redteam_kill_log"):
                 rm = mod.handle({"mode": m, "limit": 5}, ctx)
                 self.assertTrue(rm["ok"], msg=m)
                 if m == "pbm_industry_benchmarks":

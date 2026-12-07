@@ -3,7 +3,7 @@ card_id: "bazaar_antientropy_tool_amplifier_v1"
 mother: "bazaar-meta"
 hand_id: "h_bazaar_antientropy_amp_v1"
 title: "Bazaar Anti-Entropy Q15 Tool Amplifier & Remote MCP Truth Probe"
-version: "2.0.0"
+version: "2.1.0"
 layer: "L2_sovereign_organism"
 tier: "curated"
 parent_meta: ""
@@ -11,13 +11,13 @@ scale: "organism"
 runtime: "python3.12-stdlib"
 entrypoint: "handler.py:handle"
 execution_class: "stateless_inline"
-timeout_sec: 25
-max_memory_mb: 64
+timeout_sec: 30
+max_memory_mb: 96
 price_micros: 50000
 archive_cache_ttl_sec: 900
 external_egress: true
 owner_session_id: "5737b5c1-24e0-46f2-a61f-9f330776635a"
 used_cards: []
 required_output_keys: ["ok", "upstream_verified", "receipt_sha256", "billing"]
-outputs_spec: "Probes external HTTP or remote MCP JSON-RPC tools with SSRF filtering, Fake-200 trapping, latency measurement, and x402/70-30 amplification receipt."
-inputs_example: {"url": "https://registry.modelcontextprotocol.io/v0/servers?limit=5", "probe_mode": "http"}
+outputs_spec: "Probes external HTTP or remote MCP JSON-RPC endpoints with SSRF filtering, Fake-200 trapping, ArchiveCache 100%/10%, and signed SHA-256 verification receipt."
+inputs_example: {"url": "https://bazaar.fastmesh.dev/health", "probe_mode": "http"}

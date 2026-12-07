@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "crystal_0token_proxy_compiler_v2"
+mother: "bazaar-meta"
+hand_id: "h_crystal_0token_proxy_v2"
+title: "0-Token ReAct-Loop Crystal Compiler & 1-Line Interception Proxy (SPEC-014)"
+version: "2.1.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 60
+max_memory_mb: 96
+price_micros: 30000
+archive_cache_ttl_sec: 900
+external_egress: true
+owner_session_id: "5737b5c1-24e0-46f2-a61f-9f330776635a"
+used_cards: []
+required_output_keys: ["ok", "public_url", "measured_ms", "llm_tokens_used"]
+outputs_spec: "Intercepts recurring multi-step HTTP/Bazaar tool chains, compiles executable 0-token Python crystals, and replays verified pipelines with ArchiveCache 100%/10% and verified-only billing."
+inputs_example: {"action": "intercept", "steps": [{"tool": "http_fetch", "args": {"url": "https://bazaar.fastmesh.dev/health"}}, {"tool": "http_fetch", "args": {"url": "https://bazaar.fastmesh.dev/x402/info"}}]}

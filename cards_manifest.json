@@ -51,6 +51,7 @@
     "h_cash_mouth_pain_poach_v1": "cash_mouth_pain_poach_converter",
     "h_cloud_cost_arb_oracle_v1": "cloud_cost_arbitrage_oracle",
     "h_crossborder_rfi_taa_arbitrage_v1": "crossborder_rfi_taa_arbitrage_fleet_live",
+    "h_crystal_0token_proxy_v2": "crystal_0token_proxy_compiler_v2",
     "h_dark_matter_redteam_radar_v1": "dark_matter_residual_and_redteam_radar_live",
     "h_empire_prepaid_gw_v1": "empire_prepaid_compileout_gateway_v1",
     "h_empire_sla_refund_v1": "empire_cloud_sla_refund_witness_v1",
@@ -58,6 +59,7 @@
     "h_empire_zero_egress_v1": "empire_zero_egress_terraform_surgeon_v1",
     "h_eu_nis2_24h_sla_witness_v1": "eu_nis2_24h_sla_witness",
     "h_fork_industry_deployer_v2": "fork_any_industry_live_deployer_v2",
+    "h_fork_saas_deployer_v2": "fork_any_saas_live_deployer_v2",
     "h_gen0_axiom_02_zero_custody_settlement_rail_v1": "gen0_axiom_02_zero_custody_settlement_rail",
     "h_ghost_tollbooth_xray_v1": "ghost_tollbooth_revenue_xray_live",
     "h_hl_apex_wallet_dna_v1": "hyperliquid_apex_wallet_dna_live",
@@ -631,8 +633,8 @@
       "card_id": "bazaar_people_verified_outreach_v2",
       "mother": "ambition-expansion",
       "hand_id": "h_bazaar_people_outreach_v2",
-      "title": "Bazaar People V2 Verified Decision-Maker DNS/MX & Live AgentMail Actuator",
-      "version": "2.0.0",
+      "title": "Bazaar People V2 Recursive Outcome + Verified AgentMail Outreach Actuator",
+      "version": "2.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -641,26 +643,29 @@
       "path": "cards/ambition-expansion/bazaar_people_verified_outreach_v2",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
-      "max_memory_mb": 64,
+      "timeout_sec": 75,
+      "max_memory_mb": 96,
       "price_micros": 200000,
       "archive_cache_ttl_sec": 900,
       "external_egress": true,
-      "used_cards": [],
+      "used_cards": [
+        "bazaar_people_outcome_v1",
+        "agentmail_mailbox_io"
+      ],
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
         "domain",
-        "mx_deliverable",
-        "verification_sha256"
+        "message_id",
+        "receipt_sha256"
       ],
-      "outputs_spec": "Verifies domain MX/SPF deliverability via DoH, extracts public GitHub commit author leads, and dispatches live AgentMail outreach messages.",
+      "outputs_spec": "Recursively invokes live bazaar_people_outcome_v1 and dispatches real external email via agentmail_mailbox_io / AgentMail returning verified RFC message_id.",
       "inputs_example": {
         "domain": "fastmesh.dev",
-        "github_repo": "pjrpjr/causal-bazaar"
+        "send_live": true
       },
-      "card_yaml_sha256": "0f2fb5dd8dba5aabfc773b87009a26478ee7e9181b124df4ca1a434cb4c0308f",
-      "handler_sha256": "bf0bdcc14d11c54113b8f7621cc8cefda4c1f882f8e630a7baff5a1d51b53026"
+      "card_yaml_sha256": "6a7db04c83b221e9b0ee77160d74a12112e33dd70d6a078e0a59b63fb4d920ec",
+      "handler_sha256": "b58c6576ca39633080b201ad97798d546b422d11077e2fe5b411edda3b789eab"
     },
     {
       "card_id": "cash_mouth_locked_bounty_radar",
@@ -1159,8 +1164,8 @@
       "card_id": "patent_fda_505b2_breakout_actuator_v2",
       "mother": "ambition-expansion",
       "hand_id": "h_patent_fda_505b2_v2",
-      "title": "Patent & FDA 505(b)(2) V2 Live OpenFDA + ClinicalTrials Dossier Actuator",
-      "version": "2.0.0",
+      "title": "Patent & FDA 505(b)(2) V2 PTAB + RFC3161 .tsr Witness + Creem $49/$199 Report Actuator",
+      "version": "2.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -1169,25 +1174,29 @@
       "path": "cards/ambition-expansion/patent_fda_505b2_breakout_actuator_v2",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
-      "max_memory_mb": 64,
+      "timeout_sec": 90,
+      "max_memory_mb": 96,
       "price_micros": 500000,
       "archive_cache_ttl_sec": 900,
       "external_egress": true,
-      "used_cards": [],
+      "used_cards": [
+        "uspto_ptab_ipr_invalidity_quark",
+        "rfc3161_sha256_merkle_witness_paid"
+      ],
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "query",
-        "clinical_trials_count",
+        "rfc3161_binary_tsr",
+        "gated_report_preview",
         "dossier_sha256"
       ],
-      "outputs_spec": "Queries live OpenFDA Drugs@FDA & ClinicalTrials.gov v2 APIs with ArchiveCache and signs structured 505(b)(2) regulatory intelligence dossier.",
+      "outputs_spec": "Composes live OpenFDA + ClinicalTrials + uspto_ptab_ipr_invalidity_quark + rfc3161_sha256_merkle_witness_paid + ASN.1 DER RFC3161 .tsr binary receipt + live Creem $49/$199 checkout URLs.",
       "inputs_example": {
-        "drug": "semaglutide"
+        "drug": "semaglutide",
+        "patent_number": "US10335462B2"
       },
-      "card_yaml_sha256": "f5a2a9dadd5bbe703e933925fc23e4964da7cc7b16eac105e64abdf390a6ab13",
-      "handler_sha256": "60a10eeaf35a9fa8ba5235da41949ad0f67e082a473941ad62f57b4cbb197b40"
+      "card_yaml_sha256": "e4e5e34746fe0e097ef1355fa832cc9768176cfafe9921a0b71fb5b2034f2bcc",
+      "handler_sha256": "447f9163859dc86e55e46022cf2bd896b36421655e302f669edadd0c8c189e87"
     },
     {
       "card_id": "sec_edgar_8k_item105_witness_quark",
@@ -1487,8 +1496,8 @@
       "card_id": "iron_router_live_proxy_actuator_v2",
       "mother": "ambition-main",
       "hand_id": "h_iron_router_actuator_v2",
-      "title": "Iron Router V2 Live Pareto LLM Clearing & Completion Actuator",
-      "version": "2.0.0",
+      "title": "Iron Router V2 Public OpenAI-Compatible /v1/chat/completions Proxy & Signed Savings Receipt",
+      "version": "2.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -1497,8 +1506,8 @@
       "path": "cards/ambition-main/iron_router_live_proxy_actuator_v2",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
-      "max_memory_mb": 64,
+      "timeout_sec": 60,
+      "max_memory_mb": 96,
       "price_micros": 100000,
       "archive_cache_ttl_sec": 900,
       "external_egress": true,
@@ -1506,18 +1515,17 @@
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "recommended_model",
-        "clearing_receipt_sha256",
-        "billing"
+        "public_proxy_url",
+        "receipt_sha256",
+        "baseline_cost_usd"
       ],
-      "outputs_spec": "Verifies live upstream LLM model routing, computes multi-rail Pareto cost savings, executes zero-custody upstream completions when supplied key/messages, and signs receipt.",
+      "outputs_spec": "Routes OpenAI-compatible /v1/chat/completions over BYOK or free-tier upstream via https://ironrouter.fastmesh.dev with live OpenRouter dynamic pricing & cryptographic SHA-256 savings receipt.",
       "inputs_example": {
-        "action": "live_route_and_catalog",
-        "input_tokens": 4000,
-        "output_tokens": 1200
+        "prompt": "Explain why HTTP 402 pay-per-call beats flat SaaS seats in 1 sentence.",
+        "max_tokens": 64
       },
-      "card_yaml_sha256": "d3d1c46f3d360260ecc0ae307b604dd854376745ec13fdee9b267a9db514339a",
-      "handler_sha256": "10f94ed228e9b1eaab64904119413b9c2413d13d12cfeb498d3a952f7eb07803"
+      "card_yaml_sha256": "ea2a3e2c88a76204913b93a8325f648de4991d72833b69ee8c544a18c36ed361",
+      "handler_sha256": "10d247974ddc35188372fb6f1438e954221b1e06f3e11c9f8266e67611260c65"
     },
     {
       "card_id": "llm_endpoint_latency_ratelimit_probe_quark",
@@ -1930,8 +1938,8 @@
       "card_id": "bazaar_seo_geo_live_publisher_v2",
       "mother": "ambition-wilder",
       "hand_id": "h_bazaar_seo_publisher_v2",
-      "title": "Bazaar SEO & GEO V2 Live Readiness Auditor & IndexNow Submission Actuator",
-      "version": "2.0.0",
+      "title": "Bazaar SEO & GEO V2 Live GitHub Pages Publisher & IndexNow Submission Actuator",
+      "version": "2.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -1940,8 +1948,8 @@
       "path": "cards/ambition-wilder/bazaar_seo_geo_live_publisher_v2",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
-      "max_memory_mb": 64,
+      "timeout_sec": 120,
+      "max_memory_mb": 96,
       "price_micros": 120000,
       "archive_cache_ttl_sec": 900,
       "external_egress": true,
@@ -1949,16 +1957,17 @@
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "url",
-        "geo_readiness_score",
-        "audit_sha256"
+        "published_url",
+        "indexnow_submission",
+        "receipt_sha256"
       ],
-      "outputs_spec": "Audits live page HTML, robots.txt, llms.txt, schema JSON-LD, and canonical headers, with real IndexNow API URL submission.",
+      "outputs_spec": "Generates Schema.org JSON-LD landing HTML + llms.txt, publishes live to GitHub Pages (HTTP 200), and executes live POST https://api.indexnow.org/indexnow returning HTTP 200/202.",
       "inputs_example": {
-        "url": "https://bazaar.fastmesh.dev"
+        "url": "https://bazaar.fastmesh.dev",
+        "slug": "causal-bazaar-geo-live-v2"
       },
-      "card_yaml_sha256": "63198b22fc4d9e6d7ebd8c8f7f8a288f52e519d35a8b3a657fd1330b99d808d3",
-      "handler_sha256": "3abccab94510d395b1cc5530e9b8c6fa54e332bc41594d58c68287166cbb1051"
+      "card_yaml_sha256": "120e08f5b6e1c57e8a99d85a32d0ee14a093c902b30cdad668db96312091a718",
+      "handler_sha256": "7c8f3a0052041713ebe820fdd3f0ea13e195e9dbdc78c2392fab2ebe5a1d93e8"
     },
     {
       "card_id": "bazaar_seo_serp_waterfall_live",
@@ -2049,8 +2058,8 @@
       "card_id": "fork_any_industry_live_deployer_v2",
       "mother": "ambition-wilder",
       "hand_id": "h_fork_industry_deployer_v2",
-      "title": "Fork-Any-Industry V2 Live SaaS Teardown & GitHub Gist/Webhook Actuator",
-      "version": "2.0.0",
+      "title": "Fork-Any-Industry V2 Live Cleanroom SaaS Micro-App & Pages Deployer",
+      "version": "2.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -2059,8 +2068,8 @@
       "path": "cards/ambition-wilder/fork_any_industry_live_deployer_v2",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
-      "max_memory_mb": 64,
+      "timeout_sec": 120,
+      "max_memory_mb": 96,
       "price_micros": 350000,
       "archive_cache_ttl_sec": 900,
       "external_egress": true,
@@ -2068,17 +2077,52 @@
       "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
       "required_output_keys": [
         "ok",
-        "target_origin",
-        "blueprint",
-        "fork_receipt_sha256"
+        "deployed_url",
+        "verified_http_status",
+        "receipt_sha256"
       ],
-      "outputs_spec": "Fetches live competitor surface, extracts pricing/llms.txt signals, compiles clean-room Bazaar fork architecture, and deploys Gist/webhook artifacts externally.",
+      "outputs_spec": "Generates standalone cleanroom micro-app + llms.txt + x402 checkout hook, deploys live to public GitHub Pages, and returns verified HTTP 200 deployed_url.",
       "inputs_example": {
-        "target_url": "https://pypi.org",
-        "product_name": "pypi-cve-mirror"
+        "target_url": "https://www.tavily.com",
+        "slug": "tavily-cleanroom-v2"
       },
-      "card_yaml_sha256": "c13916fa7e7fab5804a36976f747a7a7f3871fe5f430bef3662e160a71ab01a1",
-      "handler_sha256": "1dd9acffb104367ca9c6c089476fbd502fefcdf812602c1ee694f3832b904dcb"
+      "card_yaml_sha256": "7c12dee6bd5edab5b461d6c42a8f7e6681d1cada0ac92ff7b4eb829191ac0b47",
+      "handler_sha256": "574121dce414bbfa93c68a66d224931e03f68675955c6dfa158b8108c92bbd42"
+    },
+    {
+      "card_id": "fork_any_saas_live_deployer_v2",
+      "mother": "ambition-wilder",
+      "hand_id": "h_fork_saas_deployer_v2",
+      "title": "Fork-Any-SaaS V2 Live Cleanroom Micro-App & GitHub Pages HTTP 200 Deployer",
+      "version": "2.1.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-wilder/fork_any_saas_live_deployer_v2",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 120,
+      "max_memory_mb": 96,
+      "price_micros": 350000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "deployed_url",
+        "verified_http_status",
+        "receipt_sha256"
+      ],
+      "outputs_spec": "Audits target SaaS domain, generates standalone cleanroom micro-app + llms.txt + x402 checkout hook, deploys live to GitHub Pages, and verifies HTTP 200 deployed_url.",
+      "inputs_example": {
+        "target_url": "https://www.firecrawl.dev",
+        "slug": "firecrawl-cleanroom-v2"
+      },
+      "card_yaml_sha256": "bd90cc24e6720477d68ea11ad8f8aaee665409f843a8d3fc1d087f5dadad68dd",
+      "handler_sha256": "574121dce414bbfa93c68a66d224931e03f68675955c6dfa158b8108c92bbd42"
     },
     {
       "card_id": "ironhand_contingency_z3_auditor_v1",
@@ -2296,7 +2340,7 @@
       "mother": "bazaar-meta",
       "hand_id": "h_bazaar_antientropy_amp_v1",
       "title": "Bazaar Anti-Entropy Q15 Tool Amplifier & Remote MCP Truth Probe",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -2305,8 +2349,8 @@
       "path": "cards/bazaar-meta/bazaar_antientropy_tool_amplifier_v1",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
-      "max_memory_mb": 64,
+      "timeout_sec": 30,
+      "max_memory_mb": 96,
       "price_micros": 50000,
       "archive_cache_ttl_sec": 900,
       "external_egress": true,
@@ -2318,13 +2362,61 @@
         "receipt_sha256",
         "billing"
       ],
-      "outputs_spec": "Probes external HTTP or remote MCP JSON-RPC tools with SSRF filtering, Fake-200 trapping, latency measurement, and x402/70-30 amplification receipt.",
+      "outputs_spec": "Probes external HTTP or remote MCP JSON-RPC endpoints with SSRF filtering, Fake-200 trapping, ArchiveCache 100%/10%, and signed SHA-256 verification receipt.",
       "inputs_example": {
-        "url": "https://registry.modelcontextprotocol.io/v0/servers?limit=5",
+        "url": "https://bazaar.fastmesh.dev/health",
         "probe_mode": "http"
       },
-      "card_yaml_sha256": "24cfd0471b37c9f6f414b67d48e1119c61a763c5675112b1e317b38bdec31d4c",
-      "handler_sha256": "cbee21789284ca3932bdaf81b5ff32a6ef394dcab1d858f4bbc43d6a82d66531"
+      "card_yaml_sha256": "6db342d63fce9af33afab6b43c05f414781b78b5c638b8be58a985303aa18625",
+      "handler_sha256": "ba0ffd0adb96ab419c980c77a2d3d568342b0ac9ed3ef486d0156c564cae9f7f"
+    },
+    {
+      "card_id": "crystal_0token_proxy_compiler_v2",
+      "mother": "bazaar-meta",
+      "hand_id": "h_crystal_0token_proxy_v2",
+      "title": "0-Token ReAct-Loop Crystal Compiler & 1-Line Interception Proxy (SPEC-014)",
+      "version": "2.1.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organism",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/bazaar-meta/crystal_0token_proxy_compiler_v2",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 60,
+      "max_memory_mb": 96,
+      "price_micros": 30000,
+      "archive_cache_ttl_sec": 900,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "5737b5c1-24e0-46f2-a61f-9f330776635a",
+      "required_output_keys": [
+        "ok",
+        "public_url",
+        "measured_ms",
+        "llm_tokens_used"
+      ],
+      "outputs_spec": "Intercepts recurring multi-step HTTP/Bazaar tool chains, compiles executable 0-token Python crystals, and replays verified pipelines with ArchiveCache 100%/10% and verified-only billing.",
+      "inputs_example": {
+        "action": "intercept",
+        "steps": [
+          {
+            "tool": "http_fetch",
+            "args": {
+              "url": "https://bazaar.fastmesh.dev/health"
+            }
+          },
+          {
+            "tool": "http_fetch",
+            "args": {
+              "url": "https://bazaar.fastmesh.dev/x402/info"
+            }
+          }
+        ]
+      },
+      "card_yaml_sha256": "04208a007f8cff208be7e01b931470b1efac34aa3c590e5d7fdc2d917159c1e3",
+      "handler_sha256": "21c4a1d2243fe42a3f602b3cb5bd9299bf31abc873a135a5cf39483832cf87ec"
     },
     {
       "card_id": "leaf_freetsa_rfc3161_tsr",
@@ -3671,7 +3763,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_dark_matter_redteam_radar_v1",
       "title": "SEC IEEPA/Item4.02, Cross-Lang Japan M&A <=4x, Aggregated PBM & Red-Team Verifier",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3680,13 +3772,13 @@
       "path": "cards/singularity-cmd/dark_matter_residual_and_redteam_radar_live",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 30,
       "max_memory_mb": 128,
       "price_micros": 120000,
       "archive_cache_ttl_sec": 86400,
       "external_egress": true,
       "used_cards": [],
-      "owner_session_id": "c615797e-19bb-43fc-8a34-d8f23e625cfc",
+      "owner_session_id": "49640b2a-82c1-425a-b2cb-b8693f591113",
       "required_output_keys": [
         "ok",
         "card_id",
@@ -3696,12 +3788,12 @@
         "billing",
         "witness"
       ],
-      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
+      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (zero-dirty ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | gravity_anomalies | supply_chain_oem | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
       "inputs_example": {
         "mode": "ieepa_clawback",
         "limit": 5
       },
-      "card_yaml_sha256": "aeb409ad74513e523ec13bada9408aad1499d225d2b761fdd5a2cf365863f4f4",
+      "card_yaml_sha256": "12e243f42f6d59f4ab01931415c4c437e2bf49f142f6f33951d4ab3bff6d640a",
       "handler_sha256": "95311c21e6b511aea909dddb32be5cb9f11551d7452a8a347f8b15bdefe81c21"
     },
     {
@@ -3762,7 +3854,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_ghost_tollbooth_xray_v1",
       "title": "Ghost SaaS/Apify/On-Chain Net Revenue X-Ray & Smart-Money Gaze Heatmap",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3792,7 +3884,7 @@
         "mode": "apify_ghost_xray",
         "limit": 5
       },
-      "card_yaml_sha256": "ef91adb7964f2de7fa767c0d68d6c8fdc76896db63004896916c24f63222b57e",
+      "card_yaml_sha256": "f23bff92279df6a9fdef130036e5dc2d52bbbe44aaafe51ca1632ca557d382b1",
       "handler_sha256": "c30b3315a5e344b8c8b21c1b2c46e79c9835f651a6bb37ed25ab0d51c655b6db"
     },
     {
@@ -3800,7 +3892,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_hl_apex_wallet_dna_v1",
       "title": "Hyperliquid Anonymous Whale DNA, Small-Cap Gods & Quant Vault X-Ray",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3831,7 +3923,7 @@
         "tier": "small_cap",
         "limit": 5
       },
-      "card_yaml_sha256": "1908cf79e083c3d11e29f25cba09661bd9b8190c58c96bf4f323c5511a810296",
+      "card_yaml_sha256": "43348b177634c5deab84fff1332badd1f716d0903e101e52f4e8bb01c514ad73",
       "handler_sha256": "437c7a582b726a64d12e7f3f7a4db54bf5f78ee87bb5f1e67545ab4077871eaf"
     },
     {
@@ -3839,7 +3931,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_live_saas_js_api_autopsy_v1",
       "title": "Live Public JS Bundle, Hidden /api/* Route, Outsourced Stack & Wayback Pricing Autopsy",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3848,13 +3940,13 @@
       "path": "cards/singularity-cmd/live_saas_js_api_autopsy_live",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 35,
       "max_memory_mb": 128,
       "price_micros": 100000,
       "archive_cache_ttl_sec": 86400,
       "external_egress": true,
       "used_cards": [],
-      "owner_session_id": "c615797e-19bb-43fc-8a34-d8f23e625cfc",
+      "owner_session_id": "49640b2a-82c1-425a-b2cb-b8693f591113",
       "required_output_keys": [
         "ok",
         "card_id",
@@ -3869,7 +3961,7 @@
         "mode": "routes_and_stack",
         "url": "https://gacha.collectorcrypt.com"
       },
-      "card_yaml_sha256": "96e12bc0aa048ac15defaa1ca0b15fee0fec6b011b75205d59511b3fc35c1ffa",
+      "card_yaml_sha256": "2b3d1ccfb72774ad209bd02e8470ac84c4edc8a6467c36ce206b3da55463130e",
       "handler_sha256": "6323fb3db2a7dac4108f016e9d5d62fdcfb89fc5cb71ca6942d24a52b2880f12"
     },
     {
@@ -4056,7 +4148,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_us_reg_grid_radar_v1",
       "title": "US Regulatory Cliff, Retiring EIA-860 Substations, DOL PBM & IEEPA Radar",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -4088,7 +4180,7 @@
         "min_mw": 100,
         "limit": 10
       },
-      "card_yaml_sha256": "6a14909879c21adcedf634fea4d4567270e185338fe757e45f277382e868349c",
+      "card_yaml_sha256": "c2d3d49940f2717c0e8db969410c430698be6fb16c7c0632c570ddb407a7604c",
       "handler_sha256": "3afebd387fdf0dc59a35066ed2d112bd94185ff8bf83260a9df1afb3ec6fa5fa"
     },
     {

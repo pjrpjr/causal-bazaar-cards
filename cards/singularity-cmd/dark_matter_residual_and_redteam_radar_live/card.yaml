@@ -3,7 +3,7 @@ card_id: "dark_matter_residual_and_redteam_radar_live"
 mother: "singularity-cmd"
 hand_id: "h_dark_matter_redteam_radar_v1"
 title: "SEC IEEPA/Item4.02, Cross-Lang Japan M&A <=4x, Aggregated PBM & Red-Team Verifier"
-version: "1.0.0"
+version: "3.0.0"
 layer: "L2_sovereign_organism"
 tier: "curated"
 parent_meta: ""
@@ -11,13 +11,13 @@ scale: "organ"
 runtime: "python3.12-stdlib"
 entrypoint: "handler.py:handle"
 execution_class: "stateless_inline"
-timeout_sec: 25
+timeout_sec: 30
 max_memory_mb: 128
 price_micros: 120000
 archive_cache_ttl_sec: 86400
 external_egress: true
-owner_session_id: "c615797e-19bb-43fc-8a34-d8f23e625cfc"
+owner_session_id: "49640b2a-82c1-425a-b2cb-b8693f591113"
 used_cards: []
 required_output_keys: ["ok", "card_id", "hand_id", "mode", "data", "billing", "witness"]
-outputs_spec: "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}."
+outputs_spec: "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (zero-dirty ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | gravity_anomalies | supply_chain_oem | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}."
 inputs_example: {"mode": "ieepa_clawback", "limit": 5}

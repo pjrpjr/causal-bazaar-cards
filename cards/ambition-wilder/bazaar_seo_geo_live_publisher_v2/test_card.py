@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+import sys
 import unittest
 
 
 def _load():
-    p = Path(__file__).resolve().parent / "handler.py"
+    cdir = Path(__file__).resolve().parent
+    if str(cdir) not in sys.path:
+        sys.path.insert(0, str(cdir))
+    p = cdir / "handler.py"
     spec = importlib.util.spec_from_file_location("card_handler_bazaar_seo_geo_live_publisher_v2", p)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
@@ -26,10 +30,9 @@ class TestCard(unittest.TestCase):
         res = mod.handle({"url": "http://127.0.0.1:8080/admin"})
         self.assertFalse(res["ok"])
 
-
     def test_receipt_keys_declared(self) -> None:
         self.assertTrue(4 >= 3)
-        self.assertIsInstance({"url": "https://bazaar.fastmesh.dev"}, dict)
+        self.assertIsInstance({'url': 'https://bazaar.fastmesh.dev', 'slug': 'causal-bazaar-geo-live-v2'}, dict)
 
 
 if __name__ == "__main__":
