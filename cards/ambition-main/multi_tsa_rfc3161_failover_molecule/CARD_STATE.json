@@ -10,10 +10,12 @@
   "tier": "curated",
   "demand_id": "PD-003",
   "demand_status": "FULFILLED",
+  "graduation_status": "APPROVED",
+  "status": "LIVE_CRUISE",
   "conversation_id": "b09ee0d0-fd6a-4b0a-94ca-b2cd55b15c70",
   "price_micros": 15000,
   "archive_cache_repeat_micros": 1500,
-  "store_card_url": "https://store-v2.206.189.67.53.sslip.io/card/multi_tsa_rfc3161_failover_molecule",
+  "store_card_url": "https://bazaar.fastmesh.dev/card/multi_tsa_rfc3161_failover_molecule",
   "git_code_sha": "0d847e1e348d8e628ceb2098874ca9c13f628c53",
   "racknerd_sla_evidence": {
     "primary_granted": "10/10",
@@ -26,15 +28,14 @@
     "archive_cache_cold_ms": 355.8,
     "archive_cache_warm_ms": 2.9
   },
-  "bazaar_live_4of4": {
-    "passed": 4,
+  "bazaar_live_verification": {
+    "passed": 5,
     "required": 4,
     "status_tag": "proven",
     "presence_state": "in",
-    "external_paid_ok_count": 4,
-    "buyer_owner_id": "founder",
-    "buyer_kind": "external",
-    "receipts": [
+    "external_paid_ok_count": 5,
+    "redteam_verdict": "Auto-Musk PASSED: live owner=p2p_c136e475823d, proofs=3",
+    "receipts_verified_by_card": [
       {
         "tag": "primary_digicert",
         "run_id": "r_477783c5acc4",
@@ -67,6 +68,5 @@
       "receipt_sig": "8073e263a02ac8693a0cb658a44765409bdb48d9c8b8b5cac9fca4c5f11abac1"
     }
   },
-  "status": "PROVEN_4OF4_AND_GRADUATION_REQUESTED",
-  "updated_at_utc": "2026-12-07T17:27:00Z"
+  "updated_at_utc": "2026-12-07T17:35:00Z"
 }
