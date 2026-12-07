@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "ironhand_contingency_z3_auditor_v1"
+mother: "ambition-wilder"
+hand_id: "h_ironhand_contingency_z3_auditor_v1"
+title: "IronHand Contingency Auditor: Live USASpending + HN Exact-Fraction 25%-40% IC/IR Split & FreeTSA Witness"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 96
+price_micros: 300000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "6c4dc7f6-d3aa-4cd3-a379-7a2de85ce7b6"
+used_cards: ["rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "card_id", "keyword", "live_prey_summary", "optimal_contingency_allocations", "portfolio_totals", "dossier_sha256"]
+outputs_spec: "Queries live api.usaspending.gov federal contract awards and hn.algolia.com enterprise bill-shock leads, solves Exact-Fraction optimal 25%-40% zero-upfront contingency recovery splits obeying IR/IC bounds, and seals the dossier with a FreeTSA RFC-3161 DER timestamp. Fail-closed $0.00 on invalid keyword, out-of-range bps, or zero live prey."
+inputs_example: {"keyword": "observability", "limit": 4, "contingency_bps": 3000, "human_closer_bps": 1500, "include_tsa": true}
