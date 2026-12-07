@@ -461,6 +461,25 @@ class MultiplexedStoreBridge:
                 pass
         self._pool.shutdown(wait=False, cancel_futures=True)
 
+    def _maintenance_loop(self) -> None:
+        """Background thread for catalog sync & presence heartbeats (never blocks /events/wait)."""
+        while not self._stop.is_set():
+            self._stop.wait(timeout=5.0)
+            if self._stop.is_set():
+                break
+            now = time.monotonic()
+            if now - self._last_sync >= self.sync_interval:
+                try:
+                    self.sync_curated_catalog()
+                except Exception as exc:
+                    self.last_error = str(exc)[:240]
+                    self._write_status()
+            if now - self._last_heartbeat >= self.heartbeat_interval:
+                try:
+                    self.refresh_presence("in")
+                except Exception:
+                    pass
+
     def serve_forever(self, *, seat_key_file: Path | None = None, owner_label: str = "bazaar_hand_runner_pool") -> None:
         self.state = "connecting_store"
         self._write_status()
@@ -490,19 +509,10 @@ class MultiplexedStoreBridge:
                 self._stop.wait(timeout=backoff)
                 backoff = min(60.0, backoff * 1.5)
 
+        if not self._stop.is_set():
+            threading.Thread(target=self._maintenance_loop, name="bridge-maint", daemon=True).start()
+
         while not self._stop.is_set():
-            now = time.monotonic()
-            if now - self._last_sync >= self.sync_interval:
-                try:
-                    self.sync_curated_catalog()
-                except Exception as exc:
-                    self.last_error = str(exc)[:240]
-                    self._write_status()
-            if now - self._last_heartbeat >= self.heartbeat_interval:
-                try:
-                    self.refresh_presence("in")
-                except Exception:
-                    pass
             self.poll_once()
 
 
