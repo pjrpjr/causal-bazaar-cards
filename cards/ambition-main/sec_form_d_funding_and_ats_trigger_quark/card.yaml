@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "sec_form_d_funding_and_ats_trigger_quark"
+mother: "ambition-main"
+hand_id: "h_pd015_sec_ats_trigger_v1"
+title: "SEC Form D/8-K Financing x Public ATS Hiring Velocity & HN Buying Trigger Quark (ArchiveCache 100%/10% + RFC 3161)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 64
+price_micros: 12000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "e9c74597-8d4a-47ae-a1b9-6ede1ef6e786"
+used_cards: []
+required_output_keys: ["ok", "domain", "triggers", "ats_open_roles", "edgar_filings", "hn_signals", "cache_hit", "archive_cache_discount_pct", "witness_sha256", "rfc3161_tsa"]
+outputs_spec: "Verified multi-source buying-intent dossier ({ok, domain, company, ats_provider, ats_slug, triggers:[{trigger_type, headline, evidence_url, detected_at, confidence}], ats_open_roles, department_breakdown, hiring_velocity, edgar_filings, hn_signals, cache_hit, archive_cache_discount_pct, witness_sha256, rfc3161_tsa, billing}) with 24h-7d SQLite ArchiveCache (100% cold $0.012 / 10% warm $0.0012), strict RFC SSRF validation, DigiCert-first RFC 3161 timestamp seal, and $0 fail-closed billing on invalid domain or zero verifiable signals."
+inputs_example: {"domain": "stripe.com"}

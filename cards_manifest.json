@@ -24,7 +24,6 @@
     "stateless_inline": 22
   },
   "hand_id_index": {
-    "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
     "h_atom1_cliff_arb_v1": "atom1_cliff_arb",
     "h_atom2_active_interrogator_v1": "atom2_active_interrogator",
     "h_atom4_stochastic_regime_v1": "atom4_stochastic_regime_core",
@@ -44,11 +43,12 @@
     "h_leaf_people_team_github_pattern_v1": "leaf_people_team_github_pattern",
     "h_leaf_seo_suggest_intent_v1": "leaf_seo_suggest_intent",
     "h_leaf_seo_technical_geo_audit_v1": "leaf_seo_technical_geo_audit",
+    "h_pd015_sec_ats_trigger_v1": "sec_form_d_funding_and_ats_trigger_quark",
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
     "h_us_airgap_sandbox_live_v1": "us_airgapped_cloud_sandbox_exec_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live"
   },
-  "manifest_sha256": "9f364cd386f670af460437b57a3889733dd588b9655d89803795af91ef2fca68",
+  "manifest_sha256": "7650950a02c73f3de16efda194f70d502fde16ce14a675193e51d3c75f1e3fee",
   "cards": [
     {
       "card_id": "atom1_cliff_arb",
@@ -472,49 +472,44 @@
       "handler_sha256": "13ab530838ed8e8eaaea40f7d7156f1469592e6d7863db3cf22efb241ed6e798"
     },
     {
-      "card_id": "commoncrawl_tranco_authority_quark",
+      "card_id": "sec_form_d_funding_and_ats_trigger_quark",
       "mother": "ambition-main",
-      "hand_id": "h_90c_cc_tranco_authority_v1",
-      "title": "CommonCrawl x Tranco Zero-Upstream Domain Authority & Webgraph Quark (PD-013)",
+      "hand_id": "h_pd015_sec_ats_trigger_v1",
+      "title": "SEC Form D/8-K Financing x Public ATS Hiring Velocity & HN Buying Trigger Quark (ArchiveCache 100%/10% + RFC 3161)",
       "version": "1.0.0",
       "layer": "L1_meta_routed",
       "tier": "curated",
       "parent_meta": "",
       "scale": "quark",
       "runtime": "python3.12-stdlib",
-      "path": "cards/ambition-main/commoncrawl_tranco_authority_quark",
+      "path": "cards/ambition-main/sec_form_d_funding_and_ats_trigger_quark",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 30,
+      "timeout_sec": 25,
       "max_memory_mb": 64,
-      "price_micros": 10000,
+      "price_micros": 12000,
       "archive_cache_ttl_sec": 0,
       "external_egress": true,
       "used_cards": [],
-      "owner_session_id": "fb56fb57-cbc5-4502-8ba3-2b062c49ec25",
+      "owner_session_id": "e9c74597-8d4a-47ae-a1b9-6ede1ef6e786",
       "required_output_keys": [
         "ok",
         "domain",
-        "tranco_rank",
-        "tranco_trend_30d",
-        "cc_latest_index",
-        "cc_sample_count",
-        "wayback_first_seen",
-        "wayback_snapshots",
-        "hn_mentions",
-        "github_repo_mentions",
+        "triggers",
+        "ats_open_roles",
+        "edgar_filings",
+        "hn_signals",
         "cache_hit",
-        "archive_cache_ttl_days",
         "archive_cache_discount_pct",
-        "evidence_sha256"
+        "witness_sha256",
+        "rfc3161_tsa"
       ],
-      "outputs_spec": "Verified $0-upstream multi-source domain authority & webgraph bundle: {ok, domain, tranco_rank, tranco_trend_30d, cc_latest_index, cc_sample_count, wayback_first_seen, wayback_snapshots, hn_mentions, github_repo_mentions, cache_hit, archive_cache_ttl_days, archive_cache_discount_pct, cached_at_utc, evidence_sha256, ed25519_witness, paid_micros}. ArchiveCache 7d-30d (100% cold $0.01 / 10% repeat $0.001) and verified-only billing ($0 on invalid/SSRF/empty).",
+      "outputs_spec": "Verified multi-source buying-intent dossier ({ok, domain, company, ats_provider, ats_slug, triggers:[{trigger_type, headline, evidence_url, detected_at, confidence}], ats_open_roles, department_breakdown, hiring_velocity, edgar_filings, hn_signals, cache_hit, archive_cache_discount_pct, witness_sha256, rfc3161_tsa, billing}) with 24h-7d SQLite ArchiveCache (100% cold $0.012 / 10% warm $0.0012), strict RFC SSRF validation, DigiCert-first RFC 3161 timestamp seal, and $0 fail-closed billing on invalid domain or zero verifiable signals.",
       "inputs_example": {
-        "domain": "stripe.com",
-        "cache_ttl_days": 14
+        "domain": "stripe.com"
       },
-      "card_yaml_sha256": "d60434a375244b9739393c34f3ec9f51e77c11f02a773fbfb09a6f5a9e474c43",
-      "handler_sha256": "8497f5cdc0fdf647370c4105348780a11c7c0cc33539db20840a1cb227c03d43"
+      "card_yaml_sha256": "94308f5192f85b2d3c76f3a36170a1f360e49eafc3ad6495e1752baf6baad4ee",
+      "handler_sha256": "6eb10d2f7f365397d02d303b8be48e6f31f736e7fc8ad09b921ebd1286cdfbda"
     },
     {
       "card_id": "bazaar_seo_geo_dominator_live",
