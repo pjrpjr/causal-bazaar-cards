@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "sec_edgar_8k_item105_witness_quark"
+mother: "ambition-expansion"
+hand_id: "hand_pd002_sec_8k_item105_v1"
+title: "US SEC EDGAR Form 8-K Item 1.05 Real-Time Cyber Materiality & 4-Business-Day Clock Witness"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "sovereign-proof-clearinghouse"
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 96
+price_micros: 8000
+archive_cache_ttl_sec: 21600
+external_egress: true
+owner_session_id: "b46bdd68-68d9-4c94-aeda-efa330f88ef7"
+used_cards: []
+required_output_keys: ["ok", "cik", "company_name", "recent_8k_item105_filings", "filing_timestamps_utc", "accession_numbers", "statutory_4_business_day_clock", "capture_sha256", "rfc3161_tsr"]
+outputs_spec: "Verified US SEC EDGAR Form 8-K Item 1.05 witness receipt: {ok, cik, company_name, tickers, exchanges, sic, sic_description, query_window, item105_filings_count, total_item105_all_time_in_submissions, recent_8k_item105_filings, filing_timestamps_utc, accession_numbers, statutory_4_business_day_clock, evidence, capture_sha256, rfc3161_tsr, archive_cache, billing}. Pricing: $0.0080/call (8000 micros) live, $0.0008/call (800 micros, 90% ArchiveCache repeat discount) with immutable original capture_sha256 & RFC 3161 DER TSR. Fail-closed ($0 buyer charge, never cached) on invalid CIK/ticker, mismatch, SEC 403/404/5xx, malformed JSON, or unverified TSA."
+inputs_example: {"ticker": "UNH", "days_back": 1095}

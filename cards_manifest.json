@@ -1,18 +1,18 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 36,
+  "cards_total": 37,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 22,
+    "L1_meta_routed": 23,
     "L2_sovereign_organism": 8
   },
   "counts_by_tier": {
-    "curated": 30,
+    "curated": 31,
     "lab": 6
   },
   "counts_by_mother": {
-    "ambition-expansion": 12,
+    "ambition-expansion": 13,
     "ambition-main": 3,
     "ambition-wilder": 3,
     "bazaar-meta": 6,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 34
+    "stateless_inline": 35
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -59,10 +59,11 @@
     "h_singularity_super40_metarouter_v1": "singularity_super40_metarouter",
     "h_us_airgap_sandbox_live_v1": "us_airgapped_cloud_sandbox_exec_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
+    "hand_pd002_sec_8k_item105_v1": "sec_edgar_8k_item105_witness_quark",
     "hand_pd012_mcp_x402_wrapper_v1": "mcp_x402_paid_gateway_wrapper",
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule"
   },
-  "manifest_sha256": "9e144f3d4f3d3864eadb34474e92c997d832774d72805326ab69ee5651a6cb86",
+  "manifest_sha256": "a918aba17071a77a1f6e9d22601aca8fc81d05613b72e76800768f7d5fa0208f",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -632,6 +633,46 @@
       },
       "card_yaml_sha256": "f6a2ed5b86698016369e05c70cbe855bc8b1997e811ca4db833674635240a160",
       "handler_sha256": "b049098c045588422878b8ae7653478cc9d78e9f46e6449df535f0e1300ef539"
+    },
+    {
+      "card_id": "sec_edgar_8k_item105_witness_quark",
+      "mother": "ambition-expansion",
+      "hand_id": "hand_pd002_sec_8k_item105_v1",
+      "title": "US SEC EDGAR Form 8-K Item 1.05 Real-Time Cyber Materiality & 4-Business-Day Clock Witness",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "sovereign-proof-clearinghouse",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-expansion/sec_edgar_8k_item105_witness_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 96,
+      "price_micros": 8000,
+      "archive_cache_ttl_sec": 21600,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "b46bdd68-68d9-4c94-aeda-efa330f88ef7",
+      "required_output_keys": [
+        "ok",
+        "cik",
+        "company_name",
+        "recent_8k_item105_filings",
+        "filing_timestamps_utc",
+        "accession_numbers",
+        "statutory_4_business_day_clock",
+        "capture_sha256",
+        "rfc3161_tsr"
+      ],
+      "outputs_spec": "Verified US SEC EDGAR Form 8-K Item 1.05 witness receipt: {ok, cik, company_name, tickers, exchanges, sic, sic_description, query_window, item105_filings_count, total_item105_all_time_in_submissions, recent_8k_item105_filings, filing_timestamps_utc, accession_numbers, statutory_4_business_day_clock, evidence, capture_sha256, rfc3161_tsr, archive_cache, billing}. Pricing: $0.0080/call (8000 micros) live, $0.0008/call (800 micros, 90% ArchiveCache repeat discount) with immutable original capture_sha256 & RFC 3161 DER TSR. Fail-closed ($0 buyer charge, never cached) on invalid CIK/ticker, mismatch, SEC 403/404/5xx, malformed JSON, or unverified TSA.",
+      "inputs_example": {
+        "ticker": "UNH",
+        "days_back": 1095
+      },
+      "card_yaml_sha256": "12e3542a3c4e88315469d84d8cee224bd4535092ec936f1b5cc8a9b479772bb3",
+      "handler_sha256": "71a59a0a0097261783e80b99ef8745bb0dbe86db371f50f909783e755fe3613a"
     },
     {
       "card_id": "commoncrawl_tranco_authority_quark",
