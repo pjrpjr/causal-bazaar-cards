@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 96,
+  "cards_total": 97,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 58,
+    "L1_meta_routed": 59,
     "L2_sovereign_organism": 32
   },
   "counts_by_tier": {
-    "curated": 90,
+    "curated": 91,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 25,
-    "ambition-main": 12,
+    "ambition-main": 13,
     "ambition-wilder": 10,
     "bazaar-meta": 28,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 94
+    "stateless_inline": 95
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -44,6 +44,7 @@
     "h_bazaar_seo_geo_dominator_v1": "bazaar_seo_geo_dominator_live",
     "h_bazaar_seo_publisher_v2": "bazaar_seo_geo_live_publisher_v2",
     "h_bazaar_seo_serp_waterfall_v1": "bazaar_seo_serp_waterfall_live",
+    "h_blood_ev_meta_verif_v1": "blood_ev_metamorphic_verifier_v1",
     "h_c01_audit_anything_v1": "c01_audit_anything",
     "h_cash_mouth_bounty_radar_v1": "cash_mouth_locked_bounty_radar",
     "h_cash_mouth_myerson_v1": "cash_mouth_myerson_menu_escrow",
@@ -122,7 +123,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "57ebd487ea7ed2381e60e26815ca8b2cf5eb13514fce71d3ae6a1ce5f24dd211",
+  "manifest_sha256": "e01c4408b51417b8cecc80811002b0ad5075182cf3394e391b92db18ad1c1d09",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1312,6 +1313,50 @@
       },
       "card_yaml_sha256": "9f5ee7c6b8f1fc8f82f914a43e124f6f25110a9e57ae8f3edbf0cdccfd993f30",
       "handler_sha256": "b7864a985ed2b89bad97f93b5f1a765b676bb6baca5984c7352d669c6a1b816e"
+    },
+    {
+      "card_id": "blood_ev_metamorphic_verifier_v1",
+      "mother": "ambition-main",
+      "hand_id": "h_blood_ev_meta_verif_v1",
+      "title": "Scientific SOTA & Paper Integrity Verifier Byproduct (Exact GRIM/GRIMMER + Roofline Physics + AST Metamorphic Twin + McNemar)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/blood_ev_metamorphic_verifier_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 100000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule",
+        "nih_nsf_federal_grant_resolver_quark",
+        "ai_visibility_citation_gap_molecule"
+      ],
+      "owner_session_id": "e9e943c2-b40d-40a0-8163-fbed05677a30",
+      "required_output_keys": [
+        "ok",
+        "mode",
+        "verdict",
+        "details",
+        "cache_hit",
+        "archive_cache_discount_pct",
+        "evidence_sha256",
+        "paid_micros"
+      ],
+      "outputs_spec": "Subsidiary paid byproduct from academic-sota-falsifier-viral-engine: {ok, mode, verdict, details, cache_hit, archive_cache_discount_pct, evidence_sha256, paid_micros}. Cold $0.10 (100000 micros) / 24h SQLite WAL ArchiveCache repeat $0.01 (10000 micros, 90% off) / $0 fail-closed on malformed inputs.",
+      "inputs_example": {
+        "mode": "grim_audit",
+        "reported_mean": "3.45",
+        "sample_size": 12
+      },
+      "card_yaml_sha256": "6fbeaa76bb9af1ff808cdd3337763556e0b5df6858507110127c40b7da5d393a",
+      "handler_sha256": "db94e78bb4a0da760fe8cca0bdc2d3ec0bd1a73706fe68f451847876c31651b6"
     },
     {
       "card_id": "commoncrawl_tranco_authority_quark",
