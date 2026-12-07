@@ -1,0 +1,83 @@
+{
+  "schema_version": "sovereign-card-state/1.0",
+  "card_id": "uspto-ptab-ipr-invalidity-quark",
+  "bazaar_card_id": "uspto_ptab_ipr_invalidity_quark",
+  "hand_id": "h_uspto_ptab_ipr_invalidity_v1",
+  "seller_owner_id": "p2p_c136e475823d",
+  "mother": "ambition-main",
+  "scale": "quark",
+  "layer": "L1_meta_routed",
+  "tier": "curated",
+  "parent_demand_id": "PD-009",
+  "requester_card": "patent-fda-breakout-organism",
+  "demand_status": "FULFILLED",
+  "graduation_status": "PENDING_REDTEAM",
+  "status": "ACTIVE",
+  "conversation_id": "c4c78023-b5fc-431b-a6a2-60086b9f2908",
+  "price_micros": 40000,
+  "archive_cache_repeat_micros": 4000,
+  "store_card_url": "https://store-v2.206.189.67.53.sslip.io/card/uspto_ptab_ipr_invalidity_quark",
+  "pr_url": "https://github.com/pjrpjr/causal-bazaar-cards/pull/15",
+  "used_cards": [
+    "multi_tsa_rfc3161_failover_molecule",
+    "us_zero_ram_web_markdown_fetch_live"
+  ],
+  "bazaar_live_verification": {
+    "passed": 5,
+    "required": 4,
+    "status_tag": "proven",
+    "presence_state": "in",
+    "external_paid_ok_count": 5,
+    "receipts": [
+      {
+        "tag": "lantus_ipr_high",
+        "patent_number": "US7713930B2",
+        "run_id": "r_b1f9a0a5678f",
+        "paid_micros": 40000,
+        "tsa_run_id": "r_a2c1cd6f5bee",
+        "receipt_sig": "3ce6af2d9101bf288695caf0c87aabcf7dfb1396078e9f2e228b3d7e0f7ff741"
+      },
+      {
+        "tag": "orange_book_adasuve",
+        "patent_number": "US8387612B2",
+        "run_id": "r_b33655c65fef",
+        "paid_micros": 40000,
+        "tsa_run_id": "r_e58c9e5f26c2",
+        "receipt_sig": "16147561ac9bcf0d86a805b5669dc230ebad3759493de5c01c0ddaae46f6c931"
+      },
+      {
+        "tag": "orange_book_veregen",
+        "patent_number": "US7858662B2",
+        "run_id": "r_2669068bcfb1",
+        "paid_micros": 40000,
+        "tsa_run_id": "r_55616348b758",
+        "receipt_sig": "5525a36d752ce7fe02e97bab724b7294d4927c666b94714a07d59f217be55c3a"
+      },
+      {
+        "tag": "archive_cache_10pct",
+        "patent_number": "US7713930B2",
+        "run_id": "r_d0500418d48d",
+        "paid_micros": 4000,
+        "cache_hit": true,
+        "discount_pct": 90,
+        "receipt_sig": "067cb73b6feb0c9eaa01fd73a9103942319c41992fdf34849d76d24efb7ec366"
+      },
+      {
+        "tag": "biogen_bare_num_ipr_medium",
+        "patent_number": "US8900577B2",
+        "run_id": "r_7508d0488e67",
+        "paid_micros": 40000,
+        "tsa_run_id": "r_2a9ed4e270f9",
+        "receipt_sig": "bff4e0500ccb6c4ba4e7c4da18b1f03b4a99f1a7066b2d7a54a2c23e8a5093a4"
+      }
+    ],
+    "negative_fail_closed": {
+      "input": "EP1234567B1",
+      "run_id": "r_6b61f48688c1",
+      "outcome": "fail",
+      "paid_micros": 0,
+      "receipt_sig": "9ea0bc7e11b1c4a033f2efda791aeeb21980e07ad13dd38657e7ec5d60f39098"
+    }
+  },
+  "updated_at_utc": "2026-12-07T18:22:00Z"
+}
