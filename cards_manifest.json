@@ -60,7 +60,7 @@
     "h_us_airgap_sandbox_live_v1": "us_airgapped_cloud_sandbox_exec_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live"
   },
-  "manifest_sha256": "10e643c8bdc0d6d14e1c33224abdb5d8bcf958f312190d69df21a815c86a1fc0",
+  "manifest_sha256": "14412d577f24484a6a040730f0fc9cebe7e7dc08b3cbcf81b037cf305819b28a",
   "cards": [
     {
       "card_id": "atom1_cliff_arb",
@@ -454,7 +454,7 @@
       "path": "cards/ambition-expansion/bazaar_people_outcome_v1",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 60,
+      "timeout_sec": 90,
       "max_memory_mb": 64,
       "price_micros": 200000,
       "archive_cache_ttl_sec": 0,
@@ -480,7 +480,7 @@
         "domain": "resend.com",
         "outreach_mode": "preview_only"
       },
-      "card_yaml_sha256": "9edd60a786e92bbf93067c8296cd9e81602ecab4b0e319e8fe13880cc13bb9e9",
+      "card_yaml_sha256": "c3edc9157a555770d8964500e9edde93488a0f5529a0097e74b0c7af4e66d77f",
       "handler_sha256": "fafc9149a7005d3bba8ad350601b2d9f5bee35530e312573ace8222888597bd2"
     },
     {

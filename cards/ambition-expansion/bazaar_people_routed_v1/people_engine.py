@@ -1456,6 +1456,7 @@ def call_bazaar_card_sync(
     max_price_micros: int = 100_000,
     http_json: HttpJsonFn = default_http_json,
     timeout: float = 45.0,
+    retries: int = 3,
 ) -> dict[str, Any]:
     tok = read_allowlisted_buyer_token(buyer_token)
     if not tok:
@@ -1464,11 +1465,12 @@ def call_bazaar_card_sync(
     hdrs = {"Authorization": f"Bearer {tok}", "Idempotency-Key": ik}
     body = {"input": inputs, "idem_key": ik, "max_cost_micros": int(max_price_micros)}
     st, data = 0, {}
-    for attempt in range(3):
+    max_attempts = max(1, int(retries))
+    for attempt in range(max_attempts):
         st, data = http_json("POST", f"{store_url.rstrip('/')}/use/{urllib.parse.quote(card_id)}", body, hdrs, timeout)
         if st in (200, 201):
             return data
-        if st in (0, 502, 503, 504) and attempt < 2:
+        if st in (0, 502, 503, 504) and attempt + 1 < max_attempts:
             time.sleep(1.5 * (attempt + 1))
             continue
         break
@@ -1931,8 +1933,18 @@ def execute_l1_routed(
 
     verified_contacts: list[dict[str, Any]] = []
     rejected_attempts: list[dict[str, Any]] = []
+    known_catch_all: bool | None = None
 
     for c in dedup_cands[:6]:
+        if known_catch_all is True and not allow_catch_all and not c["corroborated_urls"]:
+            rejected_attempts.append(
+                {
+                    "email": c["email"],
+                    "status": "catchall_uncorroborated_rejected",
+                    "reason": "Skipped redundant SMTP probe on known catch-all domain without corroboration",
+                }
+            )
+            continue
         vr = verify_email_strict(
             c["email"],
             expected_domain=dom,
@@ -1945,6 +1957,8 @@ def execute_l1_routed(
             smtp_fn=smtp_fn,
             http_get=http_get,
         )
+        if vr.get("catch_all") is True:
+            known_catch_all = True
         if vr.get("verified"):
             verified_contacts.append(
                 {
@@ -2287,7 +2301,7 @@ def execute_l2_outcome_engine(
     cogs_micros = 0
     prov_lock = threading.Lock()
 
-    def _call_subcard(cid: str, payload: dict[str, Any], max_micros: int) -> dict[str, Any]:
+    def _call_subcard(cid: str, payload: dict[str, Any], max_micros: int, sub_timeout: float = 18.0) -> dict[str, Any]:
         nonlocal cogs_micros
         idem = f"bp_l2_{sha256_hex(canonical_json({'cid': cid, 'd': dom, 'p': payload, 'm': outreach_mode, 'ts': int(time.time() // 60)}))[:18]}"
         if bazaar_invoke is not None:
@@ -2301,7 +2315,8 @@ def execute_l2_outcome_engine(
                 idem_key=idem,
                 max_price_micros=max_micros,
                 http_json=http_json,
-                timeout=45.0,
+                timeout=sub_timeout,
+                retries=1,
             )
         else:
             return {"ok": False, "outcome": "fail", "error": "NO_SUBCARD_RAIL", "paid_micros": 0}
@@ -2318,7 +2333,11 @@ def execute_l2_outcome_engine(
                 }
             )
         out_inner = res.get("output") if isinstance(res.get("output"), dict) else res
-        return out_inner if isinstance(out_inner, dict) else {"raw": out_inner}
+        if not isinstance(out_inner, dict):
+            return {"raw": out_inner}
+        if not res.get("ok") and res.get("error") and "error" not in out_inner:
+            return {**out_inner, "error": res.get("error")}
+        return out_inner
 
     # Execute sibling Hypergraph nodes concurrently: L1 people + web markdown + TLS/DMARC witness + optional PD-015 quark
     l1_payload = {
@@ -2335,17 +2354,18 @@ def execute_l2_outcome_engine(
 
     def _run_l1() -> dict[str, Any]:
         if bazaar_invoke is not None or eff_token:
-            r = _call_subcard("bazaar_people_routed_v1", l1_payload, 30_000)
+            r = _call_subcard("bazaar_people_routed_v1", l1_payload, 30_000, sub_timeout=22.0)
             if r.get("ok") or r.get("verified") or r.get("verified_contacts"):
                 return r
-            if r.get("error") in ("NO_SUBCARD_RAIL", "card not found", "card is currently offline"):
+            err_s = str(r.get("error") or "")
+            if err_s in ("NO_SUBCARD_RAIL", "card not found", "card is currently offline") or err_s.startswith("HTTP_"):
                 return execute_l1_routed(l1_payload, cache=active_cache, doh_query=doh_query, http_get=http_get, http_json=http_json, smtp_fn=smtp_fn)
             return r
         return execute_l1_routed(l1_payload, cache=active_cache, doh_query=doh_query, http_get=http_get, http_json=http_json, smtp_fn=smtp_fn)
 
     def _run_web_fetch() -> dict[str, Any]:
         if bazaar_invoke is not None or eff_token:
-            r = _call_subcard("us_zero_ram_web_markdown_fetch_live", {"url": f"https://{dom}", "max_chars": 6000, "timeout": 12}, 25_000)
+            r = _call_subcard("us_zero_ram_web_markdown_fetch_live", {"url": f"https://{dom}", "max_chars": 6000, "timeout": 10}, 25_000, sub_timeout=16.0)
             if isinstance(r, dict) and r.get("ok"):
                 return r
         st, body, _ = http_get(f"https://{dom}", None, 8.0)
@@ -2353,10 +2373,16 @@ def execute_l2_outcome_engine(
 
     def _run_tls_witness() -> dict[str, Any]:
         if bazaar_invoke is not None or eff_token:
-            r = _call_subcard("us_tls_dnssec_dmarc_witness_live", {"domain": dom, "include_tsa": False}, 25_000)
+            r = _call_subcard("us_tls_dnssec_dmarc_witness_live", {"domain": dom, "include_tsa": False}, 25_000, sub_timeout=16.0)
             if isinstance(r, dict) and (r.get("domain") or r.get("dmarc_policy")):
                 return r
-        return {"domain": dom, "dmarc_policy": "unknown", "dnssec_ad_validated": False}
+        infra_fb = resolve_and_verify_domain(dom, doh_query=doh_query, http_get=http_get, timeout=5.0)
+        return {
+            "domain": dom,
+            "dmarc_policy": infra_fb.get("dmarc_policy", "unknown"),
+            "dnssec_ad_validated": False,
+            "has_spf": bool(infra_fb.get("has_spf", False)),
+        }
 
     def _run_triggers() -> dict[str, Any]:
         if (bazaar_invoke is not None or eff_token) and bool(req.get("use_pd015_quark", False)):

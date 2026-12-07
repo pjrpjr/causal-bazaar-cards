@@ -11,7 +11,7 @@ scale: "organism"
 runtime: "python3.12-stdlib"
 entrypoint: "handler.py:handle"
 execution_class: "stateless_inline"
-timeout_sec: 60
+timeout_sec: 90
 max_memory_mb: 64
 price_micros: 200000
 archive_cache_ttl_sec: 0
