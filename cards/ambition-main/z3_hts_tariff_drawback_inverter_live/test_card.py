@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated unit tests for z3_hts_tariff_drawback_inverter_live."""
+"""Isolated unit tests for z3_hts_tariff_drawback_inverter_live (v2.0 zero-fabrication)."""
 
 from __future__ import annotations
 
@@ -41,13 +41,38 @@ class TestTariffInverterCard(unittest.TestCase):
         self.assertTrue(oi["ok"])
         self.assertEqual(oi["stage2_origin_inversion"]["best_lawful_route"]["assembly_hub"], "MX")
 
-    def test_live_xray_shape_with_mocked_http(self) -> None:
-        with patch.object(handler, "fetch_usitc", return_value={"ok": True, "rows": [{"htsno": "8504.40.95", "hts_digits": "85044095", "general_mfn_pct": 0.0}], "raw_sha256": "a" * 64}), \
-             patch.object(handler, "fetch_sec_filers", return_value={"ok": True, "filers": [{"cik": "0000751978", "display_name": "VICOR CORP"}]}):
-            out = handler.handle({"mode": "xray", "hts_or_keyword": "8504.40"})
-        self.assertTrue(out["ok"])
-        self.assertEqual(out["resolved_hts8"], "85044095")
-        self.assertIn("proof_sha256", out)
+    def test_live_xray_zero_fabrication_and_metamorphic_variance(self) -> None:
+        usitc_batt = {
+            "ok": True,
+            "resolved_hts8": "85076000",
+            "primary_row": {"htsno": "8507.60.00", "hts_digits": "85076000", "general_mfn_pct": 3.4, "special_fta_iso2": ["CA", "MX", "SG"]},
+            "rows": [{"htsno": "8507.60.00", "hts_digits": "85076000", "general_mfn_pct": 3.4}],
+            "ch99_rows": [],
+            "max_observed_ch99_add_pct": 0.0,
+            "raw_sha256": "a" * 64,
+        }
+        usitc_solar = {
+            "ok": True,
+            "resolved_hts8": "85414300",
+            "primary_row": {"htsno": "8541.43.00", "hts_digits": "85414300", "general_mfn_pct": 0.0, "special_fta_iso2": []},
+            "rows": [{"htsno": "8541.43.00", "hts_digits": "85414300", "general_mfn_pct": 0.0}],
+            "ch99_rows": [{"htsno": "9903.45.40", "incremental_rate_pct": 15.0}],
+            "max_observed_ch99_add_pct": 15.0,
+            "raw_sha256": "b" * 64,
+        }
+        with patch.object(handler, "fetch_sec_filers", return_value={"ok": True, "filers": [{"cik": "0000751978", "display_name": "VICOR CORP"}]}):
+            with patch.object(handler, "fetch_usitc", return_value=usitc_batt):
+                out_a = handler.handle({"mode": "xray", "hts_or_keyword": "8507.60"})
+            with patch.object(handler, "fetch_usitc", return_value=usitc_solar):
+                out_b = handler.handle({"mode": "xray", "hts_or_keyword": "8541.43"})
+        self.assertTrue(out_a["ok"] and out_b["ok"])
+        self.assertIsNone(out_a["stage1_drawback"]["total_recoverable_refund_usd"])
+        self.assertIsNone(out_b["stage1_drawback"]["total_recoverable_refund_usd"])
+        self.assertIsNone(out_a["stage2_origin_inversion"]["baseline_cn_direct_duty_usd"])
+        self.assertNotEqual(
+            out_a["stage1_drawback"]["statutory_combined_drawback_recovery_bps_of_value"],
+            out_b["stage1_drawback"]["statutory_combined_drawback_recovery_bps_of_value"],
+        )
 
 
 if __name__ == "__main__":
