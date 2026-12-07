@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "bazaar_intel_competitor_poacher_live"
+mother: "singularity-cmd"
+hand_id: "h_bazaar_intel_poacher_v1"
+title: "bazaar.intel Competitor Funnel Poacher & Counter-Creative Blackbox (L2 · 100x treg)"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 55
+max_memory_mb: 64
+price_micros: 150000
+archive_cache_ttl_sec: 604800
+external_egress: true
+owner_session_id: "2bf6b87a-85bc-42e5-a0e3-80a01fee981e"
+used_cards: ["bazaar_intel_ad_social_waterfall_live", "us_zero_ram_web_markdown_fetch_live", "barbarian_virtual_mcp_policy_auditor_live"]
+required_output_keys: ["ok", "card_id", "competitor", "tco_collapse", "policy_preflight", "counter_creatives", "billing", "dossier_sha256"]
+outputs_spec: "Verified conversion blackbox: {ok, card_id, hand_id, competitor, tco_collapse (3-yr savings, payback_days, idiot_index), funnel_weaknesses, policy_preflight, counter_creatives (Meta Ads CSV, Google RSA CSV, 30s TikTok SRT), bazaar_people_handoff (zero-spam opt-in prospect router -> bazaar_people_outcome_v1), proof_hub, economics, billing, dossier_sha256}."
+inputs_example: {"competitor": "treg", "monthly_spend_usd": 1100, "team_seats": 6, "allow_live": false}
