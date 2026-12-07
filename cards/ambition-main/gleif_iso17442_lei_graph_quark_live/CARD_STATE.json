@@ -1,0 +1,102 @@
+{
+  "schema_version": "sovereign-card-state/1.0",
+  "card_id": "gleif-iso17442-lei-graph-quark",
+  "bazaar_card_id": "gleif_iso17442_lei_graph_quark_live",
+  "hand_id": "h_pd001_gleif_lei_graph_live_v1",
+  "seller_owner_id": "p2p_c136e475823d",
+  "mother": "ambition-main",
+  "scale": "quark",
+  "layer": "L1_meta_routed",
+  "tier": "curated",
+  "parent_meta": "sovereign-proof-clearinghouse",
+  "demand_id": "PD-001",
+  "demand_status": "FULFILLED",
+  "graduation_status": "PENDING_REDTEAM",
+  "status": "ACTIVE",
+  "conversation_id": "39dab36f-a71d-48c6-9079-e420f23b4509",
+  "price_micros": 10000,
+  "archive_cache_repeat_micros": 1000,
+  "archive_cache_discount_pct": 90,
+  "used_cards": [
+    "multi_tsa_rfc3161_failover_molecule"
+  ],
+  "store_card_url": "https://bazaar.fastmesh.dev/card/gleif_iso17442_lei_graph_quark_live",
+  "x402_use_url": "https://bazaar.fastmesh.dev/x402/use/gleif_iso17442_lei_graph_quark_live",
+  "repo_pr_url": "https://github.com/pjrpjr/causal-bazaar-cards/pull/8",
+  "bazaar_live_verification": {
+    "passed": 5,
+    "required": 4,
+    "status_tag": "proven",
+    "presence_state": "in",
+    "freshness_state": "fresh",
+    "external_paid_ok_count": 5,
+    "openssl_ts_reply_verified": true,
+    "http_402_x402_verified": true,
+    "receipts_verified_by_card": [
+      {
+        "tag": "apple_exact_lei_reporting_exception",
+        "run_id": "r_7b8c0968cb08",
+        "paid_micros": 10000,
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "gleif_sha256": "8ad82a538e48b20b1432627c6bef48e05447970179677cdf2a9e3b2524ed2cc3",
+        "tsr_sha256": "a4e1a2be45bd112951fed535c357afe4738bd2cf7ec6298609375f3e369aaca1",
+        "tsa_provider": "digicert.com",
+        "receipt_sig": "7f6c8eae2451d99c0789451adb1a6742d1877dd8fbe04eb53798d6e896aa6639"
+      },
+      {
+        "tag": "jpmorgan_india_parent_graph",
+        "run_id": "r_f1024aaaf6f6",
+        "paid_micros": 10000,
+        "lei": "549300L8XFJMOEY4U819",
+        "direct_parent_lei": "549300MW265RRCSDUE83",
+        "ultimate_parent_lei": "8I5DZWZKVSZI1NUHU748",
+        "gleif_sha256": "63241912bfde63d3edc66b055e0afd7ac5055f72651563c8cb997f8c4a9f5a91",
+        "tsr_sha256": "70e6e6db49a0456b69cf9860d999babfc7da78f9f60260c642377ae128d749b8",
+        "tsa_provider": "digicert.com",
+        "receipt_sig": "b6f61433c37c9eefe4c348422a30fb04ca24a962c9a2cc2c5c048970ea68b227"
+      },
+      {
+        "tag": "stripe_company_name_search_parents",
+        "run_id": "r_c031907ba2b2",
+        "paid_micros": 10000,
+        "lei": "549300CLHGIPTCYHQ143",
+        "direct_parent_lei": "254900VYCQ4K0SLSXF22",
+        "ultimate_parent_lei": "254900VYCQ4K0SLSXF22",
+        "gleif_sha256": "500e1f13a40e469e933b7789f98b11a167809b5befe821371cae945f3da16047",
+        "tsr_sha256": "86789248007b4cccc4ae950b03bd023ecc1ca6e2c9a59b2425f5ed1bbdce1fae",
+        "tsa_provider": "digicert.com",
+        "receipt_sig": "dbb650ce0455ce3efc5bd1677ae3028757a519d0f500623517a02f6a2edfb15b"
+      },
+      {
+        "tag": "archive_cache_10pct_apple_repeat",
+        "run_id": "r_adbfa35991f3",
+        "paid_micros": 1000,
+        "cache_hit": true,
+        "archive_cache_discount_pct": 90,
+        "gleif_sha256": "8ad82a538e48b20b1432627c6bef48e05447970179677cdf2a9e3b2524ed2cc3",
+        "tsr_sha256": "a4e1a2be45bd112951fed535c357afe4738bd2cf7ec6298609375f3e369aaca1",
+        "receipt_sig": "3a56371e35e438bfcfc74253c12884248d9131d502eb8121b629566cbda63ca9"
+      },
+      {
+        "tag": "asml_eu_company_name_fresh",
+        "run_id": "r_911df8e01908",
+        "paid_micros": 10000,
+        "lei": "724500Y6DUVHQD6OXN27",
+        "gleif_sha256": "c98efb2331ca3b83b53401b16eaa26cba15e990acbc0d02eeb02ad2de9785b4b",
+        "tsr_sha256": "a8b4f95653bb06422a6443dff157b03dde6a81fe2b047161774aa83616bb08a7",
+        "tsa_provider": "digicert.com",
+        "receipt_sig": "17aedd0ebace544bd45dcb2df86bc09ea34fb93f0d1cc1cfe1627cfa4fbff818"
+      }
+    ],
+    "negative_fail_closed": {
+      "run_id": "r_36976ba67f36",
+      "lei": "INR2EJN1ERAN0W5ZP900",
+      "outcome": "fail",
+      "error": "INVALID_LEI_MOD97",
+      "mod97_valid": false,
+      "paid_micros": 0,
+      "receipt_sig": "09e3f48f416f1de688a8a202322dab20ec40b967ded0f0ee8427a3c06d8d201c"
+    }
+  },
+  "updated_at_utc": "2026-12-07T18:00:00Z"
+}
