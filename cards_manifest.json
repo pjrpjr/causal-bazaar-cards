@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 68,
+  "cards_total": 70,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 41,
-    "L2_sovereign_organism": 21
+    "L1_meta_routed": 42,
+    "L2_sovereign_organism": 22
   },
   "counts_by_tier": {
-    "curated": 62,
+    "curated": 64,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 21,
-    "ambition-main": 10,
+    "ambition-main": 12,
     "ambition-wilder": 6,
     "bazaar-meta": 15,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 66
+    "stateless_inline": 68
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -86,6 +86,8 @@
     "h_us_reg_grid_radar_v1": "us_regulatory_cliff_and_grid_radar_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
     "h_uspto_ptab_ipr_invalidity_v1": "uspto_ptab_ipr_invalidity_quark",
+    "h_veritas_polytope_shield_v1": "veritas_polytope_oracle_arb_shield_pro",
+    "h_veritas_sec_smt_pro_v1": "veritas_sec_gaap_smt_falsifier_pro",
     "h_z3_hts_tariff_drawback_inverter_v1": "z3_hts_tariff_drawback_inverter_live",
     "hand_pd002_sec_8k_item105_v1": "sec_edgar_8k_item105_witness_quark",
     "hand_pd007_sqlite_pg_migration_v1": "sqlite_postgres_topological_migration_molecule",
@@ -94,7 +96,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "f40e83f136192e92ab572e3d7555d38e2f0b240d90085278b24ec2dee4bc9deb",
+  "manifest_sha256": "a14505ca51f45199c13dc3531478d94f5db5fc524c50926f615a8f4e7c3cdd08",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1454,6 +1456,94 @@
       },
       "card_yaml_sha256": "e9cf11dd93d7acb104f15a8d7e55ed3dc061321ac5f9c5b23532db57dabd398c",
       "handler_sha256": "2bbdb6f0fd16314d1b83f7e8e8a4ec2b5799b70c9d939855499d9bc764848332"
+    },
+    {
+      "card_id": "veritas_polytope_oracle_arb_shield_pro",
+      "mother": "ambition-main",
+      "hand_id": "h_veritas_polytope_shield_v1",
+      "title": "Marginal Polytope Farkas Arbitrage, S2-27 Oracle Ambiguity Shield & ZK Twin-Witness Prover",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "civilization",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/veritas_polytope_oracle_arb_shield_pro",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 128,
+      "price_micros": 250000,
+      "archive_cache_ttl_sec": 3600,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule",
+        "notary_codex_merkle_verifier_live",
+        "vcg_outcome_escrow_clearing_live",
+        "defi_amm_slippage_and_liquidation_cliff_oracle"
+      ],
+      "owner_session_id": "231e3ef1-62a6-4325-9cd6-4f6d1192b110",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "mode",
+        "verdict",
+        "proof_sha256",
+        "billing"
+      ],
+      "outputs_spec": "Spear x Shield Formal Market & Circuit Clearing Blackbox: {ok, card_id, hand_id, mode (polytope_farkas|clause_shield|zk_twin_witness|live_polymarket_scan), verdict, blind_capsule, used_cards, billing, proof_sha256}. Pricing: $0.25/call cold / $0.025 ArchiveCache repeat / $0 fail-closed on invalid dims, malformed constraints, or upstream errors.",
+      "inputs_example": {
+        "mode": "clause_shield",
+        "question": "Will X happen before midnight ET?",
+        "description": "Resolves via consensus of credible reporting; 50-50 if cancelled.",
+        "yes_price": 0.52
+      },
+      "card_yaml_sha256": "f28aed01009b1f849fe8da15d43b7006a33ee61a380cf6dadb34068594abc5d0",
+      "handler_sha256": "b411e25c9b5db8b818ba69b13724c488f03cba55f06edaa481b35103dd73a6cd"
+    },
+    {
+      "card_id": "veritas_sec_gaap_smt_falsifier_pro",
+      "mother": "ambition-main",
+      "hand_id": "h_veritas_sec_smt_pro_v1",
+      "title": "SEC EDGAR XBRL & Bond Covenant GAAP Conservation Formal Falsifier (V5-010 x S02-27)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/veritas_sec_gaap_smt_falsifier_pro",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 128,
+      "price_micros": 150000,
+      "archive_cache_ttl_sec": 21600,
+      "external_egress": true,
+      "used_cards": [
+        "sec_edgar_8k_item105_witness_quark",
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "231e3ef1-62a6-4325-9cd6-4f6d1192b110",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "cik",
+        "entity_name",
+        "smt_conservation_audit",
+        "extracted_financials",
+        "field_provenance",
+        "high_risk_8k_filings",
+        "evidence_sha256",
+        "billing"
+      ],
+      "outputs_spec": "Exact-Fraction SEC EDGAR XBRL & Bond Covenant Conservation Verifier: {ok, card_id, hand_id, cik, ticker, entity_name, extracted_financials, field_provenance, smt_conservation_audit (balance_sheet + Sloan accrual 12% + YoY AR-vs-Rev 25% + J.Crew unrestricted-sub basket UNSAT core), high_risk_8k_filings (Items 1.03/1.05/2.04/4.02), blind_capsule, rfc3161_tsr, evidence_sha256, billing}. Pricing: $0.15/call cold / $0.015 ArchiveCache repeat / $0 fail-closed on invalid CIK/ticker or upstream failure.",
+      "inputs_example": {
+        "ticker": "SMCI",
+        "include_tsa": false
+      },
+      "card_yaml_sha256": "8a75227fd1a1930df688a9b8abed1382e5fd093b44ecd4777e24ce96916bba3b",
+      "handler_sha256": "01050168032a23670d85983055a73b1951aaea156ba00896b6d1e67a65dfeb28"
     },
     {
       "card_id": "z3_hts_tariff_drawback_inverter_live",

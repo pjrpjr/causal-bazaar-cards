@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "veritas_sec_gaap_smt_falsifier_pro"
+mother: "ambition-main"
+hand_id: "h_veritas_sec_smt_pro_v1"
+title: "SEC EDGAR XBRL & Bond Covenant GAAP Conservation Formal Falsifier (V5-010 x S02-27)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 128
+price_micros: 150000
+archive_cache_ttl_sec: 21600
+external_egress: true
+owner_session_id: "231e3ef1-62a6-4325-9cd6-4f6d1192b110"
+used_cards: ["sec_edgar_8k_item105_witness_quark", "multi_tsa_rfc3161_failover_molecule"]
+required_output_keys: ["ok", "card_id", "cik", "entity_name", "smt_conservation_audit", "extracted_financials", "field_provenance", "high_risk_8k_filings", "evidence_sha256", "billing"]
+outputs_spec: "Exact-Fraction SEC EDGAR XBRL & Bond Covenant Conservation Verifier: {ok, card_id, hand_id, cik, ticker, entity_name, extracted_financials, field_provenance, smt_conservation_audit (balance_sheet + Sloan accrual 12% + YoY AR-vs-Rev 25% + J.Crew unrestricted-sub basket UNSAT core), high_risk_8k_filings (Items 1.03/1.05/2.04/4.02), blind_capsule, rfc3161_tsr, evidence_sha256, billing}. Pricing: $0.15/call cold / $0.015 ArchiveCache repeat / $0 fail-closed on invalid CIK/ticker or upstream failure."
+inputs_example: {"ticker": "SMCI", "include_tsa": false}
