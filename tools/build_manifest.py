@@ -202,6 +202,14 @@ def validate_card_dir(card_dir: Path, repo_root: Path) -> tuple[dict[str, Any] |
         errors.append(f"{rel_dir}/card.yaml: entrypoint escapes card directory")
     elif handler_path.is_file():
         errors.extend(audit_handler_ast(handler_path, ep_func, card_dir))
+        # Audit all sibling helper .py files (excluding test_card.py) for stdlib purity & secrets
+        for py_file in sorted(card_dir.glob("*.py")):
+            if py_file.resolve() == handler_path.resolve() or py_file.name == "test_card.py":
+                continue
+            errors.extend(scan_text_for_secrets(py_file.read_text(encoding="utf-8", errors="replace"), f"{rel_dir}/{py_file.name}"))
+            # Audit stdlib-only imports (no entrypoint func requirement for helper modules)
+            helper_errs = [e for e in audit_handler_ast(py_file, "__helper__", card_dir) if "entrypoint function '__helper__'" not in e]
+            errors.extend(helper_errs)
     else:
         errors.append(f"{rel_dir}/card.yaml: entrypoint file '{ep_file}' does not exist")
 

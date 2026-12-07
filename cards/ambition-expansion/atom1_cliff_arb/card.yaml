@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "atom1_cliff_arb"
+mother: "ambition-expansion"
+hand_id: "h_atom1_cliff_arb_v1"
+title: "Atom-1 Non-Smooth Pricing Cliff Bisector, Negative-Price Dispatch & Reroute Spread Core"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 20
+max_memory_mb: 96
+price_micros: 5000
+archive_cache_ttl_sec: 120
+external_egress: false
+owner_session_id: "5f6cc921-a4f6-4e1f-85d0-78ea8668bee0"
+used_cards: []
+required_output_keys: ["ok", "atom_id", "op", "result", "result_sha256"]
+outputs_spec: "Deterministic cliff-arbitrage result envelope: {ok, atom_id, op, result, result_sha256} covering bisect_cliff, dispatch_neg_price, infer_floor, and reroute_spread."
+inputs_example: {"op": "dispatch_neg_price", "prices": [-50.0, -40.0, 20.0, 80.0], "power_kw": 100.0, "battery_kwh": 100.0, "min_run_slots": 1, "fee_per_kwh": 0.01}

@@ -120,6 +120,9 @@ def build_intake_plan(
     ledger_path: Path,
     repo_root: Path = REPO_ROOT,
     stages: set[str] | None = None,
+    has_code_only: bool = False,
+    layer_filter: str = "",
+    sort_by: str = "topo_rank",
 ) -> dict[str, Any]:
     target_stages = {s.upper() for s in (stages or {"S0"})}
     manifest = build_manifest.build_manifest(repo_root)
@@ -152,8 +155,13 @@ def build_intake_plan(
         if card_id in existing_ids:
             already_hosted += 1
             continue
+        has_code = bool(row.get("has_code") or row.get("has_source_code"))
+        if has_code_only and not has_code:
+            continue
         mother = normalize_mother(str(row.get("mother") or row.get("foreman") or row.get("source_mother") or ""))
         scale, layer, tier = infer_scale_and_layer(row)
+        if layer_filter and layer != layer_filter:
+            continue
         is_standalone_flagship = bool(row.get("standalone_oss_flagship")) and scale in ("organism", "civilization")
         if is_standalone_flagship:
             standalone_flagships += 1
@@ -165,8 +173,12 @@ def build_intake_plan(
         if exec_class not in build_manifest.VALID_EXEC_CLASSES:
             exec_class = "stateless_inline"
         parent_meta = str(row.get("parent_meta") or ("bazaar.meta" if layer == "L0_leaf" else ""))
+        topo_rank = int(row["topo_rank"]) if row.get("topo_rank") is not None else 999_999
         candidates.append(
             {
+                "topo_rank": topo_rank,
+                "topo_tier": str(row.get("topo_tier") or ""),
+                "has_code": has_code,
                 "card_id": card_id,
                 "hand_id": hand_id,
                 "mother": mother,
@@ -183,11 +195,17 @@ def build_intake_plan(
             }
         )
 
+    if sort_by == "topo_rank":
+        candidates.sort(key=lambda c: (c["topo_rank"], not c["has_code"], c["card_id"]))
+
     return {
         "ok": True,
         "ledger_exists": True,
         "ledger_path": str(ledger_path),
         "target_stages": sorted(target_stages),
+        "has_code_only": has_code_only,
+        "layer_filter": layer_filter,
+        "sort_by": sort_by,
         "ledger_rows_total": len(rows),
         "existing_monorepo_cards": len(existing_ids),
         "already_hosted_in_monorepo": already_hosted,
@@ -202,6 +220,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ledger", default=str(DEFAULT_MASTER_LEDGER), help="Path to 14D master ledger JSON")
     parser.add_argument("--repo-root", default=str(REPO_ROOT), help="Path to causal-bazaar-cards repo root")
     parser.add_argument("--stages", default="S0", help="Comma-separated stages to include (default: S0)")
+    parser.add_argument("--has-code-only", action="store_true", help="Only include cards with has_code=true")
+    parser.add_argument("--layer", default="", help="Filter by SPEC-004 layer (L0_leaf|L1_meta_routed|L2_sovereign_organism)")
+    parser.add_argument("--sort-by", default="topo_rank", choices=["topo_rank", "ledger_order"])
     parser.add_argument("--plan", action="store_true", help="Print dry-run ingestion plan (default)")
     parser.add_argument("--apply", action="store_true", help="Scaffold planned S0 cards into cards/<mother>/<card_id>/")
     parser.add_argument("--limit", type=int, default=20, help="Max cards to scaffold per --apply invocation")
@@ -209,7 +230,14 @@ def main(argv: list[str] | None = None) -> int:
 
     stages = {s.strip().upper() for s in args.stages.split(",") if s.strip()}
     root = Path(args.repo_root).expanduser().resolve()
-    plan = build_intake_plan(ledger_path=Path(args.ledger).expanduser().resolve(), repo_root=root, stages=stages)
+    plan = build_intake_plan(
+        ledger_path=Path(args.ledger).expanduser().resolve(),
+        repo_root=root,
+        stages=stages,
+        has_code_only=args.has_code_only,
+        layer_filter=args.layer,
+        sort_by=args.sort_by,
+    )
 
     if args.apply and plan.get("candidates"):
         scaffolded: list[str] = []

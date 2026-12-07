@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "atom5_formal_symbolic_core"
+mother: "ambition-expansion"
+hand_id: "h_atom5_formal_symbolic_v1"
+title: "Atom-5 Exact Rational LP, Polytope Arbitrage Verifier, Ledger Conservation & Lean4/SMT Emitter"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 20
+max_memory_mb: 96
+price_micros: 6000
+archive_cache_ttl_sec: 120
+external_egress: false
+owner_session_id: "5f6cc921-a4f6-4e1f-85d0-78ea8668bee0"
+used_cards: []
+required_output_keys: ["ok", "atom_id", "op", "result", "result_sha256"]
+outputs_spec: "Exact rational symbolic proof envelope: {ok, atom_id, op, result, result_sha256} covering verify_polytope_arb, exact_lp, audit_conservation, emit_lean4, prove_rule_equiv, and emit_smtlib2."
+inputs_example: {"op": "verify_polytope_arb", "legs": [{"name": "YES", "ask": "0.42", "bid": "0.40", "ask_size": "100"}, {"name": "NO", "ask": "0.51", "bid": "0.49", "ask_size": "100"}]}

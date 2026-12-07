@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "atom6_graph_ot_core"
+mother: "ambition-expansion"
+hand_id: "h_atom6_graph_ot_v1"
+title: "Atom-6 SPFA Negative-Cycle Arbitrage, Min-Cost Max-Flow & Log-Domain Sinkhorn Optimal Transport"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 20
+max_memory_mb: 96
+price_micros: 5000
+archive_cache_ttl_sec: 120
+external_egress: false
+owner_session_id: "5f6cc921-a4f6-4e1f-85d0-78ea8668bee0"
+used_cards: []
+required_output_keys: ["ok", "atom_id", "op", "result", "result_sha256"]
+outputs_spec: "Graph flow & optimal transport envelope: {ok, atom_id, op, result, result_sha256} covering spfa_negative_cycle, max_flow_min_cut, min_cost_flow, sinkhorn_ot, and sinkhorn_kronecker_ot."
+inputs_example: {"op": "spfa_negative_cycle", "edges": [["USD", "EUR", -0.2], ["EUR", "JPY", -0.2], ["JPY", "USD", -0.2]]}

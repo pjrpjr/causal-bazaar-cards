@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "atom4_stochastic_regime_core"
+mother: "ambition-expansion"
+hand_id: "h_atom4_stochastic_regime_v1"
+title: "Atom-4 Anytime-Valid E-Process Regime Break, Volatility Harvester & EVT Contagion Shield"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 20
+max_memory_mb: 96
+price_micros: 5000
+archive_cache_ttl_sec: 120
+external_egress: false
+owner_session_id: "5f6cc921-a4f6-4e1f-85d0-78ea8668bee0"
+used_cards: []
+required_output_keys: ["ok", "atom_id", "op", "result", "result_sha256"]
+outputs_spec: "Deterministic stochastic regime & tail-risk result envelope: {ok, atom_id, op, result, result_sha256} covering eprocess_regime_break, harvest_chaos_volatility, parrondo_exact_proof, and evt_contagion_shield."
+inputs_example: {"op": "parrondo_exact_proof", "p_a": 0.495, "p_b1": 0.095, "p_b2": 0.745, "mod_m": 3}
