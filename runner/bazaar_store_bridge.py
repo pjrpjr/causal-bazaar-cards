@@ -221,6 +221,7 @@ class MultiplexedStoreBridge:
         poll_timeout: float = 20.0,
         sync_interval: float = 60.0,
         heartbeat_interval: float = 45.0,
+        allow_zero_price_curated: bool = False,
     ) -> None:
         self.store = store_client
         self.runner = runner_client
@@ -228,6 +229,7 @@ class MultiplexedStoreBridge:
         self.poll_timeout = poll_timeout
         self.sync_interval = sync_interval
         self.heartbeat_interval = heartbeat_interval
+        self.allow_zero_price_curated = bool(allow_zero_price_curated)
         self._pool = ThreadPoolExecutor(max_workers=max(2, int(max_workers)))
         self._stop = threading.Event()
         self._lock = threading.Lock()
@@ -240,6 +242,8 @@ class MultiplexedStoreBridge:
         self.last_error = ""
         self.mounted: dict[str, dict[str, Any]] = {}  # hand_id -> card meta
         self.skipped_foreign: dict[str, str] = {}     # card_id -> foreign owner_id
+        self.blocked_seat_cap: dict[str, dict[str, int]] = {}  # SPEC-006: refused silent $0 downgrade
+        self.blocked_zero_price: list[str] = []                # SPEC-006: curated card with price_micros==0
         self.events_processed = 0
         self.events_ok = 0
         self.events_failed = 0
@@ -259,9 +263,18 @@ class MultiplexedStoreBridge:
         return who
 
     def sync_curated_catalog(self) -> dict[str, Any]:
+        # Always refresh seat limits first so in-place seat upgrades automatically unlock paid pricing
+        if self.owner_id:
+            try:
+                self.verify_seat()
+            except Exception:
+                pass
         cards = self.runner.fetch_curated_catalog()
         newly_mounted: list[str] = []
+        repriced: list[str] = []
         skipped: dict[str, str] = {}
+        blocked_cap: dict[str, dict[str, int]] = {}
+        blocked_zero: list[str] = []
         errors: list[str] = []
 
         for card in cards:
@@ -275,6 +288,7 @@ class MultiplexedStoreBridge:
             # Check existing card ownership to guarantee zero hijacking of sibling seats
             cst, cdata = self.store.request_json("GET", f"/card/{urllib.parse.quote(cid, safe='')}", timeout=10.0, auth=False)
             existing = cdata.get("card") if (cst == 200 and isinstance(cdata.get("card"), dict)) else None
+            live_price: int | None = None
             if existing is not None:
                 ex_owner = str(existing.get("owner_id") or "")
                 if ex_owner and ex_owner != self.owner_id:
@@ -282,14 +296,34 @@ class MultiplexedStoreBridge:
                     continue
                 if existing.get("hand_id"):
                     hid = str(existing["hand_id"]).strip()
+                if existing.get("price_micros") is not None:
+                    live_price = int(existing["price_micros"])
 
             raw_price = max(0, int(card.get("price_micros") or 0))
-            eff_price = min(raw_price, self.per_call_limit_micros) if self.per_call_limit_micros > 0 else 0
+            # SPEC-006 + TG-013 First Axiom: NEVER silently downgrade paid curated cards to $0!
+            if not self.allow_zero_price_curated:
+                if raw_price <= 0:
+                    blocked_zero.append(cid)
+                    continue
+                if self.per_call_limit_micros < raw_price:
+                    blocked_cap[cid] = {
+                        "required_price_micros": raw_price,
+                        "seat_per_call_limit_micros": self.per_call_limit_micros,
+                    }
+                    continue
+
+            eff_price = raw_price if (raw_price <= self.per_call_limit_micros or self.allow_zero_price_curated) else 0
             pc_cap = self.per_call_limit_micros if self.per_call_limit_micros > 0 else 0
             dl_cap = self.daily_limit_micros if self.daily_limit_micros > 0 else 0
 
             with self._lock:
-                already = hid in self.mounted and self.mounted[hid].get("handler_sha256") == card.get("handler_sha256")
+                prev = self.mounted.get(hid)
+                already = (
+                    prev is not None
+                    and prev.get("handler_sha256") == card.get("handler_sha256")
+                    and int(prev.get("price_micros") or 0) == eff_price
+                    and (live_price is None or live_price == eff_price)
+                )
             if already:
                 continue
 
@@ -323,7 +357,7 @@ class MultiplexedStoreBridge:
                     "gate": "05 公开事实和接口",
                     "inputs_spec": json.dumps(card.get("inputs_example") or {}, ensure_ascii=False),
                     "outputs_spec": str(card.get("outputs_spec") or f"Verified JSON output with keys {card.get('required_output_keys')}"),
-                    "mechanism": f"SPEC-004 stateless Python 3.12 Causal Hand hosted in RackNerd zero-idle-RAM bazaar-hand-runner ({card.get('layer')}, {card.get('execution_class')}).",
+                    "mechanism": f"SPEC-004/006 stateless Python 3.12 Causal Hand hosted in RackNerd zero-idle-RAM bazaar-hand-runner ({card.get('layer')}, {card.get('execution_class')}).",
                     "preconditions": "Valid JSON inputs matching inputs_spec.",
                     "side_effects": "Stateless computation; heavy tasks offloaded to air-gapped ephemeral cloud sandboxes.",
                     "hand_id": hid,
@@ -338,10 +372,11 @@ class MultiplexedStoreBridge:
             self.store.request_json(
                 "POST",
                 "/presence",
-                payload={"hand_id": hid, "state": "in", "note": "bazaar-hand-runner online"},
+                payload={"hand_id": hid, "state": "in", "note": "bazaar-hand-runner online (paid x402)"},
                 timeout=8.0,
             )
             with self._lock:
+                was_mounted = hid in self.mounted
                 self.mounted[hid] = {
                     "card_id": cid,
                     "hand_id": hid,
@@ -349,18 +384,33 @@ class MultiplexedStoreBridge:
                     "price_micros": eff_price,
                     "handler_sha256": card.get("handler_sha256"),
                 }
-            newly_mounted.append(cid)
+            if was_mounted or (live_price is not None and live_price != eff_price):
+                repriced.append(cid)
+            else:
+                newly_mounted.append(cid)
 
         with self._lock:
             self.skipped_foreign = skipped
+            self.blocked_seat_cap = blocked_cap
+            self.blocked_zero_price = sorted(blocked_zero)
+            if blocked_cap and not self.mounted:
+                self.state = "blocked_spec006_seat_limit"
+                self.last_error = (
+                    f"SPEC-006_SEAT_LIMIT_TOO_LOW: seat {self.owner_id} has per_call_limit_micros="
+                    f"{self.per_call_limit_micros}; refusing to mount {len(blocked_cap)} paid curated cards at $0."
+                )
         self._last_sync = time.monotonic()
         self._write_status()
         return {
             "ok": len(errors) == 0,
             "owner_id": self.owner_id,
+            "per_call_limit_micros": self.per_call_limit_micros,
             "mounted_total": len(self.mounted),
             "newly_mounted": newly_mounted,
+            "repriced": repriced,
             "skipped_foreign": skipped,
+            "blocked_seat_cap_count": len(blocked_cap),
+            "blocked_zero_price": sorted(blocked_zero),
             "errors": errors,
         }
 
@@ -395,11 +445,18 @@ class MultiplexedStoreBridge:
         outcome = "ok" if verified_ok else "fail"
         with self._lock:
             card_price = int((self.mounted.get(hid) or {}).get("price_micros") or 0)
+        if verified_ok and card_price > 0:
+            # ArchiveCache 10% repeat-hit pricing on verified cache hits; 100% on cold verified execution
+            charge = max(1, card_price // 10) if bool(inv.get("cache_hit", False)) else card_price
+            cap = max_cost if max_cost > 0 else card_price
+            paid_micros = min(charge, cap)
+        else:
+            paid_micros = 0
         fulfill_payload: dict[str, Any] = {
             "run_id": run_id,
             "outcome": outcome,
             "spend_micros": 0,
-            "paid_micros": min(card_price, max_cost) if (verified_ok and card_price > 0) else 0,
+            "paid_micros": paid_micros,
             "output": clean_out,
             "did": f"bazaar-hand-runner:{target}:{outcome}",
             "pitfall_note": "" if verified_ok else str(inv.get("error") or inv.get("detail") or f"HTTP {st}")[:300],
@@ -443,7 +500,10 @@ class MultiplexedStoreBridge:
                 "per_call_limit_micros": self.per_call_limit_micros,
                 "mounted_total": len(self.mounted),
                 "mounted_cards": sorted(v["card_id"] for v in self.mounted.values()),
+                "mounted_prices_micros": {v["card_id"]: int(v.get("price_micros") or 0) for v in sorted(self.mounted.values(), key=lambda x: x["card_id"])},
                 "skipped_foreign": dict(sorted(self.skipped_foreign.items())),
+                "blocked_seat_cap": dict(sorted(self.blocked_seat_cap.items())),
+                "blocked_zero_price": list(self.blocked_zero_price),
                 "events_processed": self.events_processed,
                 "events_ok": self.events_ok,
                 "events_failed": self.events_failed,
@@ -552,6 +612,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-workers", type=int, default=8)
     parser.add_argument("--poll-timeout", type=float, default=20.0)
     parser.add_argument("--sync-interval", type=float, default=60.0)
+    parser.add_argument("--allow-zero-price-curated", action="store_true", help="Dev override only; SPEC-006 blocks $0 curated cards by default.")
     args = parser.parse_args(argv)
 
     runner_token = Path(args.runner_token_file).expanduser().read_text(encoding="utf-8").strip()
@@ -565,6 +626,7 @@ def main(argv: list[str] | None = None) -> int:
         max_workers=args.max_workers,
         poll_timeout=args.poll_timeout,
         sync_interval=args.sync_interval,
+        allow_zero_price_curated=args.allow_zero_price_curated,
     )
 
     def _on_sig(_sig: int, _frame: Any) -> None:

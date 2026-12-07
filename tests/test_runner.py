@@ -409,6 +409,46 @@ class TestMultiplexedStoreBridge(unittest.TestCase):
             finally:
                 bridge.stop()
 
+    def test_spec006_refuses_zero_price_downgrade_and_reprices_on_upgrade(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            store = _FakeStoreClient(
+                {"owner_id": "p2p_9c0d3f3e50ff", "kind": "internal", "per_call_limit_micros": 0, "daily_limit_micros": 0},
+                {"atom1_cliff_arb": {"card_id": "atom1_cliff_arb", "owner_id": "p2p_9c0d3f3e50ff", "hand_id": "h_atom1_cliff_arb_v1", "price_micros": 0}},
+            )
+            runner = _FakeRunnerClient(
+                [
+                    {"card_id": "atom1_cliff_arb", "hand_id": "h_atom1_cliff_arb_v1", "layer": "L1_meta_routed", "tier": "curated", "price_micros": 5000, "handler_sha256": "c", "outputs_spec": "ok"},
+                    {"card_id": "free_giveaway_curated", "hand_id": "h_free_giveaway", "layer": "L1_meta_routed", "tier": "curated", "price_micros": 0, "handler_sha256": "z", "outputs_spec": "ok"},
+                ]
+            )
+            bridge = bsb.MultiplexedStoreBridge(
+                store_client=store,  # type: ignore[arg-type]
+                runner_client=runner,  # type: ignore[arg-type]
+                status_path=Path(td) / "status.json",
+            )
+            try:
+                bridge.verify_seat()
+                sync0 = bridge.sync_curated_catalog()
+                # SPEC-006: must refuse silent $0 mount of paid card AND block $0 curated giveaway
+                self.assertEqual(sync0["mounted_total"], 0)
+                self.assertEqual(sync0["blocked_seat_cap_count"], 1)
+                self.assertEqual(sync0["blocked_zero_price"], ["free_giveaway_curated"])
+                self.assertEqual(store.posted_cards, [])
+
+                # Simulate Custodian upgrading seat limit to $5.00
+                store._whoami["per_call_limit_micros"] = 5_000_000
+                store._whoami["daily_limit_micros"] = 20_000_000
+                sync1 = bridge.sync_curated_catalog()
+                self.assertEqual(sync1["mounted_total"], 1)
+                self.assertEqual(sync1["repriced"], ["atom1_cliff_arb"])
+                self.assertEqual(store.posted_cards[0]["price_micros"], 5000)
+
+                ev_res = bridge.handle_event({"run_id": "r_paid_1", "hand_id": "h_atom1_cliff_arb_v1", "card_id": "atom1_cliff_arb", "input": {"op": "info"}, "max_cost_micros": 5000})
+                self.assertTrue(ev_res["ok"])
+                self.assertEqual(store.fulfilled[0]["paid_micros"], 5000)
+            finally:
+                bridge.stop()
+
 
 if __name__ == "__main__":
     unittest.main()
