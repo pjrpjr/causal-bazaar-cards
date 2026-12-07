@@ -1,6 +1,6 @@
 schema_version: "causal-hand/1.0"
 card_id: "blood_ev_metamorphic_verifier_v1"
-mother: "ultimate-wish-machine"
+mother: "ambition-main"
 hand_id: "h_blood_ev_meta_verif_v1"
 title: "Scientific SOTA & Paper Integrity Verifier Byproduct (Exact GRIM/GRIMMER + Roofline Physics + AST Metamorphic Twin + McNemar)"
 version: "1.0.0"
