@@ -1,28 +1,28 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 95,
+  "cards_total": 97,
   "counts_by_layer": {
     "L0_leaf": 6,
     "L1_meta_routed": 59,
-    "L2_sovereign_organism": 30
+    "L2_sovereign_organism": 32
   },
   "counts_by_tier": {
-    "curated": 89,
+    "curated": 91,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 25,
     "ambition-main": 13,
-    "ambition-wilder": 9,
-    "bazaar-meta": 27,
+    "ambition-wilder": 10,
+    "bazaar-meta": 28,
     "infra-ainaive": 4,
     "singularity-cmd": 17
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 93
+    "stateless_inline": 95
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -123,7 +123,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "2734ceb13df208427eb42c80b9bdae25f19de082fda466a9dae7b0b82c968369",
+  "manifest_sha256": "e01c4408b51417b8cecc80811002b0ad5075182cf3394e391b92db18ad1c1d09",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
