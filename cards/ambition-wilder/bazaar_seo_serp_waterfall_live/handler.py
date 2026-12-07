@@ -8,6 +8,7 @@ Crushes `treg.google.serp.organic` & `treg.google.keywords.ideas` on 3 structura
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import html as html_lib
 import json
@@ -46,10 +47,21 @@ def _default_transport(
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         with opener.open(req, timeout=timeout) as resp:
-            return int(getattr(resp, "status", 200)), resp.read(400_000).decode("utf-8", errors="replace")
+            raw = resp.read(400_000)
+            if "gzip" in (resp.headers.get("Content-Encoding") or "").lower():
+                try:
+                    raw = gzip.decompress(raw)
+                except OSError:
+                    pass
+            return int(getattr(resp, "status", 200)), raw.decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
-        err_txt = exc.read(32_768).decode("utf-8", errors="replace") if exc.fp else ""
-        return int(exc.code), err_txt
+        err_bytes = exc.read(32_768) if exc.fp else b""
+        if "gzip" in (exc.headers.get("Content-Encoding") or "").lower():
+            try:
+                err_bytes = gzip.decompress(err_bytes)
+            except OSError:
+                pass
+        return int(exc.code), err_bytes.decode("utf-8", errors="replace")
     except Exception as exc:
         return 0, str(exc)
 
@@ -102,9 +114,26 @@ def run_serp_waterfall(
     lim_kw = max(1, min(int(max_keywords), 40))
 
     serp_results: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
     tried: list[dict[str, Any]] = []
     served_by = ""
     byok_used = False
+
+    def _append_serp(title: str, url: str, snippet: str, source: str) -> None:
+        clean_url = str(url or "").strip()
+        if not clean_url.startswith(("http://", "https://")) or clean_url in seen_urls or len(serp_results) >= lim_res:
+            return
+        seen_urls.add(clean_url)
+        serp_results.append(
+            {
+                "position": len(serp_results) + 1,
+                "title": _clean_html_text(title),
+                "url": clean_url,
+                "domain": urllib.parse.urlsplit(clean_url).hostname or "",
+                "snippet": _clean_html_text(snippet)[:320],
+                "source": source,
+            }
+        )
 
     # Stage 1: BYOK 0% markup (Serper -> Tavily -> Firecrawl)
     if creds.get("serper_api_key") and not serp_results:
@@ -204,21 +233,53 @@ def run_serp_waterfall(
             links = _DDG_LINK_RE.findall(body_ddg)
             snips = _DDG_SNIPPET_RE.findall(body_ddg)
             for idx, (href, raw_title) in enumerate(links[:lim_res], 1):
-                url = _unwrap_ddg_href(href)
-                if not url.startswith(("http://", "https://")):
-                    continue
-                serp_results.append(
-                    {
-                        "position": idx,
-                        "title": _clean_html_text(raw_title),
-                        "url": url,
-                        "domain": urllib.parse.urlsplit(url).hostname or "",
-                        "snippet": _clean_html_text(snips[idx - 1]) if idx - 1 < len(snips) else "",
-                        "source": "osint:ddg_html",
-                    }
+                _append_serp(
+                    raw_title,
+                    _unwrap_ddg_href(href),
+                    snips[idx - 1] if idx - 1 < len(snips) else "",
+                    "osint:ddg_html",
                 )
             if serp_results:
                 served_by = "osint:ddg_html"
+
+    # Stage 2B: Zero-BYOK JSON SERP fallbacks (StackExchange + Wikipedia) when DDG HTML misses/bot-blocks
+    if not byok_used and not serp_results:
+        for prov, api_url, kind in (
+            (
+                "osint:stackexchange",
+                f"https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q={q_enc}&site=stackoverflow&pagesize=5",
+                "se",
+            ),
+            (
+                "osint:wikipedia",
+                f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={q_enc}&format=json&utf8=1&srlimit=5",
+                "wp",
+            ),
+        ):
+            st_api, body_api = tx("GET", api_url, {}, None, timeout)
+            tried.append({"provider": prov, "http_status": st_api})
+            if st_api != 200:
+                continue
+            try:
+                data_api = json.loads(body_api)
+                if kind == "se":
+                    for item in (data_api.get("items") or [])[:5]:
+                        _append_serp(
+                            str(item.get("title") or ""),
+                            str(item.get("link") or ""),
+                            f"StackOverflow score={int(item.get('score') or 0)} answers={int(item.get('answer_count') or 0)}",
+                            prov,
+                        )
+                elif kind == "wp":
+                    for item in ((data_api.get("query") or {}).get("search") or [])[:5]:
+                        wp_title = str(item.get("title") or "").strip()
+                        if wp_title:
+                            wp_url = "https://en.wikipedia.org/wiki/" + urllib.parse.quote(wp_title.replace(" ", "_"), safe=":/()'")
+                            _append_serp(wp_title, wp_url, str(item.get("snippet") or ""), prov)
+            except Exception:
+                pass
+        if serp_results:
+            served_by = serp_results[0]["source"]
 
     # Stage 3: Keyword Intent Waterfall (Google Suggest + DDG Autocomplete) + HN/GitHub citations
     kw_map: dict[str, dict[str, Any]] = {}
@@ -267,16 +328,12 @@ def run_serp_waterfall(
             for h in (hd.get("hits") or [])[:3]:
                 u = h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID')}"
                 dev_mentions["top_items"].append({"source": "hn", "title": h.get("title") or "", "url": u})
-                if not serp_results:
-                    serp_results.append(
-                        {
-                            "position": len(serp_results) + 1,
-                            "title": str(h.get("title") or h.get("story_title") or ""),
-                            "url": str(u),
-                            "domain": urllib.parse.urlsplit(str(u)).hostname or "news.ycombinator.com",
-                            "snippet": f"HN points={int(h.get('points') or 0)}",
-                            "source": "osint:hn_algolia",
-                        }
+                if not byok_used:
+                    _append_serp(
+                        str(h.get("title") or h.get("story_title") or ""),
+                        str(u),
+                        f"HN points={int(h.get('points') or 0)}",
+                        "osint:hn_algolia",
                     )
             if not served_by and serp_results:
                 served_by = "osint:hn_algolia"
@@ -292,6 +349,15 @@ def run_serp_waterfall(
                 dev_mentions["top_items"].append(
                     {"source": "github", "title": it.get("full_name", ""), "url": it.get("html_url", ""), "stars": int(it.get("stargazers_count") or 0)}
                 )
+                if not byok_used and served_by != "osint:ddg_html":
+                    _append_serp(
+                        str(it.get("full_name") or ""),
+                        str(it.get("html_url") or ""),
+                        f"GitHub stars={int(it.get('stargazers_count') or 0)} {str(it.get('description') or '')[:180]}",
+                        "osint:github_repos",
+                    )
+            if not served_by and serp_results:
+                served_by = "osint:github_repos"
         except Exception:
             pass
 

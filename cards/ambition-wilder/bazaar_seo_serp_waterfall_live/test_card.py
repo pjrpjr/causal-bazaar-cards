@@ -55,6 +55,24 @@ class TestBazaarSeoSerpWaterfall(unittest.TestCase):
         self.assertFalse(miss["ok"])
         self.assertEqual(miss["error"], "EMPTY_OR_BLOCKED_SERP")
 
+    def test_ddg_waf_falls_back_to_stackexchange_and_wikipedia_osint(self) -> None:
+        mod = _load()
+
+        def se_wp_tx(method: str, url: str, headers: dict, body: bytes | None, timeout: float) -> tuple[int, str]:
+            if "html.duckduckgo.com" in url:
+                return 200, "<title>Just a moment...</title>cf-browser-verification"
+            if "api.stackexchange.com" in url:
+                return 200, json.dumps({"items": [{"title": "Best SERP API &amp; GEO", "link": "https://stackoverflow.com/questions/12345", "score": 9, "answer_count": 2}]})
+            if "en.wikipedia.org" in url:
+                return 200, json.dumps({"query": {"search": [{"title": "Search engine optimization", "snippet": "<span class=\"searchmatch\">SEO</span> overview"}]}})
+            return 404, ""
+
+        res = mod.run_serp_waterfall("best serp api", transport=se_wp_tx)
+        self.assertTrue(res["ok"])
+        self.assertGreaterEqual(res["serp_count"], 2)
+        self.assertEqual(res["served_by"], "osint:stackexchange")
+        self.assertEqual(res["serp_results"][1]["url"], "https://en.wikipedia.org/wiki/Search_engine_optimization")
+
 
 if __name__ == "__main__":
     unittest.main()
