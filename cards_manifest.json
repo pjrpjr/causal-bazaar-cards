@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 66,
+  "cards_total": 68,
   "counts_by_layer": {
     "L0_leaf": 6,
     "L1_meta_routed": 41,
-    "L2_sovereign_organism": 19
+    "L2_sovereign_organism": 21
   },
   "counts_by_tier": {
-    "curated": 60,
+    "curated": 62,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 21,
-    "ambition-main": 8,
+    "ambition-main": 10,
     "ambition-wilder": 6,
     "bazaar-meta": 15,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 64
+    "stateless_inline": 66
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -49,6 +49,7 @@
     "h_cash_mouth_myerson_v1": "cash_mouth_myerson_menu_escrow",
     "h_cash_mouth_pain_poach_v1": "cash_mouth_pain_poach_converter",
     "h_cloud_cost_arb_oracle_v1": "cloud_cost_arbitrage_oracle",
+    "h_crossborder_rfi_taa_arbitrage_v1": "crossborder_rfi_taa_arbitrage_fleet_live",
     "h_eu_nis2_24h_sla_witness_v1": "eu_nis2_24h_sla_witness",
     "h_fork_industry_deployer_v2": "fork_any_industry_live_deployer_v2",
     "h_gen0_axiom_02_zero_custody_settlement_rail_v1": "gen0_axiom_02_zero_custody_settlement_rail",
@@ -85,6 +86,7 @@
     "h_us_reg_grid_radar_v1": "us_regulatory_cliff_and_grid_radar_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
     "h_uspto_ptab_ipr_invalidity_v1": "uspto_ptab_ipr_invalidity_quark",
+    "h_z3_hts_tariff_drawback_inverter_v1": "z3_hts_tariff_drawback_inverter_live",
     "hand_pd002_sec_8k_item105_v1": "sec_edgar_8k_item105_witness_quark",
     "hand_pd007_sqlite_pg_migration_v1": "sqlite_postgres_topological_migration_molecule",
     "hand_pd010_fda_piv_litigation_v1": "fda_505b2_paragraph_iv_litigation_molecule",
@@ -92,7 +94,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "42162927e3477b977bb7a6b083228cf07313c2b9d7d5bbe8d1089e9983361cde",
+  "manifest_sha256": "f40e83f136192e92ab572e3d7555d38e2f0b240d90085278b24ec2dee4bc9deb",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1110,6 +1112,49 @@
       "handler_sha256": "de93cced40477d5c57fd8b895db83cd433c80f75687576612805e6cd1fbffe85"
     },
     {
+      "card_id": "crossborder_rfi_taa_arbitrage_fleet_live",
+      "mother": "ambition-main",
+      "hand_id": "h_crossborder_rfi_taa_arbitrage_v1",
+      "title": "Cross-Border TAA Procurement, Pre-Solicitation SAM.gov RFI Capture & EU TED Bid-Cliff Engine",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "civilization",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/crossborder_rfi_taa_arbitrage_fleet_live",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 96,
+      "price_micros": 500000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "us_govcon_renewal_cliff_and_pricing_intel",
+        "sg_un_comtrade_wits_hs_tariff_trade_flow",
+        "gleif_iso17442_lei_graph_quark_live"
+      ],
+      "owner_session_id": "7bb624d5-5183-44f2-b8e9-df8ff79bdbbf",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "proposed_origin_iso2",
+        "taa_verified",
+        "opportunities_analyzed",
+        "ranked_opportunities",
+        "billing",
+        "proof_sha256"
+      ],
+      "outputs_spec": "Live SAM.gov RFI/Sources Sought + EU TED v3 procurement arbitrage dossier: {ok, card_id, hand_id, query, proposed_origin_iso2, taa_designated, taa_verified, taa_violations, opportunities_analyzed, rfi_spec_capture_count, ranked_opportunities, loper_bright_alerts, billing, proof_sha256}. Pricing: $0.50/call cold / 10% ArchiveCache repeat / $0 fail-closed on empty query or malformed ISO-2 origin.",
+      "inputs_example": {
+        "query": "inverter OR sensor OR router",
+        "proposed_origin_iso2": "MX"
+      },
+      "card_yaml_sha256": "162a53fb2315a41ba83f81bf4c311c84ff5732ef7c7f7939f4a7a6cdc5ef25a9",
+      "handler_sha256": "1272db0f59659a00eb71bbfd4987f6a8a30851971458f8e9d1e1b4678fbf0420"
+    },
+    {
       "card_id": "gleif_iso17442_lei_graph_quark_live",
       "mother": "ambition-main",
       "hand_id": "h_pd001_gleif_lei_graph_live_v1",
@@ -1409,6 +1454,50 @@
       },
       "card_yaml_sha256": "e9cf11dd93d7acb104f15a8d7e55ed3dc061321ac5f9c5b23532db57dabd398c",
       "handler_sha256": "2bbdb6f0fd16314d1b83f7e8e8a4ec2b5799b70c9d939855499d9bc764848332"
+    },
+    {
+      "card_id": "z3_hts_tariff_drawback_inverter_live",
+      "mother": "ambition-main",
+      "hand_id": "h_z3_hts_tariff_drawback_inverter_v1",
+      "title": "Z3 Customs Tariff-Tree Inverter, 19 U.S.C. 1313(j)(2) Drawback Matcher & FTZ/WTO-Art8 Decoupler",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "civilization",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/z3_hts_tariff_drawback_inverter_live",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 96,
+      "price_micros": 250000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "sg_un_comtrade_wits_hs_tariff_trade_flow",
+        "sg_crossborder_hs_tariff_dual_use_customs_arbitrage",
+        "verifiable_savings_x402_invoice_molecule",
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "7bb624d5-5183-44f2-b8e9-df8ff79bdbbf",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "mode",
+        "resolved_hts8",
+        "stage1_drawback",
+        "stage2_origin_inversion",
+        "billing",
+        "proof_sha256"
+      ],
+      "outputs_spec": "Verified exact-Fraction statutory tariff-tree & drawback audit: {ok, card_id, hand_id, mode, resolved_hts8, usitc_hts_rows, sec_edgar_filers, stage1_drawback (19 CFR 190.3/190.32/190.33 compliance + 99% lesser-of-two recovery), stage2_origin_inversion (US FTZ 19 CFR 146.65 PF-guarded + USMCA/FTA RVC + WTO Art.8 decoupling), citations, billing, proof_sha256}. Pricing: $0.25/call cold / 10% ArchiveCache repeat / $0 fail-closed on empty/invalid HTS or sham inputs.",
+      "inputs_example": {
+        "mode": "xray",
+        "hts_or_keyword": "8504.40"
+      },
+      "card_yaml_sha256": "8868e213f8211055725119add5aa4cf03b21e63f9fd9b619b4e494372dbe04a1",
+      "handler_sha256": "d154a5883942eba5aed27c94274eff88291362a67d2ee655a6b1225824398a18"
     },
     {
       "card_id": "bazaar_seo_geo_dominator_live",
