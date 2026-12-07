@@ -364,7 +364,30 @@ def handle_crystal_card_invocation(inputs: dict[str, Any]) -> dict[str, Any]:
     """Entrypoint for live Bazaar card `crystal_0token_proxy_compiler_v2`."""
     action = str(inputs.get("action") or "intercept").strip().lower()
     proxy_url = str(inputs.get("proxy_url") or DEFAULT_PUBLIC_URL).rstrip("/")
-    engine = CrystalProxyEngine(public_url=proxy_url)
+    use_remote = bool(inputs.get("use_remote_proxy", True)) and proxy_url.startswith(("http://", "https://"))
+
+    if use_remote and action == "intercept" and isinstance(inputs.get("steps"), list) and inputs["steps"]:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        req = urllib.request.Request(
+            f"{proxy_url}/v1/intercept",
+            data=json.dumps({
+                "steps": inputs["steps"],
+                "inputs": inputs.get("inputs") if isinstance(inputs.get("inputs"), dict) else {},
+                "force_compile": bool(inputs.get("force_compile", True)),
+                "bypass_cache": bool(inputs.get("bypass_cache", False)),
+            }).encode("utf-8"),
+            method="POST",
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+        )
+        try:
+            with closing(opener.open(req, timeout=25.0)) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if isinstance(data, dict) and data.get("ok"):
+                return data
+        except Exception:
+            pass
+
+    engine = CrystalProxyEngine(crystals_dir=Path("/tmp/bazaar_q15_cache/crystals"), public_url=proxy_url)
     if action == "list":
         return {"ok": True, "public_url": proxy_url, "llm_tokens_used": 0, "measured_ms": 0.1, "crystals": engine.list_crystals(), "stats": engine.stats()}
     if action == "execute" and inputs.get("crystal_id"):
