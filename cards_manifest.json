@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 44,
+  "cards_total": 45,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 30,
+    "L1_meta_routed": 31,
     "L2_sovereign_organism": 8
   },
   "counts_by_tier": {
-    "curated": 38,
+    "curated": 39,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 16,
-    "ambition-main": 6,
+    "ambition-main": 7,
     "ambition-wilder": 4,
     "bazaar-meta": 6,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 42
+    "stateless_inline": 43
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -55,6 +55,7 @@
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
     "h_pd001_gleif_lei_graph_live_v1": "gleif_iso17442_lei_graph_quark_live",
     "h_pd004_llm_probe_v1": "llm_endpoint_latency_ratelimit_probe_quark",
+    "h_pd006_openapi_graphql_mealy_v1": "openapi_graphql_mealy_testbench_quark",
     "h_pd015_sec_ats_trigger_v1": "sec_form_d_funding_and_ats_trigger_quark",
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
     "h_singularity_steel_core_4_v1": "singularity_steel_core_4",
@@ -70,7 +71,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "5c5a4f47553f52a06cb080b12405d184830e3906ce5748179588f70ad9f58a1a",
+  "manifest_sha256": "0e2f4c7d5938f4c1683435237d20708e31598ca67d4fb50bd93a22faf9ca4f78",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1033,6 +1034,51 @@
       },
       "card_yaml_sha256": "be0447d5bd44bd6efd803bfd063ec3ab34034109cb366b64decb075ad9ec4589",
       "handler_sha256": "bce7af85f2c665a7685558161d060be2d0d7a6e38b1ed2ee54fb8592cbdea619"
+    },
+    {
+      "card_id": "openapi_graphql_mealy_testbench_quark",
+      "mother": "ambition-main",
+      "hand_id": "h_pd006_openapi_graphql_mealy_v1",
+      "title": "OpenAPI 3.x / Swagger / GraphQL SDL -> Active L* & Chow W-Method Mealy Testbench Quark (PD-006)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/openapi_graphql_mealy_testbench_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 96,
+      "price_micros": 15000,
+      "archive_cache_ttl_sec": 0,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule",
+        "us_zero_ram_web_markdown_fetch_live"
+      ],
+      "owner_session_id": "43150d4f-c76c-4b2e-a763-34adf1f4e795",
+      "required_output_keys": [
+        "ok",
+        "spec_kind",
+        "alphabet",
+        "initial_state",
+        "states_count",
+        "w_set_size",
+        "test_sequences",
+        "http_harness",
+        "harness_sha256",
+        "cache_hit",
+        "archive_cache_discount_pct"
+      ],
+      "outputs_spec": "Deterministic Active Mealy L* + bounded Chow W-Method conformance testbench compiled from OpenAPI 3.x / Swagger 2.0 JSON/YAML or GraphQL SDL: {ok, card_id, spec_kind, spec_version, spec_title, alphabet, initial_state, states_count, w_set_size, test_sequences, http_harness, harness_sha256, cache_hit, archive_cache_discount_pct, archive_cache_ttl_days, cached_at_utc, paid_micros, used_cards, rfc3161_tsr?, rfc3161_witness?}. Pricing: $0.0150/call (15000 micros) cold, $0.0015/call (1500 micros, 90% 7d SQLite WAL ArchiveCache repeat discount), $0 fail-closed on empty/malformed/SSRF input.",
+      "inputs_example": {
+        "openapi_url": "https://petstore3.swagger.io/api/v3/openapi.json",
+        "extra_depth": 1
+      },
+      "card_yaml_sha256": "3bd0b976aaad75c9a4e4bb8eec773155a3c41183a0fae0714955d8e2f7b4fa3e",
+      "handler_sha256": "ee8bd3190bef4bc1ec0b20fd9d613fe69db2309a0f670d710d39e0de221e3a85"
     },
     {
       "card_id": "sec_form_d_funding_and_ats_trigger_quark",
