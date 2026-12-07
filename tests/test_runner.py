@@ -18,6 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from runner import bazaar_hand_runner as bhr  # noqa: E402
 from runner import bazaar_store_bridge as bsb  # noqa: E402
+from runner import edge_bridge_client as ebc  # noqa: E402
 from tools import build_manifest, card_yaml, ledger_ingest  # noqa: E402
 
 

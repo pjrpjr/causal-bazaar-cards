@@ -236,6 +236,8 @@ class MultiplexedStoreBridge:
         self.key_kind = ""
         self.per_call_limit_micros = 0
         self.daily_limit_micros = 0
+        self.state = "initializing"
+        self.last_error = ""
         self.mounted: dict[str, dict[str, Any]] = {}  # hand_id -> card meta
         self.skipped_foreign: dict[str, str] = {}     # card_id -> foreign owner_id
         self.events_processed = 0
@@ -432,6 +434,8 @@ class MultiplexedStoreBridge:
             snap = {
                 "service": BRIDGE_NAME,
                 "version": BRIDGE_VERSION,
+                "state": self.state,
+                "last_error": self.last_error,
                 "updated_at_utc": utc_now_iso(),
                 "store_url": self.store.store_url,
                 "owner_id": self.owner_id,
@@ -450,24 +454,50 @@ class MultiplexedStoreBridge:
 
     def stop(self) -> None:
         self._stop.set()
-        try:
-            self.refresh_presence("away")
-        except Exception:
-            pass
+        if self.owner_id and self.store.token:
+            try:
+                self.refresh_presence("away")
+            except Exception:
+                pass
         self._pool.shutdown(wait=False, cancel_futures=True)
 
-    def serve_forever(self) -> None:
-        self.verify_seat()
-        sync_res = self.sync_curated_catalog()
-        sd_notify(f"READY=1\nSTATUS=Bridging {sync_res['mounted_total']} curated hands for {self.owner_id}")
-        print(json.dumps({"event": "bridge_started", **sync_res}, ensure_ascii=False), flush=True)
+    def serve_forever(self, *, seat_key_file: Path | None = None, owner_label: str = "bazaar_hand_runner_pool") -> None:
+        self.state = "connecting_store"
+        self._write_status()
+        sd_notify(f"READY=1\nSTATUS=Started {BRIDGE_NAME}; connecting to {self.store.store_url}")
+
+        backoff = 5.0
+        while not self._stop.is_set() and not self.owner_id:
+            try:
+                if not self.store.token and seat_key_file is not None:
+                    self.store.token = ensure_isolated_seat_key(
+                        self.store.store_url, seat_key_file, owner_label=owner_label
+                    )
+                self.verify_seat()
+                sync_res = self.sync_curated_catalog()
+                self.state = "bridging"
+                self.last_error = ""
+                self._write_status()
+                sd_notify(f"STATUS=Bridging {sync_res['mounted_total']} curated hands for {self.owner_id}")
+                print(json.dumps({"event": "bridge_connected", **sync_res}, ensure_ascii=False), flush=True)
+                break
+            except Exception as exc:
+                self.state = "waiting_upstream_store"
+                self.last_error = str(exc)[:240]
+                self._write_status()
+                sd_notify(f"STATUS=Waiting on upstream store ({self.last_error[:80]})")
+                print(json.dumps({"event": "bridge_wait_retry", "retry_sec": backoff, "error": self.last_error}), flush=True)
+                self._stop.wait(timeout=backoff)
+                backoff = min(60.0, backoff * 1.5)
+
         while not self._stop.is_set():
             now = time.monotonic()
             if now - self._last_sync >= self.sync_interval:
                 try:
                     self.sync_curated_catalog()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    self.last_error = str(exc)[:240]
+                    self._write_status()
             if now - self._last_heartbeat >= self.heartbeat_interval:
                 try:
                     self.refresh_presence("in")
@@ -515,7 +545,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     runner_token = Path(args.runner_token_file).expanduser().read_text(encoding="utf-8").strip()
-    seat_token = ensure_isolated_seat_key(args.store_url, Path(args.seat_key_file).expanduser(), owner_label=args.owner_label)
+    seat_key_path = Path(args.seat_key_file).expanduser()
+    seat_token = seat_key_path.read_text(encoding="utf-8").strip() if seat_key_path.is_file() else ""
 
     bridge = MultiplexedStoreBridge(
         store_client=StoreV2HTTPClient(args.store_url, seat_token),
@@ -533,7 +564,7 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, _on_sig)
     signal.signal(signal.SIGINT, _on_sig)
     try:
-        bridge.serve_forever()
+        bridge.serve_forever(seat_key_file=seat_key_path, owner_label=args.owner_label)
     finally:
         bridge.stop()
     return 0
