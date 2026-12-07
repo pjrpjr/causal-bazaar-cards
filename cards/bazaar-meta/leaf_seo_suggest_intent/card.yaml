@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "leaf_seo_suggest_intent"
+mother: "bazaar-meta"
+hand_id: "h_leaf_seo_suggest_intent_v1"
+title: "Google/DDG Suggest + HN/GitHub Keyword Intent Leaf"
+version: "1.0.0"
+layer: "L0_leaf"
+tier: "lab"
+parent_meta: "bazaar_seo_serp_waterfall_live"
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 48
+price_micros: 0
+archive_cache_ttl_sec: 604800
+external_egress: true
+owner_session_id: "041f05b4-d936-438f-b502-a4801be2715c"
+used_cards: []
+required_output_keys: ["ok", "seed_query", "keywords", "intent_clusters", "evidence_sha256"]
+outputs_spec: "Normalized commercial-intent keyword expansion and developer demand signals from Google Suggest, DuckDuckGo Autocomplete, HackerNews Algolia, and GitHub Search."
+inputs_example: {"query": "best serp api", "max_keywords": 15, "include_dev_signals": true}

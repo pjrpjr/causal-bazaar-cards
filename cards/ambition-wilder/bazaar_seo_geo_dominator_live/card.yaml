@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "bazaar_seo_geo_dominator_live"
+mother: "ambition-wilder"
+hand_id: "h_bazaar_seo_geo_dominator_v1"
+title: "bazaar.seo GEO Dominator: Competitor Gap Scan -> Evidence-Backed /compare/* & llms.txt Compiler"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 96
+price_micros: 120000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "041f05b4-d936-438f-b502-a4801be2715c"
+used_cards: ["bazaar_seo_serp_waterfall_live", "us_zero_ram_web_markdown_fetch_live", "rfc3161_sha256_merkle_witness"]
+required_output_keys: ["ok", "card_id", "brand", "peer_audits", "gaps_detected", "artifacts", "merkle_root", "dossier_sha256"]
+outputs_spec: "End-to-end GEO growth deliverable: live peer SERP/llms.txt/robots/JSON-LD/Tranco audit matrix, prioritized keyword & AI-visibility blindspots, ready-to-deploy TG-008 (<50KB, 0-CDN, #FBFBF8/#118453) /compare/* HTML pages, llms.txt, robots.txt, sitemap.xml, and SHA-256 Merkle witness."
+inputs_example: {"brand_name": "Causal Bazaar", "brand_url": "https://pjrpjr.github.io/bazaar-seo-geo/", "peers": [{"name": "treg.to", "domain": "treg.to"}, {"name": "Serper", "domain": "serper.dev"}], "emit_html": true}

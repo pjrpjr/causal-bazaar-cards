@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "bazaar_seo_serp_waterfall_live"
+mother: "ambition-wilder"
+hand_id: "h_bazaar_seo_serp_waterfall_v1"
+title: "bazaar.seo.serp Multi-Source SERP & Keyword Intent Waterfall (ArchiveCache 100%/10%)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 64
+price_micros: 15000
+archive_cache_ttl_sec: 604800
+external_egress: true
+owner_session_id: "041f05b4-d936-438f-b502-a4801be2715c"
+used_cards: ["us_zero_ram_web_markdown_fetch_live"]
+required_output_keys: ["ok", "card_id", "query", "served_by", "serp_results", "keywords", "evidence_sha256"]
+outputs_spec: "Verified multi-source SERP + commercial-intent keyword bundle: {ok, card_id, query, served_by, byok_used, serp_results, keywords, dev_mentions, pricing_economics, evidence_sha256}. Enforces verified-only billing ($0 on empty/WAF miss) and 7d ArchiveCache (100%/10% repeat)."
+inputs_example: {"query": "best serp api for ai agents", "max_results": 8, "max_keywords": 12}
