@@ -63,7 +63,7 @@
     "hand_pd012_mcp_x402_wrapper_v1": "mcp_x402_paid_gateway_wrapper",
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule"
   },
-  "manifest_sha256": "b88cc19c5e0dc9c3797e1fb2dd4eb975666a3fb24924caff5f07ee0dd5fc6be2",
+  "manifest_sha256": "ab1b240f60323691d079b7564060eab7a1462b57dda93eaad9399e27acd59728",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -505,7 +505,7 @@
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
       "timeout_sec": 90,
-      "max_memory_mb": 64,
+      "max_memory_mb": 128,
       "price_micros": 200000,
       "archive_cache_ttl_sec": 0,
       "external_egress": true,
@@ -530,7 +530,7 @@
         "domain": "resend.com",
         "outreach_mode": "preview_only"
       },
-      "card_yaml_sha256": "c3edc9157a555770d8964500e9edde93488a0f5529a0097e74b0c7af4e66d77f",
+      "card_yaml_sha256": "08475f350cff48d7b8bff2a92abbc0519d723ea96fe6f98e68ff5d2ca0370ea5",
       "handler_sha256": "fafc9149a7005d3bba8ad350601b2d9f5bee35530e312573ace8222888597bd2"
     },
     {
@@ -547,8 +547,8 @@
       "path": "cards/ambition-expansion/bazaar_people_routed_v1",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 30,
-      "max_memory_mb": 64,
+      "timeout_sec": 45,
+      "max_memory_mb": 96,
       "price_micros": 25000,
       "archive_cache_ttl_sec": 0,
       "external_egress": true,
@@ -566,7 +566,7 @@
         "action": "discover_company",
         "domain": "resend.com"
       },
-      "card_yaml_sha256": "67a7366e0651d50dd13616e47d8a015f819d0f66ce739d4cbc24baf68f8c78ee",
+      "card_yaml_sha256": "c19e59b926417f2f5facfd504577b87a77fabad9d79ed7ba06668bbf13f38157",
       "handler_sha256": "13ab530838ed8e8eaaea40f7d7156f1469592e6d7863db3cf22efb241ed6e798"
     },
     {

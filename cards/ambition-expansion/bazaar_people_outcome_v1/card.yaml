@@ -12,7 +12,7 @@ runtime: "python3.12-stdlib"
 entrypoint: "handler.py:handle"
 execution_class: "stateless_inline"
 timeout_sec: 90
-max_memory_mb: 64
+max_memory_mb: 128
 price_micros: 200000
 archive_cache_ttl_sec: 0
 external_egress: true

@@ -357,6 +357,16 @@ def _resolve_default_cache_db() -> Path:
     return Path(tempfile.gettempdir()) / "bazaar_people_archive.sqlite3"
 
 
+_SSL_CONTEXT = ssl.create_default_context()
+
+
+def _https_opener() -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        urllib.request.HTTPSHandler(context=_SSL_CONTEXT),
+    )
+
+
 def default_http_get(
     url: str,
     headers: dict[str, str] | None = None,
@@ -367,7 +377,7 @@ def default_http_get(
     if headers:
         hdrs.update(headers)
     req = urllib.request.Request(safe_url, headers=hdrs, method="GET")
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    opener = _https_opener()
     try:
         with opener.open(req, timeout=timeout) as resp:
             status = int(getattr(resp, "status", 200))
@@ -397,7 +407,7 @@ def default_http_json(
     if headers:
         hdrs.update(headers)
     req = urllib.request.Request(safe_url, data=data, headers=hdrs, method=method.upper())
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    opener = _https_opener()
     try:
         with opener.open(req, timeout=timeout) as resp:
             raw = resp.read(1_048_576).decode("utf-8", errors="replace")
@@ -742,7 +752,7 @@ def resolve_and_verify_domain(
             "domain": dom,
         }
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         f_mx = pool.submit(doh_query, dom, "MX", timeout)
         f_txt = pool.submit(doh_query, dom, "TXT", timeout)
         f_dmarc = pool.submit(doh_query, f"_dmarc.{dom}", "TXT", timeout)
@@ -1228,7 +1238,7 @@ def discover_people_and_patterns(
             if u and u not in cur["evidence_urls"]:
                 cur["evidence_urls"].append(u)
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         futs = {pool.submit(http_get, u, None, timeout): u for u in urls}
         for fut in as_completed(futs):
             u = futs[fut]
@@ -2166,7 +2176,7 @@ def collect_live_buying_triggers(
                 pass
         return None
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         futs = [pool.submit(_probe_gh_board), pool.submit(_probe_ashby), pool.submit(_probe_lever), pool.submit(_probe_hn)]
         for fut in as_completed(futs):
             item = fut.result()
@@ -2400,7 +2410,7 @@ def execute_l2_outcome_engine(
                 return r
         return collect_live_buying_triggers(dom, str(req.get("company") or dom), http_get=http_get)
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         f_l1 = pool.submit(_run_l1)
         f_web = pool.submit(_run_web_fetch)
         f_tls = pool.submit(_run_tls_witness)

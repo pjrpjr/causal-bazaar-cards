@@ -11,8 +11,8 @@ scale: "molecule"
 runtime: "python3.12-stdlib"
 entrypoint: "handler.py:handle"
 execution_class: "stateless_inline"
-timeout_sec: 30
-max_memory_mb: 64
+timeout_sec: 45
+max_memory_mb: 96
 price_micros: 25000
 archive_cache_ttl_sec: 0
 external_egress: true
