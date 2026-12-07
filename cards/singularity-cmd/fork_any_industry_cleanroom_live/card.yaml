@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "fork_any_industry_cleanroom_live"
+mother: "singularity-cmd"
+hand_id: "h_fork_any_industry_stall_v1"
+title: "Clean-Room SaaS/Protocol Fork & Equivalence Verifier (OpenAPI/GraphQL + L* + 6-Node Hypergraph + Ed25519/RFC-3161)"
+version: "1.0.2"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "civilization"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 128
+price_micros: 350000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "5264f6b0-3f1a-4ad5-b3ba-5c7af6449ed6"
+used_cards: ["us_zero_ram_web_markdown_fetch_live", "barbarian_virtual_mcp_policy_auditor_live", "notary_codex_merkle_verifier_live", "us_airgapped_cloud_sandbox_exec_live", "us_govcon_renewal_cliff_and_pricing_intel", "vcg_outcome_escrow_clearing_live"]
+required_output_keys: ["ok", "card_id", "hand_id", "trace_id", "used_cards", "economics", "contract", "conformance", "tco_collapse", "hypergraph_witnesses", "cleanroom_receipt_sha256", "witness"]
+outputs_spec: "Verified composite clean-room receipt: {ok, card_id, hand_id, trace_id, used_cards, economics, contract, conformance, tco_collapse, hypergraph_witnesses (web_capture, mcp_rbac_audit, lean4_conservation_merkle, airgapped_daytona_sandbox, renewal_cliff_pricing_intel, vcg_outcome_escrow), cleanroom_receipt_sha256, witness (Ed25519 + RFC-3161 TSA)}. Deterministic fail-closed $0 on invalid inputs/SSRF; reconcile unknown via bazaar_receipt."
+inputs_example: {"preset": "openstatus", "seat_count": 25, "min_sequences": 100, "include_tsa": true}

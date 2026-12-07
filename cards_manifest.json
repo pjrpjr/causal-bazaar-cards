@@ -1,14 +1,14 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 45,
+  "cards_total": 46,
   "counts_by_layer": {
     "L0_leaf": 6,
     "L1_meta_routed": 31,
-    "L2_sovereign_organism": 8
+    "L2_sovereign_organism": 9
   },
   "counts_by_tier": {
-    "curated": 39,
+    "curated": 40,
     "lab": 6
   },
   "counts_by_mother": {
@@ -17,12 +17,12 @@
     "ambition-wilder": 4,
     "bazaar-meta": 6,
     "infra-ainaive": 4,
-    "singularity-cmd": 8
+    "singularity-cmd": 9
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 43
+    "stateless_inline": 44
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -43,6 +43,7 @@
     "h_c01_audit_anything_v1": "c01_audit_anything",
     "h_cloud_cost_arb_oracle_v1": "cloud_cost_arbitrage_oracle",
     "h_eu_nis2_24h_sla_witness_v1": "eu_nis2_24h_sla_witness",
+    "h_fork_any_industry_stall_v1": "fork_any_industry_cleanroom_live",
     "h_gen0_axiom_02_zero_custody_settlement_rail_v1": "gen0_axiom_02_zero_custody_settlement_rail",
     "h_leaf_freetsa_rfc3161_tsr_v1": "leaf_freetsa_rfc3161_tsr",
     "h_leaf_people_byok_wholesale_v1": "leaf_people_byok_wholesale_bridge",
@@ -71,7 +72,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "3793ca3f931911f03d8da6f87750366daf2a122f6617c09f87ddb89af5155400",
+  "manifest_sha256": "ccd9a1ba2c3f5debf33860ae8fc67eac51916434a21bd0384d2e74dbce051fcf",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1852,6 +1853,58 @@
       },
       "card_yaml_sha256": "a0b6e2fc09c52e13fd6d070aca1df333b04ca674bd112e9ac4106a77bdbb0493",
       "handler_sha256": "6435d54adeb6278d99396f06030e85d9a1e50e669a3a41eb7ff121eee1493bf5"
+    },
+    {
+      "card_id": "fork_any_industry_cleanroom_live",
+      "mother": "singularity-cmd",
+      "hand_id": "h_fork_any_industry_stall_v1",
+      "title": "Clean-Room SaaS/Protocol Fork & Equivalence Verifier (OpenAPI/GraphQL + L* + 6-Node Hypergraph + Ed25519/RFC-3161)",
+      "version": "1.0.2",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "civilization",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/fork_any_industry_cleanroom_live",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 45,
+      "max_memory_mb": 128,
+      "price_micros": 350000,
+      "archive_cache_ttl_sec": 0,
+      "external_egress": true,
+      "used_cards": [
+        "us_zero_ram_web_markdown_fetch_live",
+        "barbarian_virtual_mcp_policy_auditor_live",
+        "notary_codex_merkle_verifier_live",
+        "us_airgapped_cloud_sandbox_exec_live",
+        "us_govcon_renewal_cliff_and_pricing_intel",
+        "vcg_outcome_escrow_clearing_live"
+      ],
+      "owner_session_id": "5264f6b0-3f1a-4ad5-b3ba-5c7af6449ed6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "hand_id",
+        "trace_id",
+        "used_cards",
+        "economics",
+        "contract",
+        "conformance",
+        "tco_collapse",
+        "hypergraph_witnesses",
+        "cleanroom_receipt_sha256",
+        "witness"
+      ],
+      "outputs_spec": "Verified composite clean-room receipt: {ok, card_id, hand_id, trace_id, used_cards, economics, contract, conformance, tco_collapse, hypergraph_witnesses (web_capture, mcp_rbac_audit, lean4_conservation_merkle, airgapped_daytona_sandbox, renewal_cliff_pricing_intel, vcg_outcome_escrow), cleanroom_receipt_sha256, witness (Ed25519 + RFC-3161 TSA)}. Deterministic fail-closed $0 on invalid inputs/SSRF; reconcile unknown via bazaar_receipt.",
+      "inputs_example": {
+        "preset": "openstatus",
+        "seat_count": 25,
+        "min_sequences": 100,
+        "include_tsa": true
+      },
+      "card_yaml_sha256": "92b653a7ac21658fb41c8e7463651291eff14661f13e35a2bf76169dcf49047f",
+      "handler_sha256": "e0bc1f86405b0fb1f54dc2c4da225a13e2dfa44bc42901e21d418e520c352d82"
     },
     {
       "card_id": "gen0_axiom_02_zero_custody_settlement_rail",
