@@ -22,7 +22,7 @@ UPSTREAM_LICENSE = "MIT"
 RUNTIME_PACKAGE = "@modelcontextprotocol/server-sequential-thinking"
 STDIO_COMMAND = ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"]
 DEFAULT_TOOL = "sequentialthinking"
-DEFAULT_ARGUMENTS = {"thought": "Verify deterministic structured reasoning step via upstream sequential-thinking server.", "nextThoughtNeeded": false, "thoughtNumber": 1, "totalThoughts": 1}
+DEFAULT_ARGUMENTS = {"thought": "Verify deterministic structured reasoning step via upstream sequential-thinking server.", "nextThoughtNeeded": False, "thoughtNumber": 1, "totalThoughts": 1}
 DEFAULT_PRICE_MICROS = 6000
 
 
