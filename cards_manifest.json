@@ -71,7 +71,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "0e2f4c7d5938f4c1683435237d20708e31598ca67d4fb50bd93a22faf9ca4f78",
+  "manifest_sha256": "3793ca3f931911f03d8da6f87750366daf2a122f6617c09f87ddb89af5155400",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -618,7 +618,7 @@
         "drug_name": "ADASUVE"
       },
       "card_yaml_sha256": "b341b684037b80b66911465bd6937bfe4a8143702d1a136735f695a44208bff1",
-      "handler_sha256": "7d013c81314055435a1fcfb1908c9adddbfc199e1d78507eb330d2b4372db71a"
+      "handler_sha256": "d675aa7a4fa028f82da25f361061c1a9da940d3d1e837f00b35a287ccb37c8b9"
     },
     {
       "card_id": "mcp_x402_paid_gateway_wrapper",

@@ -406,8 +406,16 @@ class TestPD010FDAPIVLitigationMolecule(unittest.TestCase):
         self.assertFalse(res["archive_cache"]["cache_hit"])
 
         # ArchiveCache repeat hit -> 90% discount ($0.0030) with bit-identical witness!
+        # Also verify Causal Bazaar MCP framework metadata keys (_max_price_micros, _estimated_usd) are cleanly accepted
         res2 = mod.handle(
-            {"appl_no": "022549", "patent_id": "US8387612B2", "drug_name": "ADASUVE", "reference_date": "2026-12-08"},
+            {
+                "appl_no": "022549",
+                "patent_id": "US8387612B2",
+                "drug_name": "ADASUVE",
+                "reference_date": "2026-12-08",
+                "_max_price_micros": 30000,
+                "_estimated_usd": 0.03,
+            },
             ctx=ctx,
         )
         self.assertTrue(res2["ok"])
