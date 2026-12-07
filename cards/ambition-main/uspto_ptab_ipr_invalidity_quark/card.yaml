@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "uspto_ptab_ipr_invalidity_quark"
+mother: "ambition-main"
+hand_id: "h_uspto_ptab_ipr_invalidity_v1"
+title: "USPTO PTAB/IPR Post-Grant Invalidity & Prior-Art Search Quark (PD-009)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "patent-fda-breakout-organism"
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 96
+price_micros: 40000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "c4c78023-b5fc-431b-a6a2-60086b9f2908"
+used_cards: ["multi_tsa_rfc3161_failover_molecule", "us_zero_ram_web_markdown_fetch_live"]
+required_output_keys: ["ok", "patent_number", "ptab_trials_count", "trials", "invalidity_risk_tier", "asserted_prior_art", "cache_hit", "archive_cache_discount_pct", "evidence_sha256", "witness"]
+outputs_spec: "Verified dual-source USPTO PTAB (IPR/PGR/CBM/DER) & Google Patents + PQAI prior-art invalidity dossier: {ok, card_id, patent_number, numeric_patent_number, patent_meta, ptab_trials_count, trials, invalidity_risk_tier, invalidity_risk_score, invalidity_risk_rationale, asserted_prior_art, prior_art_summary, sources, cache_hit, archive_cache_ttl_days, archive_cache_discount_pct, cached_at_utc, evidence_sha256, witness: {ed25519, tsa}, used_cards_receipts, paid_micros}. Pricing: $0.0400/call (40000 micros) cold live query / $0.0040/call (4000 micros, 90% discount, 10% repeat rate) within 7d SQLite WAL ArchiveCache / $0.0000 fail-closed on invalid US patent format, non-existent patent, or unverified TSA."
+inputs_example: {"patent_number": "US8387612B2", "include_prior_art": true}
