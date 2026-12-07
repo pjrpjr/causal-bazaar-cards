@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "mcp_server_git_stdio"
+mother: "bazaar-meta"
+hand_id: "h_stdio_mcp_git_v2"
+title: "Hosted MCP: modelcontextprotocol/servers (mcp-server-git) [uvx stdio]"
+version: "2.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 64
+price_micros: 8000
+archive_cache_ttl_sec: 900
+external_egress: true
+owner_session_id: "5737b5c1-24e0-46f2-a61f-9f330776635a"
+used_cards: []
+required_output_keys: ["ok", "card_id", "repo", "upstream_exec_verified", "billing"]
+outputs_spec: "Authentic upstream uvx stdio execution of modelcontextprotocol/servers (mcp-server-git) with 14 verified MCP tools, SSRF guard, Anti-Fake-200 check, SQLite WAL 100%/10% ArchiveCache, and 70/30 maintainer royalty escrow (payout_wallet unclaimed)."
+inputs_example: {"action": "tools/call", "tool": "git_status", "arguments": {"repo_path": "/tmp/stdio_mcp_sandbox/git_repo"}}
