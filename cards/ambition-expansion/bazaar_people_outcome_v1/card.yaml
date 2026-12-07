@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "bazaar_people_outcome_v1"
+mother: "ambition-expansion"
+hand_id: "h_bazaar_people_outcome_v1"
+title: "bazaar.people Decision-Maker Verification + Buying Trigger + Compliant Messaging Outcome Engine"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 60
+max_memory_mb: 64
+price_micros: 200000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "d812df25-8a63-4f1b-8677-6f11ffbcc0e1"
+used_cards: ["bazaar_people_routed_v1", "us_zero_ram_web_markdown_fetch_live", "us_tls_dnssec_dmarc_witness_live", "agentmail_mailbox_io"]
+required_output_keys: ["ok", "outcome", "card_id", "verified_decision_maker", "buying_triggers", "outreach_dispatch", "billing"]
+outputs_spec: "End-to-end decision-maker outcome dossier: {ok, outcome, card_id, domain, company_name, verified_decision_maker, verified_contacts, buying_triggers, ats_open_roles, company_site_snapshot, domain_security_witness, outreach_draft, outreach_dispatch, hypergraph_provenance, billing (paid_micros=200000 / cogs / gross_margin_pct / 10% repeat cache), evidence_sha256}."
+inputs_example: {"domain": "resend.com", "outreach_mode": "preview_only"}

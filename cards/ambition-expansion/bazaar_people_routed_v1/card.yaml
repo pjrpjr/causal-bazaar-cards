@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "bazaar_people_routed_v1"
+mother: "ambition-expansion"
+hand_id: "h_bazaar_people_routed_v1"
+title: "bazaar.people Verified-Only People & Corporate Contact Router (ArchiveCache 100%/10% + BYOK 0%)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 30
+max_memory_mb: 64
+price_micros: 25000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "d812df25-8a63-4f1b-8677-6f11ffbcc0e1"
+used_cards: []
+required_output_keys: ["ok", "outcome", "card_id", "verified", "billing"]
+outputs_spec: "Verified-only corporate decision-maker & email verification receipt: {ok, outcome, card_id, verified, domain, company_name, primary_email, primary_contact, verified_contacts, detected_pattern, infra, waterfall, billing (paid_micros=25000 fresh / 2500 repeat 10% ArchiveCache / 0 unverified fail), archive_cache, evidence_sha256}."
+inputs_example: {"action": "discover_company", "domain": "resend.com"}
