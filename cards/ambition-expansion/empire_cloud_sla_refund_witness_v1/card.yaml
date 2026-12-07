@@ -1,0 +1,42 @@
+schema_version: "causal-hand/1.0"
+card_id: "empire_cloud_sla_refund_witness_v1"
+mother: "ambition-expansion"
+hand_id: "h_empire_sla_refund_v1"
+title: "Cloud SLA Outage RFC-3161 TSA Refund Claim Witness"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 300000
+archive_cache_ttl_sec: 300
+external_egress: true
+owner_session_id: "173a359b-2de6-40db-bf17-bb668fcceb0e"
+used_cards:
+  - "multi_tsa_rfc3161_failover_molecule"
+required_output_keys:
+  - "ok"
+  - "customer_domain"
+  - "cloud_provider"
+  - "sla_credit_pct"
+  - "claim_amount_usd"
+  - "contingency_fee_usd"
+  - "tsa_verified"
+  - "tsa_provider"
+  - "dossier_sha256"
+  - "claim_markdown"
+outputs_spec: "Verified AWS/GCP/Azure/Cloudflare SLA outage credit calculation, contingency fee split, RFC-3161 ASN.1 DER timestamp receipt (Sectigo/DigiCert failover), and audit-ready refund claim dossier."
+inputs_example:
+  customer_domain: "stream.example.org"
+  cloud_provider: "aws_s3_ec2"
+  monthly_cloud_bill_usd: 120000
+  outage_minutes: 65
+  outage_windows_utc:
+    - "2026-12-07T14:00:00Z/2026-12-07T15:05:00Z"
+  contingency_fee_bps: 4000
+  include_live_tsa: true

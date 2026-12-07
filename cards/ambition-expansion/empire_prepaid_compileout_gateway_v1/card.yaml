@@ -1,0 +1,42 @@
+schema_version: "causal-hand/1.0"
+card_id: "empire_prepaid_compileout_gateway_v1"
+mother: "ambition-expansion"
+hand_id: "h_empire_prepaid_gw_v1"
+title: "Prepaid Compile-Out & Arbitrage Clearing Planner"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 15
+max_memory_mb: 64
+price_micros: 150000
+archive_cache_ttl_sec: 300
+external_egress: false
+owner_session_id: "173a359b-2de6-40db-bf17-bb668fcceb0e"
+used_cards:
+  - "iron_router_live_proxy_actuator_v2"
+  - "llm_endpoint_latency_ratelimit_probe_quark"
+  - "cloud_cost_arbitrage_oracle"
+required_output_keys:
+  - "ok"
+  - "mode"
+  - "upstream_model"
+  - "customer_retail_monthly_usd"
+  - "track_a_50pct_price_usd"
+  - "track_a_gross_margin_pct"
+  - "track_b_pack_margin_pct"
+  - "dfa_extractor_code"
+  - "clearing_digest_sha256"
+outputs_spec: "Exact Fraction-based Track-A (50% retail discount, 75-92% margin) vs Track-B deterministic DFA compile-out (95-98% margin) gateway clearing plan, synthesized pure-Python DFA extractor code, and SHA-256 settlement digest."
+inputs_example:
+  mode: "compile_out_dfa"
+  upstream_model: "claude-sonnet-4-5"
+  monthly_calls: 250000
+  avg_input_tokens: 1800
+  avg_output_tokens: 450
+  prompt_or_spec: "Extract email, invoice_usd, and order_id from incoming JSON support tickets strictly as valid JSON."
+  cache_hit_ratio: 0.72
