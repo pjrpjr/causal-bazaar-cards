@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "nih_nsf_federal_grant_resolver_quark"
+mother: "ambition-main"
+hand_id: "h_pd018_nih_nsf_grant_v1"
+title: "Live Official NIH RePORTER v2 & NSF Awards Federal Grant Resolver Quark (PD-018)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "academic-sota-falsifier-viral-engine"
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 30
+max_memory_mb: 96
+price_micros: 10000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "59d9943e-8344-436f-88d5-2c31d738ce29"
+used_cards: []
+required_output_keys: ["ok", "awards", "capture_sha256", "cache_hit", "archive_cache_discount_pct"]
+outputs_spec: "Verified $0-upstream official NIH RePORTER v2 & NSF Awards federal grant witness: {ok, card_id, agency, query, awards_count, total_award_amount_usd, awards: [{agency, grant_id, core_project_num, project_title, org_name, pi_names, award_amount_usd, start_date, end_date, fiscal_year, funding_ic_or_program, pmids, evidence_url}], capture_sha256, measured_at_utc, cache_hit, archive_cache_discount_pct, paid_micros}. Pricing: $0.0100/call (10000 micros) cold / $0.0010/call (1000 micros, 90% 7d SQLite WAL ArchiveCache repeat) / $0 fail-closed on empty/invalid query or zero matched grants."
+inputs_example: {"min_award_usd": 2000000, "agency": "nih", "limit": 3}
