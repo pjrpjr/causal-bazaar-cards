@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "veritas_polytope_oracle_arb_shield_pro"
+mother: "ambition-main"
+hand_id: "h_veritas_polytope_shield_v1"
+title: "Marginal Polytope Farkas Arbitrage, S2-27 Oracle Ambiguity Shield & ZK Twin-Witness Prover"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "civilization"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 128
+price_micros: 250000
+archive_cache_ttl_sec: 3600
+external_egress: true
+owner_session_id: "231e3ef1-62a6-4325-9cd6-4f6d1192b110"
+used_cards: ["multi_tsa_rfc3161_failover_molecule", "notary_codex_merkle_verifier_live", "vcg_outcome_escrow_clearing_live", "defi_amm_slippage_and_liquidation_cliff_oracle"]
+required_output_keys: ["ok", "card_id", "mode", "verdict", "proof_sha256", "billing"]
+outputs_spec: "Spear x Shield Formal Market & Circuit Clearing Blackbox: {ok, card_id, hand_id, mode (polytope_farkas|clause_shield|zk_twin_witness|live_polymarket_scan), verdict, blind_capsule, used_cards, billing, proof_sha256}. Pricing: $0.25/call cold / $0.025 ArchiveCache repeat / $0 fail-closed on invalid dims, malformed constraints, or upstream errors."
+inputs_example: {"mode": "clause_shield", "question": "Will X happen before midnight ET?", "description": "Resolves via consensus of credible reporting; 50-50 if cancelled.", "yes_price": 0.52}
