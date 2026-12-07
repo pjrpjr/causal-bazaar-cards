@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "z3_hts_tariff_drawback_inverter_live"
+mother: "ambition-main"
+hand_id: "h_z3_hts_tariff_drawback_inverter_v1"
+title: "Z3 Customs Tariff-Tree Inverter, 19 U.S.C. 1313(j)(2) Drawback Matcher & FTZ/WTO-Art8 Decoupler"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "civilization"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 96
+price_micros: 250000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "7bb624d5-5183-44f2-b8e9-df8ff79bdbbf"
+used_cards: ["sg_un_comtrade_wits_hs_tariff_trade_flow", "sg_crossborder_hs_tariff_dual_use_customs_arbitrage", "verifiable_savings_x402_invoice_molecule", "multi_tsa_rfc3161_failover_molecule"]
+required_output_keys: ["ok", "card_id", "mode", "resolved_hts8", "stage1_drawback", "stage2_origin_inversion", "billing", "proof_sha256"]
+outputs_spec: "Verified exact-Fraction statutory tariff-tree & drawback audit: {ok, card_id, hand_id, mode, resolved_hts8, usitc_hts_rows, sec_edgar_filers, stage1_drawback (19 CFR 190.3/190.32/190.33 compliance + 99% lesser-of-two recovery), stage2_origin_inversion (US FTZ 19 CFR 146.65 PF-guarded + USMCA/FTA RVC + WTO Art.8 decoupling), citations, billing, proof_sha256}. Pricing: $0.25/call cold / 10% ArchiveCache repeat / $0 fail-closed on empty/invalid HTS or sham inputs."
+inputs_example: {"mode": "xray", "hts_or_keyword": "8504.40"}
