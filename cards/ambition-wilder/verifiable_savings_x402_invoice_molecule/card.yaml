@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "verifiable_savings_x402_invoice_molecule"
+mother: "ambition-wilder"
+hand_id: "h_sov_savings_x402_v1"
+title: "Verifiable Compile-Out-Spend Savings Invoice, Bilateral Ed25519, RFC 3161 & Base USDC x402 Molecule (PD-005)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 20
+max_memory_mb: 64
+price_micros: 8000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "38d41ed6-4b43-4735-894b-8d9dc1b023b2"
+used_cards: ["multi_tsa_rfc3161_failover_molecule"]
+required_output_keys: ["ok", "card_id", "receipt_id", "baseline_usd", "routed_usd", "verified_saved_usd", "saved_pct", "clearing_fee_usd", "x402_settlement", "payload_sha256", "ed25519_sig", "rfc3161_tsa"]
+outputs_spec: "Exact-Fraction verifiable savings invoice + bilateral distinct-key Ed25519 signature + RFC 3161 TSA (PD-003 failover -> DigiCert/Sectigo/FreeTSA -> offline TSQ) + Base Mainnet USDC x402 (eip155:8453) clearing payload; fail-closed ($0) on invalid/negative/zero-savings/tampered inputs."
+inputs_example: {"baseline_model": "anthropic/claude-sonnet-4.6", "routed_model": "deepseek/deepseek-chat", "prompt_tokens": 200000, "completion_tokens": 50000, "baseline_usd_per_1m": 3.0, "routed_usd_per_1m": 0.27, "clearing_fee_bps": 1000, "include_tsa": true}
