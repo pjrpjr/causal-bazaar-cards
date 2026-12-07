@@ -61,7 +61,7 @@
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
     "hand_pd012_mcp_x402_wrapper_v1": "mcp_x402_paid_gateway_wrapper"
   },
-  "manifest_sha256": "9a836ce10491a471f5be9ff6565ad70c19fcb767123f1df6fc3c712a99ab88b0",
+  "manifest_sha256": "0368f4e59392591e055278db92796c63a510aa46058d4ec7d26db08c4fd07b4a",
   "cards": [
     {
       "card_id": "atom1_cliff_arb",
@@ -686,7 +686,7 @@
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
       "timeout_sec": 25,
-      "max_memory_mb": 64,
+      "max_memory_mb": 96,
       "price_micros": 12000,
       "archive_cache_ttl_sec": 0,
       "external_egress": true,
@@ -708,7 +708,7 @@
       "inputs_example": {
         "domain": "stripe.com"
       },
-      "card_yaml_sha256": "94308f5192f85b2d3c76f3a36170a1f360e49eafc3ad6495e1752baf6baad4ee",
+      "card_yaml_sha256": "4e0bbf46ef9998b0ae4b90ffc9077d966b4befe756a6771b2dfc0f6fbc0ed1d6",
       "handler_sha256": "59fad9037064c0eae20a13dc0e00ab2eae803c4cb18b8c321c2157a789b3adfd"
     },
     {
