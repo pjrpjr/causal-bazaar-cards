@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "gleif_iso17442_lei_graph_quark"
+mother: "ambition-main"
+hand_id: "h_pd001_gleif_lei_graph_v1"
+title: "GLEIF ISO 17442 LEI, Mod 97-10 Checksum & Corporate Parent-Child Ownership Graph Oracle (PD-001)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "sovereign-proof-clearinghouse"
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 96
+price_micros: 10000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "39dab36f-a71d-48c6-9079-e420f23b4509"
+used_cards: ["multi_tsa_rfc3161_failover_molecule"]
+required_output_keys: ["ok", "lei", "mod97_valid", "entity_status", "legal_name", "jurisdiction", "bic", "direct_parent_lei", "ultimate_parent_lei", "gleif_sha256", "rfc3161_tsr", "cache_hit", "archive_cache_discount_pct"]
+outputs_spec: "Verified $0-upstream official GLEIF ISO 17442 LEI & corporate parent-child ownership witness: {ok, card_id, lei, mod97_valid, entity_status, legal_entity_status, legal_name, other_names, jurisdiction, bic, legal_form, registered_at, registered_as, managing_lou, initial_registration_date, last_update_date, next_renewal_date, golden_copy_publish_date, evidence_url, gleif_portal_url, direct_parent_lei, direct_parent_legal_name, ultimate_parent_lei, ultimate_parent_legal_name, parent_graph, matched_candidates, gleif_sha256, rfc3161_tsr, used_cards, cache_hit, archive_cache_discount_pct, archive_cache, billing, paid_micros}. Pricing: $0.0100/call (10000 micros) cold / $0.0010/call (1000 micros, 90% 7d-30d SQLite WAL ArchiveCache repeat) / $0 fail-closed on invalid ISO 7064 Mod 97-10 LEI, LEI/name mismatch, missing entity, or unverified RFC-3161 TSA."
+inputs_example: {"lei": "HWUPKR0MPOU8FGXBT394", "include_parents": true}

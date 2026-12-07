@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 38,
+  "cards_total": 39,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 24,
+    "L1_meta_routed": 25,
     "L2_sovereign_organism": 8
   },
   "counts_by_tier": {
-    "curated": 32,
+    "curated": 33,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 14,
-    "ambition-main": 3,
+    "ambition-main": 4,
     "ambition-wilder": 3,
     "bazaar-meta": 6,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 36
+    "stateless_inline": 37
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -53,6 +53,7 @@
     "h_m02_solve_anybounty_v1": "m02_solve_anybounty",
     "h_m04_stateful_anyworker_v1": "m04_stateful_anyworker",
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
+    "h_pd001_gleif_lei_graph_v1": "gleif_iso17442_lei_graph_quark",
     "h_pd015_sec_ats_trigger_v1": "sec_form_d_funding_and_ats_trigger_quark",
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
     "h_singularity_steel_core_4_v1": "singularity_steel_core_4",
@@ -64,7 +65,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "c4fd7a5b94669cb01174fa2e3947e4bf4420f8e32ecbac96093137d83cdc0930",
+  "manifest_sha256": "9a20273fdf98ba354f214583677f53bc7819326dd7b4e8cc509ea70ac1333426",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -772,6 +773,52 @@
       },
       "card_yaml_sha256": "d60434a375244b9739393c34f3ec9f51e77c11f02a773fbfb09a6f5a9e474c43",
       "handler_sha256": "de93cced40477d5c57fd8b895db83cd433c80f75687576612805e6cd1fbffe85"
+    },
+    {
+      "card_id": "gleif_iso17442_lei_graph_quark",
+      "mother": "ambition-main",
+      "hand_id": "h_pd001_gleif_lei_graph_v1",
+      "title": "GLEIF ISO 17442 LEI, Mod 97-10 Checksum & Corporate Parent-Child Ownership Graph Oracle (PD-001)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "sovereign-proof-clearinghouse",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/gleif_iso17442_lei_graph_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 96,
+      "price_micros": 10000,
+      "archive_cache_ttl_sec": 0,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "39dab36f-a71d-48c6-9079-e420f23b4509",
+      "required_output_keys": [
+        "ok",
+        "lei",
+        "mod97_valid",
+        "entity_status",
+        "legal_name",
+        "jurisdiction",
+        "bic",
+        "direct_parent_lei",
+        "ultimate_parent_lei",
+        "gleif_sha256",
+        "rfc3161_tsr",
+        "cache_hit",
+        "archive_cache_discount_pct"
+      ],
+      "outputs_spec": "Verified $0-upstream official GLEIF ISO 17442 LEI & corporate parent-child ownership witness: {ok, card_id, lei, mod97_valid, entity_status, legal_entity_status, legal_name, other_names, jurisdiction, bic, legal_form, registered_at, registered_as, managing_lou, initial_registration_date, last_update_date, next_renewal_date, golden_copy_publish_date, evidence_url, gleif_portal_url, direct_parent_lei, direct_parent_legal_name, ultimate_parent_lei, ultimate_parent_legal_name, parent_graph, matched_candidates, gleif_sha256, rfc3161_tsr, used_cards, cache_hit, archive_cache_discount_pct, archive_cache, billing, paid_micros}. Pricing: $0.0100/call (10000 micros) cold / $0.0010/call (1000 micros, 90% 7d-30d SQLite WAL ArchiveCache repeat) / $0 fail-closed on invalid ISO 7064 Mod 97-10 LEI, LEI/name mismatch, missing entity, or unverified RFC-3161 TSA.",
+      "inputs_example": {
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "include_parents": true
+      },
+      "card_yaml_sha256": "1e8087080391ebc5a6c52723ee3be445fcd97a391887b8bbea7ad1b75b32b8f4",
+      "handler_sha256": "3d941b8f8a43dd5d74a8510f2863f3ab7ba63dcd6b15c5caec2014e0c06bb4d6"
     },
     {
       "card_id": "multi_tsa_rfc3161_failover_molecule",
