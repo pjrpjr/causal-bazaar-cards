@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 40,
+  "cards_total": 41,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 26,
+    "L1_meta_routed": 27,
     "L2_sovereign_organism": 8
   },
   "counts_by_tier": {
-    "curated": 34,
+    "curated": 35,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 14,
-    "ambition-main": 4,
+    "ambition-main": 5,
     "ambition-wilder": 4,
     "bazaar-meta": 6,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 38
+    "stateless_inline": 39
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -54,6 +54,7 @@
     "h_m04_stateful_anyworker_v1": "m04_stateful_anyworker",
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
     "h_pd001_gleif_lei_graph_live_v1": "gleif_iso17442_lei_graph_quark_live",
+    "h_pd004_llm_probe_v1": "llm_endpoint_latency_ratelimit_probe_quark",
     "h_pd015_sec_ats_trigger_v1": "sec_form_d_funding_and_ats_trigger_quark",
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
     "h_singularity_steel_core_4_v1": "singularity_steel_core_4",
@@ -66,7 +67,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "741904a79d4498c52b60c29cd39568ba10d52dbd2c43fbaacd87c623bfa9c930",
+  "manifest_sha256": "a368ec88df8d51a59f218b5ddacb076717849d90c1df6f7dd27e6f168d02f6aa",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -820,6 +821,55 @@
       },
       "card_yaml_sha256": "26e43ece38445ce7c78620996f08c71c826a06c6bbdfdf54c6f4f31ef275df29",
       "handler_sha256": "7d0bac2581f33b6f8edd205ea5cefaad4898a966a2405882a9a950927fb356bf"
+    },
+    {
+      "card_id": "llm_endpoint_latency_ratelimit_probe_quark",
+      "mother": "ambition-main",
+      "hand_id": "h_pd004_llm_probe_v1",
+      "title": "Multi-Provider LLM Real-Time Latency, TLS/TTFB & Rate-Limit Probe Quark (PD-004)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/llm_endpoint_latency_ratelimit_probe_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 96,
+      "price_micros": 5000,
+      "archive_cache_ttl_sec": 0,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "a0f2d562-cd2c-4fa8-80d3-7976c699d630",
+      "required_output_keys": [
+        "ok",
+        "measured_at_utc",
+        "probes",
+        "fastest_healthy_provider",
+        "cache_hit",
+        "archive_cache_discount_pct",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Verified real-time multi-provider LLM availability, DNS/TCP/TLS/TTFB/first-byte TTFT latency (p50/p95), and rate-limit header witness across OpenRouter, OpenAI, Anthropic, Groq, Together, DeepSeek, Fireworks, and Google AI: {ok, schema_version, card_id, hand_id, measured_at_utc, cached_at_utc, cache_hit, cache_age_sec, cache_ttl_sec, archive_cache_discount_pct, providers_requested, probes:[{provider, endpoint, ip_address, http_status, dns_ms, tcp_ms, tls_ms, tls_version, tls_cipher, ttfb_ms, first_body_byte_ms, ttft_ms, ttft_mode, total_ms, rate_limit_remaining, rate_limit_headers, retry_after, cf_ray, origin_server_timing_ms, rate_limited, waf_blocked, healthy, health_reason}], healthy_count, unhealthy_count, rate_limited_providers, fastest_healthy_provider, fastest_healthy_ttfb_ms, latency_summary, model_checks, evidence_sha256, rfc3161_tsr?, ed25519_witness?, paid_micros, billing}. Pricing: $0.0050/call (5000 micros) cold live probe / $0.0005/call (500 micros, 90% short-TTL 30s-60s ArchiveCache repeat) / $0 fail-closed on unknown/SSRF provider or total probe failure.",
+      "inputs_example": {
+        "providers": [
+          "openrouter",
+          "openai",
+          "anthropic",
+          "groq",
+          "together",
+          "deepseek",
+          "fireworks",
+          "google_ai"
+        ],
+        "timeout_sec": 6.0
+      },
+      "card_yaml_sha256": "a78e8d1687f21a424e8fcd8cfe8e5a7f95ed510bd24a7a5e8ad75900756363f5",
+      "handler_sha256": "9ca04eef6807a3897c8796d72580639a47283a72fb0768250dc65c98b2c0d38a"
     },
     {
       "card_id": "multi_tsa_rfc3161_failover_molecule",

@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "llm_endpoint_latency_ratelimit_probe_quark"
+mother: "ambition-main"
+hand_id: "h_pd004_llm_probe_v1"
+title: "Multi-Provider LLM Real-Time Latency, TLS/TTFB & Rate-Limit Probe Quark (PD-004)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "quark"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 96
+price_micros: 5000
+archive_cache_ttl_sec: 0
+external_egress: true
+owner_session_id: "a0f2d562-cd2c-4fa8-80d3-7976c699d630"
+used_cards: ["multi_tsa_rfc3161_failover_molecule"]
+required_output_keys: ["ok", "measured_at_utc", "probes", "fastest_healthy_provider", "cache_hit", "archive_cache_discount_pct", "evidence_sha256"]
+outputs_spec: "Verified real-time multi-provider LLM availability, DNS/TCP/TLS/TTFB/first-byte TTFT latency (p50/p95), and rate-limit header witness across OpenRouter, OpenAI, Anthropic, Groq, Together, DeepSeek, Fireworks, and Google AI: {ok, schema_version, card_id, hand_id, measured_at_utc, cached_at_utc, cache_hit, cache_age_sec, cache_ttl_sec, archive_cache_discount_pct, providers_requested, probes:[{provider, endpoint, ip_address, http_status, dns_ms, tcp_ms, tls_ms, tls_version, tls_cipher, ttfb_ms, first_body_byte_ms, ttft_ms, ttft_mode, total_ms, rate_limit_remaining, rate_limit_headers, retry_after, cf_ray, origin_server_timing_ms, rate_limited, waf_blocked, healthy, health_reason}], healthy_count, unhealthy_count, rate_limited_providers, fastest_healthy_provider, fastest_healthy_ttfb_ms, latency_summary, model_checks, evidence_sha256, rfc3161_tsr?, ed25519_witness?, paid_micros, billing}. Pricing: $0.0050/call (5000 micros) cold live probe / $0.0005/call (500 micros, 90% short-TTL 30s-60s ArchiveCache repeat) / $0 fail-closed on unknown/SSRF provider or total probe failure."
+inputs_example: {"providers": ["openrouter", "openai", "anthropic", "groq", "together", "deepseek", "fireworks", "google_ai"], "timeout_sec": 6.0}
