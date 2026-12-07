@@ -145,6 +145,166 @@ CREATE TABLE IF NOT EXISTS signals (
     attack_plan_json TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS pbm_sponsors (
+    ack_id TEXT PRIMARY KEY,
+    sponsor_name TEXT NOT NULL,
+    ein TEXT NOT NULL,
+    participants INTEGER NOT NULL,
+    pbm_vendor TEXT NOT NULL,
+    direct_comp_usd REAL NOT NULL,
+    admin_name TEXT NOT NULL,
+    admin_phone TEXT NOT NULL,
+    state TEXT NOT NULL,
+    city TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ieepa_residuals (
+    adsh TEXT PRIMARY KEY,
+    ticker TEXT NOT NULL,
+    entity_name TEXT NOT NULL,
+    cik TEXT NOT NULL,
+    form TEXT NOT NULL,
+    file_date TEXT NOT NULL,
+    refund_claimed_usd REAL NOT NULL,
+    factory_payable_usd REAL NOT NULL,
+    unbooked_usd REAL NOT NULL,
+    market_cap_usd REAL NOT NULL,
+    refund_to_mcap_ratio REAL NOT NULL,
+    has_factory_clause INTEGER NOT NULL,
+    snippet TEXT NOT NULL,
+    filing_url TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sec_item402_blowups (
+    adsh TEXT PRIMARY KEY,
+    ticker TEXT NOT NULL,
+    entity_name TEXT NOT NULL,
+    cik TEXT NOT NULL,
+    form TEXT NOT NULL,
+    file_date TEXT NOT NULL,
+    item_code TEXT NOT NULL,
+    market_cap_usd REAL NOT NULL,
+    snippet TEXT NOT NULL,
+    filing_url TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS fda_prv_residuals (
+    ticker TEXT PRIMARY KEY,
+    entity_name TEXT NOT NULL,
+    drug_name TEXT NOT NULL,
+    pdufa_date TEXT NOT NULL,
+    market_cap_usd REAL NOT NULL,
+    est_prv_usd REAL NOT NULL,
+    prv_to_mcap_ratio REAL NOT NULL,
+    redteam_status TEXT NOT NULL,
+    evidence_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS japan_ma_deals (
+    deal_id TEXT PRIMARY KEY,
+    source TEXT NOT NULL,
+    title_ja TEXT NOT NULL,
+    category TEXT NOT NULL,
+    region TEXT NOT NULL,
+    ask_price_jpy REAL NOT NULL,
+    ask_price_usd REAL NOT NULL,
+    revenue_jpy_low REAL NOT NULL,
+    profit_jpy_low REAL NOT NULL,
+    profit_multiple REAL NOT NULL,
+    employees_text TEXT NOT NULL,
+    reason_ja TEXT NOT NULL,
+    url TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS hl_consensus_alerts (
+    alert_id TEXT PRIMARY KEY,
+    ts_utc TEXT NOT NULL,
+    active_whales_probed INTEGER NOT NULL,
+    aligned_direction TEXT NOT NULL,
+    aligned_count INTEGER NOT NULL,
+    alignment_ratio REAL NOT NULL,
+    total_notional_usd REAL NOT NULL,
+    total_upnl_usd REAL NOT NULL,
+    outlier_trades_json TEXT NOT NULL,
+    details_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS autopsy_reports (
+    target_host TEXT PRIMARY KEY,
+    target_url TEXT NOT NULL,
+    js_files_scanned INTEGER NOT NULL,
+    api_routes_json TEXT NOT NULL,
+    feature_flags_json TEXT NOT NULL,
+    public_configs_json TEXT NOT NULL,
+    outsourced_stack_json TEXT NOT NULL,
+    unit_econ_constants_json TEXT NOT NULL,
+    wayback_pricing_json TEXT NOT NULL,
+    clone_blueprint_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS redteam_kills (
+    kill_id TEXT PRIMARY KEY,
+    target_key TEXT NOT NULL,
+    channel TEXT NOT NULL,
+    title TEXT NOT NULL,
+    killed_by_knife TEXT NOT NULL,
+    kill_reason TEXT NOT NULL,
+    primary_source_evidence TEXT NOT NULL,
+    killed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kill_packets (
+    packet_id TEXT PRIMARY KEY,
+    blood_score INTEGER NOT NULL,
+    channel TEXT NOT NULL,
+    target_inbox TEXT NOT NULL,
+    title_zh TEXT NOT NULL,
+    entity TEXT NOT NULL,
+    money_anatomy_json TEXT NOT NULL,
+    live_target_roster_json TEXT NOT NULL,
+    attack_blueprint_json TEXT NOT NULL,
+    redteam_verdict_json TEXT NOT NULL,
+    evidence_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS entity_nodes (
+    node_id TEXT PRIMARY KEY,
+    node_type TEXT NOT NULL,
+    label TEXT NOT NULL,
+    metadata_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS entity_edges (
+    edge_id TEXT PRIMARY KEY,
+    src_id TEXT NOT NULL,
+    dst_id TEXT NOT NULL,
+    rel_type TEXT NOT NULL,
+    weight REAL NOT NULL,
+    evidence_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS collisions (
+    collision_id TEXT PRIMARY KEY,
+    severity TEXT NOT NULL,
+    blood_score INTEGER NOT NULL,
+    hop_count INTEGER NOT NULL,
+    title_zh TEXT NOT NULL,
+    path_nodes_json TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    recommended_inbox TEXT NOT NULL,
+    evidence_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 _TELEMETRY_SCHEMA_SQL = """
@@ -243,6 +403,18 @@ class VaultStore:
             "apify_ghosts",
             "github_breakouts",
             "signals",
+            "pbm_sponsors",
+            "ieepa_residuals",
+            "sec_item402_blowups",
+            "fda_prv_residuals",
+            "japan_ma_deals",
+            "hl_consensus_alerts",
+            "autopsy_reports",
+            "redteam_kills",
+            "kill_packets",
+            "entity_nodes",
+            "entity_edges",
+            "collisions",
         )
         counts: dict[str, int] = {}
         for tbl in tables:
@@ -431,6 +603,69 @@ def ensure_seed_fallback(vault_db: str | Path, seed_json_path: str | Path | None
                 "INSERT OR IGNORE INTO github_breakouts VALUES(?,?,?,?,?,?)",
                 (gh["full_name"], gh["created_at"], gh["stars"], gh["description"], gh["html_url"], now),
             )
+        for ps in data.get("pbm_sponsors", []):
+            store.conn.execute(
+                "INSERT OR IGNORE INTO pbm_sponsors VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    ps["ack_id"], ps["sponsor_name"], ps["ein"], ps["participants"], ps["pbm_vendor"],
+                    ps["direct_comp_usd"], ps["admin_name"], ps["admin_phone"], ps["state"], ps["city"], now,
+                ),
+            )
+        for ir in data.get("ieepa_residuals", []):
+            store.conn.execute(
+                "INSERT OR IGNORE INTO ieepa_residuals VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    ir["adsh"], ir["ticker"], ir["entity_name"], ir["cik"], ir["form"], ir["file_date"],
+                    ir["refund_claimed_usd"], ir["factory_payable_usd"], ir["unbooked_usd"],
+                    ir["market_cap_usd"], ir["refund_to_mcap_ratio"], ir["has_factory_clause"],
+                    ir["snippet"], ir["filing_url"], now,
+                ),
+            )
+        for s4 in data.get("sec_item402_blowups", []):
+            store.conn.execute(
+                "INSERT OR IGNORE INTO sec_item402_blowups VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    s4["adsh"], s4["ticker"], s4["entity_name"], s4["cik"], s4["form"], s4["file_date"],
+                    s4["item_code"], s4["market_cap_usd"], s4["snippet"], s4["filing_url"], now,
+                ),
+            )
+        for fp in data.get("fda_prv_residuals", []):
+            store.conn.execute(
+                "INSERT OR IGNORE INTO fda_prv_residuals VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (
+                    fp["ticker"], fp["entity_name"], fp["drug_name"], fp["pdufa_date"], fp["market_cap_usd"],
+                    fp["est_prv_usd"], fp["prv_to_mcap_ratio"], fp["redteam_status"],
+                    json.dumps(fp.get("evidence", {})), now,
+                ),
+            )
+        for jp in data.get("japan_ma_deals", []):
+            store.conn.execute(
+                "INSERT OR IGNORE INTO japan_ma_deals VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    jp["deal_id"], jp["source"], jp["title_ja"], jp["category"], jp["region"],
+                    jp["ask_price_jpy"], jp["ask_price_usd"], jp["revenue_jpy_low"], jp["profit_jpy_low"],
+                    jp["profit_multiple"], jp["employees_text"], jp["reason_ja"], jp["url"], now,
+                ),
+            )
+        for ar in data.get("autopsy_reports", []):
+            store.conn.execute(
+                "INSERT OR IGNORE INTO autopsy_reports VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    ar["target_host"], ar["target_url"], ar["js_files_scanned"],
+                    json.dumps(ar.get("api_routes", [])), json.dumps(ar.get("feature_flags", {})),
+                    json.dumps(ar.get("public_configs", [])), json.dumps(ar.get("outsourced_stack", [])),
+                    json.dumps(ar.get("unit_econ_constants", {})), json.dumps(ar.get("wayback_pricing", {})),
+                    json.dumps(ar.get("clone_blueprint", {})), now,
+                ),
+            )
+        for rk in data.get("redteam_kills", []):
+            store.conn.execute(
+                "INSERT OR IGNORE INTO redteam_kills VALUES(?,?,?,?,?,?,?,?)",
+                (
+                    rk["kill_id"], rk["target_key"], rk["channel"], rk["title"],
+                    rk["killed_by_knife"], rk["kill_reason"], rk["primary_source_evidence"], now,
+                ),
+            )
         store.set_meta("last_sweep_utc", now)
         store.set_meta("data_origin", "seed_fallback")
 
@@ -554,6 +789,107 @@ _BUILTIN_SEED: dict[str, Any] = {
             "stars": 12551,
             "description": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents",
             "html_url": "https://github.com/wrong-nebula/sculta",
+        },
+    ],
+    "pbm_sponsors": [
+        {
+            "ack_id": "20260731190648NAL0021141331001",
+            "sponsor_name": "SEED MANUFACTURING CORP",
+            "ein": "999999001",
+            "participants": 25155,
+            "pbm_vendor": "EXPRESS SCRIPTS",
+            "direct_comp_usd": 196750000.0,
+            "admin_name": "BENEFITS PLAN COMMITTEE",
+            "admin_phone": "000-000-0000",
+            "state": "NC",
+            "city": "CHARLOTTE",
+        },
+    ],
+    "ieepa_residuals": [
+        {
+            "adsh": "0001780522-26-000088",
+            "ticker": "SN",
+            "entity_name": "SharkNinja, Inc.",
+            "cik": "0001780522",
+            "form": "8-K",
+            "file_date": "2026-11-04",
+            "refund_claimed_usd": 243800000.0,
+            "factory_payable_usd": 45200000.0,
+            "unbooked_usd": 198600000.0,
+            "market_cap_usd": 14500000000.0,
+            "refund_to_mcap_ratio": 0.0168,
+            "has_factory_clause": 1,
+            "snippet": "IEEPA refund claim of $243.8M less $45.2M payable to factory partners.",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/1780522/000178052226000088/sn-8k.htm",
+        },
+    ],
+    "sec_item402_blowups": [
+        {
+            "adsh": "0001493152-26-011111",
+            "ticker": "SEEDR",
+            "entity_name": "Seed Restatement Example Inc.",
+            "cik": "0001493152",
+            "form": "8-K",
+            "file_date": "2026-12-01",
+            "item_code": "4.02",
+            "market_cap_usd": 153000000.0,
+            "snippet": "Item 4.02 Non-Reliance on Previously Issued Financial Statements.",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/1493152/000149315226011111/seed.htm",
+        },
+    ],
+    "fda_prv_residuals": [
+        {
+            "ticker": "CAPR",
+            "entity_name": "Capricor Therapeutics, Inc.",
+            "drug_name": "Deramiocel",
+            "pdufa_date": "2026-11-20",
+            "market_cap_usd": 114500000.0,
+            "est_prv_usd": 205000000.0,
+            "prv_to_mcap_ratio": 1.79,
+            "redteam_status": "EXECUTED_BY_REDTEAM",
+            "evidence": {"killed_reason": "FDA Complete Response Letter issued 2026-11-20"},
+        },
+    ],
+    "japan_ma_deals": [
+        {
+            "deal_id": "tranbi_30514",
+            "source": "tranbi",
+            "title_ja": "【新宿区/旅館業/高評価多数】インバウンド向け民泊",
+            "category": "簡易宿泊施設・民泊・ゲストハウス",
+            "region": "東京都",
+            "ask_price_jpy": 40000000.0,
+            "ask_price_usd": 266667.0,
+            "revenue_jpy_low": 10000000.0,
+            "profit_jpy_low": 10000000.0,
+            "profit_multiple": 4.0,
+            "employees_text": "社員なし",
+            "reason_ja": "早期売却希望",
+            "url": "https://www.tranbi.com/buy/detail/?id=30514",
+        },
+    ],
+    "autopsy_reports": [
+        {
+            "target_host": "gacha.collectorcrypt.com",
+            "target_url": "https://gacha.collectorcrypt.com",
+            "js_files_scanned": 50,
+            "api_routes": ["/api/gachas/all", "/api/buyback", "/api/spearfish/config"],
+            "feature_flags": {"spearfish_on": True},
+            "public_configs": [{"endpoint": "/api/gachas/all", "machines": 293, "hidden_public_false": 3}],
+            "outsourced_stack": ["privy", "coinflow", "helius", "ably", "vercel-blob"],
+            "unit_econ_constants": {"instantBuybackPct": 85, "maxSpinUsd": 5000},
+            "wayback_pricing": {"snapshots": 2, "price_hike_detected": False},
+            "clone_blueprint": {"undercut_wedge": "Raise instantBuyback from 85% to 92% with lower take rate"},
+        },
+    ],
+    "redteam_kills": [
+        {
+            "kill_id": "kill_CAPR_K1",
+            "target_key": "CAPR",
+            "channel": "fda_prv_residuals",
+            "title": "Capricor Therapeutics (CAPR) PRV Residual Trap",
+            "killed_by_knife": "K1_STALE_OR_DISPROVED",
+            "kill_reason": "FDA issued Complete Response Letter (CRL) on 2026-11-20 citing HOPE-3 data integrity.",
+            "primary_source_evidence": "SEC 8-K / openFDA CRL record 2026-11-20",
         },
     ],
 }

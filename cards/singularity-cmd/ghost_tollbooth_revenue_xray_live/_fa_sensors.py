@@ -460,12 +460,18 @@ def sweep_state_machine(store: _fa_store.VaultStore, cache_dir: Path) -> dict[st
     except Exception as exc:
         stats["errors"].append(f"eia860:{exc}")
 
-    # 2C. DOL Form 5500 Schedule C live PBM targets
+    # 2C. DOL Form 5500 Schedule C live PBM targets (ITEM2 main service-provider table, ITEM1 fallback)
     try:
         dol_page = _http_bytes("https://www.dol.gov/agencies/ebsa/about-ebsa/our-activities/public-disclosure/foia/form-5500-datasets", timeout=20.0).decode("utf-8", errors="ignore")
-        sched_links = re.findall(r'https?://[^\s"\']+F_SCH_C_PART1_ITEM1_2025_Latest\.zip', dol_page, re.I)
-        dol_url = sched_links[0] if sched_links else "https://askebsa.dol.gov/FOIA%20Files/2025/Latest/F_SCH_C_PART1_ITEM1_2025_Latest.zip"
-        dol_local = _cached_download(dol_url, cache_dir / "F_SCH_C_PART1_ITEM1_2025_Latest.zip", timeout=35.0)
+        sched_links = re.findall(r'https?://[^\s"\']+F_SCH_C_PART1_ITEM2_2025_Latest\.zip', dol_page, re.I)
+        if sched_links:
+            dol_url = sched_links[0]
+            dol_cache_name = "F_SCH_C_PART1_ITEM2_2025_Latest.zip"
+        else:
+            fallback_links = re.findall(r'https?://[^\s"\']+F_SCH_C_PART1_ITEM1_2025_Latest\.zip', dol_page, re.I)
+            dol_url = fallback_links[0] if fallback_links else "https://askebsa.dol.gov/FOIA%20Files/2025/Latest/F_SCH_C_PART1_ITEM2_2025_Latest.zip"
+            dol_cache_name = "F_SCH_C_PART1_ITEM2_2025_Latest.zip" if "ITEM2" in dol_url.upper() else "F_SCH_C_PART1_ITEM1_2025_Latest.zip"
+        dol_local = _cached_download(dol_url, cache_dir / dol_cache_name, timeout=45.0)
         vendors = ("EXPRESS SCRIPTS", "OPTUMRX", "CAREMARK", "PRIME THERAPEUTICS", "NAVITUS", "MEDIMPACT")
         v_counts: dict[str, int] = {v: 0 for v in vendors}
         v_samples: dict[str, list[str]] = {v: [] for v in vendors}
@@ -488,7 +494,7 @@ def sweep_state_machine(store: _fa_store.VaultStore, cache_dir: Path) -> dict[st
                     INSERT INTO pbm_stats(pbm_vendor, plan_rows_2025, sample_ack_ids_json, source_zip, updated_at)
                     VALUES(?, ?, ?, ?, ?)
                     ON CONFLICT(pbm_vendor) DO UPDATE SET
-                      plan_rows_2025=excluded.plan_rows_2025, sample_ack_ids_json=excluded.sample_ack_ids_json, updated_at=excluded.updated_at
+                      plan_rows_2025=excluded.plan_rows_2025, sample_ack_ids_json=excluded.sample_ack_ids_json, source_zip=excluded.source_zip, updated_at=excluded.updated_at
                     """,
                     (v, v_counts[v], json.dumps(v_samples[v]), dol_local.name, now),
                 )

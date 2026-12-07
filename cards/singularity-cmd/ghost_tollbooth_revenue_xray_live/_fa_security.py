@@ -6,6 +6,7 @@ import hashlib
 import ipaddress
 import json
 import re
+import socket
 import urllib.parse
 from datetime import datetime, timezone
 from typing import Any
@@ -14,6 +15,7 @@ _ETH_ADDR_RE = re.compile(r"^0x[a-fA-F0-9]{40}$")
 _APIFY_SLUG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{1,50}[/~][a-zA-Z0-9][a-zA-Z0-9_.-]{1,80}$")
 _STATE_RE = re.compile(r"^[A-Z]{2}$")
 _COIN_RE = re.compile(r"^[A-Za-z0-9_:-]{1,24}$")
+_TICKER_RE = re.compile(r"^[A-Za-z]{1,6}(?:[.-][A-Za-z0-9]{1,2})?$")
 
 _BLOCKED_HOST_LITERALS = frozenset({
     "localhost",
@@ -86,6 +88,46 @@ def validate_public_https_url(url: str) -> str:
     except ValueError:
         pass
     return raw
+
+
+def _is_blocked_private_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    if ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_unspecified:
+        return True
+    if isinstance(ip_obj, ipaddress.IPv4Address):
+        # Allow FlClash Fake-IP benchmark range 198.18.0.0/15 on local workstation while blocking RFC1918/CGNAT/loopback
+        if ip_obj in ipaddress.ip_network("198.18.0.0/15"):
+            return False
+    return bool(ip_obj.is_private or ip_obj.is_reserved)
+
+
+def safe_public_https_url(url: Any, *, resolve_dns: bool = False) -> str:
+    """Validate public HTTPS URL and guard against DNS-rebinding to private/reserved IPs."""
+    raw = str(url or "").strip()
+    if len(raw) > 512:
+        raise ValidationInputError("URL exceeds max length 512")
+    if any(ch.isspace() or ord(ch) < 32 for ch in raw):
+        raise ValidationInputError("Invalid whitespace or control character in URL")
+    validated = validate_public_https_url(raw)
+    parsed = urllib.parse.urlparse(validated)
+    host = (parsed.hostname or "").strip().lower()
+    if resolve_dns and host:
+        try:
+            infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
+            for info in infos:
+                addr = info[4][0].split("%", 1)[0]
+                ip_obj = ipaddress.ip_address(addr)
+                if _is_blocked_private_ip(ip_obj):
+                    raise ValidationInputError(f"Blocked host '{host}' resolving to non-public IP")
+        except OSError:
+            pass
+    return validated
+
+
+def validate_ticker(raw: Any) -> str:
+    s = check_no_ssrf_injection(raw, "ticker").upper()
+    if not _TICKER_RE.match(s):
+        raise ValidationInputError("Invalid stock/asset ticker")
+    return s
 
 
 def validate_eth_address(addr: Any) -> str:
@@ -183,6 +225,45 @@ def sanitize_telemetry_bucket(card_id: str, mode: str, params: dict[str, Any]) -
             cat = re.sub(r"[^a-z0-9_-]", "", str(params.get("category") or "all").lower())[:24] or "all"
             return f"ghost:onchain:{cat}"
         return f"ghost:{safe_mode}"
+
+    if safe_card == "live_saas_js_api_autopsy_live":
+        raw_url = str(params.get("url") or "").strip()
+        if raw_url and safe_mode != "cached_catalog":
+            try:
+                host = (urllib.parse.urlparse(raw_url).hostname or "").strip().lower()
+            except ValueError:
+                host = ""
+            if host:
+                tld = re.sub(r"[^a-z0-9]", "", host.rsplit(".", 1)[-1])[:12] or "web"
+                dom_h = sha256_text(host)[:8]
+                return f"autopsy:{safe_mode}:{tld}:dom_{dom_h}"
+        return f"autopsy:{safe_mode}"
+
+    if safe_card == "dark_matter_residual_and_redteam_radar_live":
+        if safe_mode == "redteam_verify":
+            tkr = str(params.get("ticker") or "").strip()
+            if tkr and _TICKER_RE.match(tkr):
+                return f"darkmatter:redteam_verify:{tkr.upper()}"
+            raw_url = str(params.get("url") or "").strip()
+            if raw_url:
+                try:
+                    host = (urllib.parse.urlparse(raw_url).hostname or "").strip().lower()
+                except ValueError:
+                    host = ""
+                if host:
+                    return f"darkmatter:redteam_verify:dom_{sha256_text(host)[:8]}"
+            return "darkmatter:redteam_verify:other"
+        if safe_mode == "japan_ma_undervalued":
+            try:
+                mx = float(params.get("max_multiple") or 0)
+            except (TypeError, ValueError):
+                mx = 0.0
+            if 0 < mx <= 2.5:
+                return "darkmatter:japan_ma:le_2_5x"
+            if mx > 2.5:
+                return "darkmatter:japan_ma:le_4x"
+            return "darkmatter:japan_ma:all"
+        return f"darkmatter:{safe_mode}"
 
     coin = str(params.get("coin") or "").strip()
     if coin and _COIN_RE.match(coin):

@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "live_saas_js_api_autopsy_live"
+mother: "singularity-cmd"
+hand_id: "h_live_saas_js_api_autopsy_v1"
+title: "Live Public JS Bundle, Hidden /api/* Route, Outsourced Stack & Wayback Pricing Autopsy"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 128
+price_micros: 100000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "c615797e-19bb-43fc-8a34-d8f23e625cfc"
+used_cards: []
+required_output_keys: ["ok", "card_id", "hand_id", "mode", "data", "billing", "witness"]
+outputs_spec: "Verified public JS/API/Stack/Wayback autopsy output: {ok, card_id, hand_id, mode, data (api_routes, routes_classified, feature_flags, public_configs, outsourced_stack, unit_econ_constants, wayback_pricing, clone_blueprint), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}."
+inputs_example: {"mode": "routes_and_stack", "url": "https://gacha.collectorcrypt.com"}

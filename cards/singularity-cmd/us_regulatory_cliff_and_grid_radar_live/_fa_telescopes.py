@@ -7,8 +7,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 try:
-    from . import _fa_security, _fa_sensors, _fa_store
+    from . import _fa_autopsy, _fa_redteam, _fa_security, _fa_sensors, _fa_store
 except ImportError:
+    import _fa_autopsy  # type: ignore[no-redef]
+    import _fa_redteam  # type: ignore[no-redef]
     import _fa_security  # type: ignore[no-redef]
     import _fa_sensors  # type: ignore[no-redef]
     import _fa_store  # type: ignore[no-redef]
@@ -17,9 +19,13 @@ CACHE_TTL_SEC = 86_400
 HL_LIST_PRICE_MICROS = 50_000
 US_REG_LIST_PRICE_MICROS = 80_000
 GHOST_LIST_PRICE_MICROS = 50_000
+AUTOPSY_LIST_PRICE_MICROS = 100_000
+DARKMATTER_LIST_PRICE_MICROS = 120_000
 
 WalletProbeFn = Callable[[str], dict[str, Any]]
 ApifyProbeFn = Callable[[str], dict[str, Any]]
+AutopsyProbeFn = Callable[[str, str], dict[str, Any]]
+RedteamProbeFn = Callable[[str, str, dict[str, Any]], dict[str, Any]]
 
 
 def _execute_telescope(
@@ -33,6 +39,7 @@ def _execute_telescope(
     vault_db: str | Path,
     telemetry_db: str | Path,
     compute_fn: Callable[[_fa_store.VaultStore, _fa_store.TelemetryStore], tuple[dict[str, Any], bool, str]],
+    url_fields: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     """Shared 1mm telescope wrapper: SSRF check -> ArchiveCache -> verified compute -> anonymized gaze."""
     mode_clean = str(mode or "").strip()
@@ -50,8 +57,11 @@ def _execute_telescope(
 
     try:
         for k, v in params.items():
-            if isinstance(v, str):
-                _fa_security.check_no_ssrf_injection(v, k)
+            if isinstance(v, str) and v.strip():
+                if k in url_fields:
+                    _fa_security.safe_public_https_url(v, resolve_dns=False)
+                else:
+                    _fa_security.check_no_ssrf_injection(v, k)
     except _fa_security.ValidationInputError as exc:
         billing = _fa_security.make_billing(price_micros=price_micros, verified=False, cache_hit=False, void_reason=f"ssrf_or_invalid_input:{exc}")
         return {
@@ -408,4 +418,253 @@ def run_ghost_tollbooth_xray(
         vault_db=vault_db,
         telemetry_db=telemetry_db,
         compute_fn=_compute,
+    )
+
+
+def run_live_saas_js_api_autopsy(
+    inputs: dict[str, Any],
+    *,
+    vault_db: str | Path,
+    telemetry_db: str | Path,
+    price_micros: int = AUTOPSY_LIST_PRICE_MICROS,
+    autopsy_fn: AutopsyProbeFn | None = None,
+) -> dict[str, Any]:
+    """Telescope 4: Live first-party JS bundle, hidden /api/* routes, stack & Wayback pricing autopsy ($0.10)."""
+    req = dict(inputs or {})
+    mode = str(req.get("mode") or "routes_and_stack").strip()
+    valid = ("full_autopsy", "routes_and_stack", "wayback_price_history", "cached_catalog")
+
+    def _compute(vstore: _fa_store.VaultStore, _tstore: _fa_store.TelemetryStore) -> tuple[dict[str, Any], bool, str]:
+        limit = _fa_security.clamp_limit(req.get("limit"), default=10, maximum=30)
+        if mode == "cached_catalog":
+            try:
+                rows = vstore.conn.execute(
+                    "SELECT target_host, target_url, js_files_scanned, api_routes_json, outsourced_stack_json, wayback_pricing_json, clone_blueprint_json, updated_at "
+                    "FROM autopsy_reports ORDER BY updated_at DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+            except Exception:
+                rows = []
+            items = []
+            for r in rows:
+                routes = json.loads(r["api_routes_json"] or "[]")
+                stack = json.loads(r["outsourced_stack_json"] or "[]")
+                wb = json.loads(r["wayback_pricing_json"] or "{}")
+                bp = json.loads(r["clone_blueprint_json"] or "{}")
+                items.append({
+                    "target_host": r["target_host"],
+                    "target_url": r["target_url"],
+                    "js_files_scanned": r["js_files_scanned"],
+                    "api_route_count": len(routes),
+                    "sample_routes": routes[:10],
+                    "outsourced_stack": stack,
+                    "wayback_price_hike": bool(wb.get("price_hike_detected")),
+                    "moat_assessment": bp.get("moat_assessment", ""),
+                    "updated_at": r["updated_at"],
+                })
+            if not items:
+                return {}, False, "no_autopsy_catalog_available"
+            return {"count": len(items), "targets": items}, True, ""
+
+        raw_url = str(req.get("url") or "").strip()
+        if not raw_url:
+            return {}, False, "missing_required_url"
+        validated_url = _fa_security.safe_public_https_url(raw_url, resolve_dns=True)
+
+        if autopsy_fn is not None:
+            rep = autopsy_fn(validated_url, mode)
+            if not isinstance(rep, dict) or not rep:
+                return {}, False, "empty_autopsy_result"
+            return rep, True, ""
+
+        if mode == "wayback_price_history":
+            wb = _fa_autopsy.fetch_wayback_pricing_history(validated_url, timeout=8.0)
+            if not wb.get("ok") and not wb.get("snapshots"):
+                return wb, False, str(wb.get("error") or "no_wayback_snapshots")
+            return wb, True, ""
+
+        rep = _fa_autopsy.run_live_autopsy(
+            validated_url,
+            probe_public_json=bool(req.get("probe_public_json", True)),
+            include_wayback=(mode == "full_autopsy"),
+            max_js_files=int(req.get("max_js_files") or 24),
+            timeout_sec=7.0,
+        )
+        if int(rep.get("js_files_scanned") or 0) == 0 and len(rep.get("api_routes") or []) == 0:
+            return {}, False, "empty_static_bundle_probe"
+        return rep, True, ""
+
+    return _execute_telescope(
+        card_id="live_saas_js_api_autopsy_live",
+        hand_id="h_live_saas_js_api_autopsy_v1",
+        mode=mode,
+        valid_modes=valid,
+        params={k: v for k, v in req.items() if k != "mode"},
+        price_micros=price_micros,
+        vault_db=vault_db,
+        telemetry_db=telemetry_db,
+        compute_fn=_compute,
+        url_fields=("url",),
+    )
+
+
+def run_dark_matter_redteam_radar(
+    inputs: dict[str, Any],
+    *,
+    vault_db: str | Path,
+    telemetry_db: str | Path,
+    price_micros: int = DARKMATTER_LIST_PRICE_MICROS,
+    redteam_fn: RedteamProbeFn | None = None,
+) -> dict[str, Any]:
+    """Telescope 5: SEC IEEPA/Item4.02, Japan <=4x M&A, zero-PII PBM benchmarks & Red-Team 5-knife verifier ($0.12)."""
+    req = dict(inputs or {})
+    mode = str(req.get("mode") or "ieepa_clawback").strip()
+    valid = (
+        "ieepa_clawback",
+        "item402_blowups",
+        "japan_ma_undervalued",
+        "pbm_industry_benchmarks",
+        "redteam_verify",
+        "redteam_kill_log",
+    )
+
+    def _compute(vstore: _fa_store.VaultStore, _tstore: _fa_store.TelemetryStore) -> tuple[dict[str, Any], bool, str]:
+        limit = _fa_security.clamp_limit(req.get("limit"), default=12, maximum=40)
+
+        if mode == "ieepa_clawback":
+            factory_only = bool(req.get("factory_only", False))
+            tkr_filter = str(req.get("ticker") or "").strip()
+            if tkr_filter:
+                tkr_filter = _fa_security.validate_ticker(tkr_filter)
+            sql = (
+                "SELECT adsh, ticker, entity_name, form, file_date, refund_claimed_usd, factory_payable_usd, "
+                "unbooked_usd, market_cap_usd, refund_to_mcap_ratio, has_factory_clause, snippet, filing_url, updated_at "
+                "FROM ieepa_residuals WHERE 1=1"
+            )
+            args: list[Any] = []
+            if factory_only:
+                sql += " AND has_factory_clause = 1"
+            if tkr_filter:
+                sql += " AND ticker = ?"
+                args.append(tkr_filter)
+            sql += " ORDER BY has_factory_clause DESC, refund_claimed_usd DESC LIMIT ?"
+            args.append(limit)
+            try:
+                rows = [dict(r) for r in vstore.conn.execute(sql, tuple(args)).fetchall()]
+            except Exception:
+                rows = []
+            if not rows:
+                return {}, False, "no_ieepa_residuals_matched"
+            return {"count": len(rows), "filings": rows}, True, ""
+
+        if mode == "item402_blowups":
+            try:
+                rows = [
+                    dict(r)
+                    for r in vstore.conn.execute(
+                        "SELECT adsh, ticker, entity_name, form, file_date, item_code, market_cap_usd, snippet, filing_url, updated_at "
+                        "FROM sec_item402_blowups ORDER BY file_date DESC, market_cap_usd DESC LIMIT ?",
+                        (limit,),
+                    ).fetchall()
+                ]
+            except Exception:
+                rows = []
+            if not rows:
+                return {}, False, "no_item402_blowups_available"
+            return {"count": len(rows), "blowups": rows}, True, ""
+
+        if mode == "japan_ma_undervalued":
+            max_mult = float(req.get("max_multiple") or 4.0)
+            src_filter = str(req.get("source") or "all").strip().lower()
+            if src_filter not in ("all", "tranbi", "batonz"):
+                return {}, False, f"invalid_source:{src_filter}"
+            sql = (
+                "SELECT deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd, "
+                "revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at "
+                "FROM japan_ma_deals WHERE profit_jpy_low > 0 AND profit_multiple <= ?"
+            )
+            args_j: list[Any] = [max_mult]
+            if src_filter != "all":
+                sql += " AND source = ?"
+                args_j.append(src_filter)
+            sql += " ORDER BY profit_multiple ASC, ask_price_jpy ASC LIMIT ?"
+            args_j.append(limit)
+            try:
+                rows = [dict(r) for r in vstore.conn.execute(sql, tuple(args_j)).fetchall()]
+            except Exception:
+                rows = []
+            if not rows:
+                return {}, False, "no_japan_ma_deals_matched"
+            return {"count": len(rows), "max_multiple": max_mult, "deals": rows}, True, ""
+
+        if mode == "pbm_industry_benchmarks":
+            # STRICTLY DESENSITIZED AGGREGATE BY PBM VENDOR & STATE: ZERO SPONSOR NAMES, EINS, OR PHONES!
+            try:
+                rows = [
+                    dict(r)
+                    for r in vstore.conn.execute(
+                        "SELECT pbm_vendor, state, COUNT(*) AS employer_count, SUM(participants) AS total_participants, "
+                        "ROUND(SUM(direct_comp_usd), 2) AS total_direct_comp_usd, ROUND(MAX(direct_comp_usd), 2) AS max_single_contract_usd "
+                        "FROM pbm_sponsors GROUP BY pbm_vendor, state ORDER BY total_direct_comp_usd DESC LIMIT ?",
+                        (limit,),
+                    ).fetchall()
+                ]
+            except Exception:
+                rows = []
+            if not rows:
+                return {}, False, "no_pbm_benchmarks_available"
+            return {
+                "count": len(rows),
+                "privacy_guarantee": "strictly_aggregated_zero_named_contacts_zero_pii",
+                "benchmarks": rows,
+            }, True, ""
+
+        if mode == "redteam_verify":
+            tkr = str(req.get("ticker") or "").strip()
+            target_url = str(req.get("url") or "").strip()
+            if not tkr and not target_url:
+                return {}, False, "missing_ticker_or_url"
+            if tkr:
+                tkr = _fa_security.validate_ticker(tkr)
+                verdict = (
+                    redteam_fn("ticker", tkr, req)
+                    if redteam_fn is not None
+                    else _fa_redteam.verify_single_target(target_type="ticker", identifier=tkr, context=req)
+                )
+            else:
+                validated_u = _fa_security.safe_public_https_url(target_url, resolve_dns=True)
+                verdict = (
+                    redteam_fn("url", validated_u, req)
+                    if redteam_fn is not None
+                    else _fa_redteam.verify_single_target(target_type="url", identifier=validated_u, context=req)
+                )
+            return verdict, True, ""
+
+        # redteam_kill_log
+        try:
+            rows = [
+                dict(r)
+                for r in vstore.conn.execute(
+                    "SELECT kill_id, target_key, channel, title, killed_by_knife, kill_reason, primary_source_evidence, killed_at "
+                    "FROM redteam_kills ORDER BY killed_at DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+            ]
+        except Exception:
+            rows = []
+        if not rows:
+            return {}, False, "no_redteam_kills_recorded"
+        return {"count": len(rows), "kills": rows}, True, ""
+
+    return _execute_telescope(
+        card_id="dark_matter_residual_and_redteam_radar_live",
+        hand_id="h_dark_matter_redteam_radar_v1",
+        mode=mode,
+        valid_modes=valid,
+        params={k: v for k, v in req.items() if k != "mode"},
+        price_micros=price_micros,
+        vault_db=vault_db,
+        telemetry_db=telemetry_db,
+        compute_fn=_compute,
+        url_fields=("url",),
     )

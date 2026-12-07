@@ -1,14 +1,14 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 70,
+  "cards_total": 72,
   "counts_by_layer": {
     "L0_leaf": 6,
     "L1_meta_routed": 42,
-    "L2_sovereign_organism": 22
+    "L2_sovereign_organism": 24
   },
   "counts_by_tier": {
-    "curated": 64,
+    "curated": 66,
     "lab": 6
   },
   "counts_by_mother": {
@@ -17,12 +17,12 @@
     "ambition-wilder": 6,
     "bazaar-meta": 15,
     "infra-ainaive": 4,
-    "singularity-cmd": 12
+    "singularity-cmd": 14
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 68
+    "stateless_inline": 70
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -50,6 +50,7 @@
     "h_cash_mouth_pain_poach_v1": "cash_mouth_pain_poach_converter",
     "h_cloud_cost_arb_oracle_v1": "cloud_cost_arbitrage_oracle",
     "h_crossborder_rfi_taa_arbitrage_v1": "crossborder_rfi_taa_arbitrage_fleet_live",
+    "h_dark_matter_redteam_radar_v1": "dark_matter_residual_and_redteam_radar_live",
     "h_eu_nis2_24h_sla_witness_v1": "eu_nis2_24h_sla_witness",
     "h_fork_industry_deployer_v2": "fork_any_industry_live_deployer_v2",
     "h_gen0_axiom_02_zero_custody_settlement_rail_v1": "gen0_axiom_02_zero_custody_settlement_rail",
@@ -62,6 +63,7 @@
     "h_leaf_people_team_github_pattern_v1": "leaf_people_team_github_pattern",
     "h_leaf_seo_suggest_intent_v1": "leaf_seo_suggest_intent",
     "h_leaf_seo_technical_geo_audit_v1": "leaf_seo_technical_geo_audit",
+    "h_live_saas_js_api_autopsy_v1": "live_saas_js_api_autopsy_live",
     "h_m02_solve_anybounty_v1": "m02_solve_anybounty",
     "h_m04_stateful_anyworker_v1": "m04_stateful_anyworker",
     "h_multi_tsa_rfc3161_failover_v1": "multi_tsa_rfc3161_failover_molecule",
@@ -96,7 +98,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "a14505ca51f45199c13dc3531478d94f5db5fc524c50926f615a8f4e7c3cdd08",
+  "manifest_sha256": "b7559f40f4ed9617bf04233c35e00bce4e9191296d31e3383336bd9c6b3a1e3a",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -2698,6 +2700,44 @@
       "handler_sha256": "6435d54adeb6278d99396f06030e85d9a1e50e669a3a41eb7ff121eee1493bf5"
     },
     {
+      "card_id": "dark_matter_residual_and_redteam_radar_live",
+      "mother": "singularity-cmd",
+      "hand_id": "h_dark_matter_redteam_radar_v1",
+      "title": "SEC IEEPA/Item4.02, Cross-Lang Japan M&A <=4x, Aggregated PBM & Red-Team Verifier",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/dark_matter_residual_and_redteam_radar_live",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 128,
+      "price_micros": 120000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "c615797e-19bb-43fc-8a34-d8f23e625cfc",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "hand_id",
+        "mode",
+        "data",
+        "billing",
+        "witness"
+      ],
+      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
+      "inputs_example": {
+        "mode": "ieepa_clawback",
+        "limit": 5
+      },
+      "card_yaml_sha256": "aeb409ad74513e523ec13bada9408aad1499d225d2b761fdd5a2cf365863f4f4",
+      "handler_sha256": "95311c21e6b511aea909dddb32be5cb9f11551d7452a8a347f8b15bdefe81c21"
+    },
+    {
       "card_id": "gen0_axiom_02_zero_custody_settlement_rail",
       "mother": "singularity-cmd",
       "hand_id": "h_gen0_axiom_02_zero_custody_settlement_rail_v1",
@@ -2826,6 +2866,44 @@
       },
       "card_yaml_sha256": "1908cf79e083c3d11e29f25cba09661bd9b8190c58c96bf4f323c5511a810296",
       "handler_sha256": "437c7a582b726a64d12e7f3f7a4db54bf5f78ee87bb5f1e67545ab4077871eaf"
+    },
+    {
+      "card_id": "live_saas_js_api_autopsy_live",
+      "mother": "singularity-cmd",
+      "hand_id": "h_live_saas_js_api_autopsy_v1",
+      "title": "Live Public JS Bundle, Hidden /api/* Route, Outsourced Stack & Wayback Pricing Autopsy",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/live_saas_js_api_autopsy_live",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 128,
+      "price_micros": 100000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "c615797e-19bb-43fc-8a34-d8f23e625cfc",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "hand_id",
+        "mode",
+        "data",
+        "billing",
+        "witness"
+      ],
+      "outputs_spec": "Verified public JS/API/Stack/Wayback autopsy output: {ok, card_id, hand_id, mode, data (api_routes, routes_classified, feature_flags, public_configs, outsourced_stack, unit_econ_constants, wayback_pricing, clone_blueprint), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
+      "inputs_example": {
+        "mode": "routes_and_stack",
+        "url": "https://gacha.collectorcrypt.com"
+      },
+      "card_yaml_sha256": "96e12bc0aa048ac15defaa1ca0b15fee0fec6b011b75205d59511b3fc35c1ffa",
+      "handler_sha256": "6323fb3db2a7dac4108f016e9d5d62fdcfb89fc5cb71ca6942d24a52b2880f12"
     },
     {
       "card_id": "m02_solve_anybounty",
