@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 68,
+  "cards_total": 69,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 41,
+    "L1_meta_routed": 42,
     "L2_sovereign_organism": 21
   },
   "counts_by_tier": {
-    "curated": 62,
+    "curated": 63,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 21,
-    "ambition-main": 10,
+    "ambition-main": 11,
     "ambition-wilder": 6,
     "bazaar-meta": 15,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 66
+    "stateless_inline": 67
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -78,6 +78,7 @@
     "h_pd004_llm_probe_v1": "llm_endpoint_latency_ratelimit_probe_quark",
     "h_pd006_openapi_graphql_mealy_v1": "openapi_graphql_mealy_testbench_quark",
     "h_pd015_sec_ats_trigger_v1": "sec_form_d_funding_and_ats_trigger_quark",
+    "h_pd017_usitc_ch99_drawback_v1": "usitc_ch99_sec301_drawback_elig_quark",
     "h_rfc3161_sha256_merkle_v1": "rfc3161_sha256_merkle_witness",
     "h_singularity_steel_core_4_v1": "singularity_steel_core_4",
     "h_singularity_super40_metarouter_v1": "singularity_super40_metarouter",
@@ -94,7 +95,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "f40e83f136192e92ab572e3d7555d38e2f0b240d90085278b24ec2dee4bc9deb",
+  "manifest_sha256": "660e644fd043263643354d965623913ed7e731f639a815a40bf5cca7dbcdbcad",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1410,6 +1411,47 @@
       },
       "card_yaml_sha256": "4e0bbf46ef9998b0ae4b90ffc9077d966b4befe756a6771b2dfc0f6fbc0ed1d6",
       "handler_sha256": "59fad9037064c0eae20a13dc0e00ab2eae803c4cb18b8c321c2157a789b3adfd"
+    },
+    {
+      "card_id": "usitc_ch99_sec301_drawback_elig_quark",
+      "mother": "ambition-main",
+      "hand_id": "h_pd017_usitc_ch99_drawback_v1",
+      "title": "USITC HTS + Ch.99 Sec.301/232/Reciprocal + 19 CFR 190.3 Drawback Eligibility Quark (PD-017)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "crossborder-tariff-sovereignty-fleet",
+      "scale": "quark",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/usitc_ch99_sec301_drawback_elig_quark",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 30,
+      "max_memory_mb": 96,
+      "price_micros": 10000,
+      "archive_cache_ttl_sec": 0,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "59d9943e-8344-436f-88d5-2c31d738ce29",
+      "required_output_keys": [
+        "ok",
+        "hts8",
+        "mfn_rate_pct",
+        "sec301_active",
+        "ad_cvd_active",
+        "drawback_eligible_19cfr190_3",
+        "ecfr_citation",
+        "evidence_sha256",
+        "cache_hit",
+        "archive_cache_discount_pct"
+      ],
+      "outputs_spec": "Verified $0-upstream official USITC HTS + Chapter 99 (Section 301 / Section 232 / Section 201 / IEEPA Reciprocal) + Federal Register AD/CVD + live eCFR 19 CFR 190.3 Drawback Eligibility oracle: {ok, card_id, query, country_iso2, hts8, hts_full, description, mfn_rate_pct, mfn_rate_raw, special_rate, col2_rate, chapter99_footnotes, sec301_active, sec301_headings, sec232_active, sec232_basis, sec201_active, reciprocal_ieepa_active, ad_cvd_active, ad_cvd_notices, drawback_eligible_19cfr190_3, drawback_bars, drawback_breakdown, ecfr_citation, ecfr_as_of_date, ecfr_excerpt, ecfr_xml_sha256, evidence_urls, evidence_sha256, cache_hit, archive_cache_discount_pct, paid_micros}. Pricing: $0.0100/call (10000 micros) cold / $0.0010/call (1000 micros, 90% 7d SQLite WAL ArchiveCache repeat) / $0 fail-closed on empty, malformed, or unknown HTS.",
+      "inputs_example": {
+        "hts_or_keyword": "8504.40",
+        "country_iso2": "CN"
+      },
+      "card_yaml_sha256": "0d426d00ba3c3769b0ce4f6add873dc4798f2be4a59aa3dfc6da10ec05ce5ca8",
+      "handler_sha256": "8a5058e5235838f6b55ceeaf37f2eb6afc8f6b27245c36bb5bee7659bb0941b4"
     },
     {
       "card_id": "uspto_ptab_ipr_invalidity_quark",
