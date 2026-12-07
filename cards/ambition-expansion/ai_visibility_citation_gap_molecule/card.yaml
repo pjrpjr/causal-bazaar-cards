@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "ai_visibility_citation_gap_molecule"
+mother: "ambition-expansion"
+hand_id: "hand_pd014_ai_visibility_v1"
+title: "AI Visibility, Crawler Readiness & Competitor Citation Gap Probe (GEO/SEO)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "bazaar-seo-geo-dominator"
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 96
+price_micros: 8000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "fa6ed1ea-55ea-4b1b-8bb0-a2e8de4c6490"
+used_cards: ["us_zero_ram_web_markdown_fetch_live"]
+required_output_keys: ["ok", "domain", "ai_crawler_matrix", "llms_txt_status", "jsonld_types", "citation_share_pct", "readiness_score", "evidence_sha256"]
+outputs_spec: "Verified multi-engine AI visibility & crawler readiness probe: {ok, domain, ai_crawler_matrix, llms_txt_status, jsonld_types, schema_audit, markdown_parity, citation_share_pct, citation_telemetry, citation_gaps, readiness_score, readiness_breakdown, remediation_actions, archive_cache, billing, composed_nodes, evidence_sha256}. Fail-closed ($0 charge, never cached) on WAF/Cloudflare challenge, unreachable target, or empty JS-only shell. ArchiveCache returns 10% repeat pricing (discount_pct=90, effective_price_micros=800) with original capture_sha256."
+inputs_example: {"domain": "stripe.com", "queries": ["stripe api documentation", "stripe payments platform"], "competitors": ["adyen.com"]}
