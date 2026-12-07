@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "iron_router_live_proxy_actuator_v2"
+mother: "ambition-main"
+hand_id: "h_iron_router_actuator_v2"
+title: "Iron Router V2 Live Pareto LLM Clearing & Completion Actuator"
+version: "2.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organism"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 64
+price_micros: 100000
+archive_cache_ttl_sec: 900
+external_egress: true
+owner_session_id: "5737b5c1-24e0-46f2-a61f-9f330776635a"
+used_cards: []
+required_output_keys: ["ok", "recommended_model", "clearing_receipt_sha256", "billing"]
+outputs_spec: "Verifies live upstream LLM model routing, computes multi-rail Pareto cost savings, executes zero-custody upstream completions when supplied key/messages, and signs receipt."
+inputs_example: {"action": "live_route_and_catalog", "input_tokens": 4000, "output_tokens": 1200}
