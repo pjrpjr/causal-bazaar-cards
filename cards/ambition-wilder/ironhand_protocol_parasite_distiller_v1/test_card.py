@@ -1,10 +1,12 @@
 import importlib.util
 from pathlib import Path
+import sys
 import unittest
 
 _SPEC = importlib.util.spec_from_file_location("ironhand_parasite_handler", Path(__file__).resolve().parent / "handler.py")
 assert _SPEC and _SPEC.loader
 _MOD = importlib.util.module_from_spec(_SPEC)
+sys.modules[_SPEC.name] = _MOD
 _SPEC.loader.exec_module(_MOD)
 handle = _MOD.handle
 

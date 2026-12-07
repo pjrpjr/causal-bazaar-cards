@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from fractions import Fraction
 import hashlib
@@ -111,13 +110,20 @@ def _stamp_freetsa(hex_digest: str) -> Dict[str, Any]:
     return {"ok": False, "error": "freetsa_empty"}
 
 
-@dataclass(frozen=True)
 class MealyFSM:
-    name: str
-    alphabet: Tuple[str, ...]
-    initial_state: str
-    states: Tuple[str, ...]
-    transitions: Dict[str, Dict[str, Tuple[str, str]]]
+    def __init__(
+        self,
+        name: str,
+        alphabet: Tuple[str, ...],
+        initial_state: str,
+        states: Tuple[str, ...],
+        transitions: Dict[str, Dict[str, Tuple[str, str]]],
+    ) -> None:
+        self.name = name
+        self.alphabet = alphabet
+        self.initial_state = initial_state
+        self.states = states
+        self.transitions = transitions
 
     def run_trace(self, syms: Sequence[str]) -> Tuple[str, ...]:
         cur, outs = self.initial_state, []

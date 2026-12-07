@@ -107,7 +107,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "d164bb4276c4decb1e49563fa77fac0810ba621f165fcceecf710662766d908b",
+  "manifest_sha256": "442fe8ebe2f4e117435d24fe347c6b675c1e74221ea6ead052dfc6859e2476f7",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -2065,7 +2065,7 @@
         "include_tsa": true
       },
       "card_yaml_sha256": "c9149420ea1bdf1ecef5b0fa9526dff7a3b2ffb4a8f05e457ffcdc9d8c73f73d",
-      "handler_sha256": "3032caacb7e3b48c435245db0c8a646f5d06968dac26f8a28e89a9af5c6f17c4"
+      "handler_sha256": "e2a5c05d0476cb3df25f1bfdf84122bb9c780b4eea1742c4fca2db096b903f60"
     },
     {
       "card_id": "orchestrate_anyhuman_pope_compiler_v1",
