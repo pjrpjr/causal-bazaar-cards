@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "blood_ev_metamorphic_verifier_v1"
+mother: "ultimate-wish-machine"
+hand_id: "h_blood_ev_meta_verif_v1"
+title: "Scientific SOTA & Paper Integrity Verifier Byproduct (Exact GRIM/GRIMMER + Roofline Physics + AST Metamorphic Twin + McNemar)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 64
+price_micros: 100000
+archive_cache_ttl_sec: 86400
+external_egress: true
+owner_session_id: "e9e943c2-b40d-40a0-8163-fbed05677a30"
+used_cards: ["multi_tsa_rfc3161_failover_molecule", "nih_nsf_federal_grant_resolver_quark", "ai_visibility_citation_gap_molecule"]
+required_output_keys: ["ok", "mode", "verdict", "details", "cache_hit", "archive_cache_discount_pct", "evidence_sha256", "paid_micros"]
+outputs_spec: "Subsidiary paid byproduct from academic-sota-falsifier-viral-engine: {ok, mode, verdict, details, cache_hit, archive_cache_discount_pct, evidence_sha256, paid_micros}. Cold $0.10 (100000 micros) / 24h SQLite WAL ArchiveCache repeat $0.01 (10000 micros, 90% off) / $0 fail-closed on malformed inputs."
+inputs_example: {"mode": "grim_audit", "reported_mean": "3.45", "sample_size": 12}
