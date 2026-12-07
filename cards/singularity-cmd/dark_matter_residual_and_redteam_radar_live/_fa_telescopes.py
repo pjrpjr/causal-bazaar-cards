@@ -439,7 +439,7 @@ def run_live_saas_js_api_autopsy(
         if mode == "cached_catalog":
             try:
                 rows = vstore.conn.execute(
-                    "SELECT target_host, target_url, js_files_scanned, api_routes_json, outsourced_stack_json, wayback_pricing_json, clone_blueprint_json, updated_at "
+                    "SELECT target_host, target_url, js_files_scanned, api_routes_json, outsourced_stack_json, unit_econ_constants_json, wayback_pricing_json, clone_blueprint_json, updated_at "
                     "FROM autopsy_reports ORDER BY updated_at DESC LIMIT ?",
                     (limit,),
                 ).fetchall()
@@ -449,6 +449,7 @@ def run_live_saas_js_api_autopsy(
             for r in rows:
                 routes = json.loads(r["api_routes_json"] or "[]")
                 stack = json.loads(r["outsourced_stack_json"] or "[]")
+                uconst = json.loads(r["unit_econ_constants_json"] or "{}")
                 wb = json.loads(r["wayback_pricing_json"] or "{}")
                 bp = json.loads(r["clone_blueprint_json"] or "{}")
                 items.append({
@@ -458,6 +459,8 @@ def run_live_saas_js_api_autopsy(
                     "api_route_count": len(routes),
                     "sample_routes": routes[:10],
                     "outsourced_stack": stack,
+                    "unit_econ_constants": uconst,
+                    "wayback_snapshot_count": int(wb.get("snapshot_count") or 0),
                     "wayback_price_hike": bool(wb.get("price_hike_detected")),
                     "moat_assessment": bp.get("moat_assessment", ""),
                     "updated_at": r["updated_at"],
@@ -487,8 +490,8 @@ def run_live_saas_js_api_autopsy(
             validated_url,
             probe_public_json=bool(req.get("probe_public_json", True)),
             include_wayback=(mode == "full_autopsy"),
-            max_js_files=int(req.get("max_js_files") or 24),
-            timeout_sec=7.0,
+            max_js_files=int(req.get("max_js_files") or 80),
+            timeout_sec=10.0,
         )
         if int(rep.get("js_files_scanned") or 0) == 0 and len(rep.get("api_routes") or []) == 0:
             return {}, False, "empty_static_bundle_probe"
@@ -524,6 +527,8 @@ def run_dark_matter_redteam_radar(
         "item402_blowups",
         "japan_ma_undervalued",
         "pbm_industry_benchmarks",
+        "gravity_anomalies",
+        "supply_chain_oem",
         "redteam_verify",
         "redteam_kill_log",
     )
@@ -538,7 +543,8 @@ def run_dark_matter_redteam_radar(
                 tkr_filter = _fa_security.validate_ticker(tkr_filter)
             sql = (
                 "SELECT adsh, ticker, entity_name, form, file_date, refund_claimed_usd, factory_payable_usd, "
-                "unbooked_usd, market_cap_usd, refund_to_mcap_ratio, has_factory_clause, snippet, filing_url, updated_at "
+                "unbooked_usd, market_cap_usd, refund_to_mcap_ratio, has_factory_clause, "
+                "customer_refund_program_flag, customer_refund_usd, ieepa_sentence, snippet, filing_url, updated_at "
                 "FROM ieepa_residuals WHERE 1=1"
             )
             args: list[Any] = []
@@ -547,7 +553,7 @@ def run_dark_matter_redteam_radar(
             if tkr_filter:
                 sql += " AND ticker = ?"
                 args.append(tkr_filter)
-            sql += " ORDER BY has_factory_clause DESC, refund_claimed_usd DESC LIMIT ?"
+            sql += " ORDER BY has_factory_clause DESC, COALESCE(refund_claimed_usd, 0) DESC LIMIT ?"
             args.append(limit)
             try:
                 rows = [dict(r) for r in vstore.conn.execute(sql, tuple(args)).fetchall()]
@@ -619,6 +625,47 @@ def run_dark_matter_redteam_radar(
                 "benchmarks": rows,
             }, True, ""
 
+        if mode == "gravity_anomalies":
+            try:
+                rows = [
+                    dict(r)
+                    for r in vstore.conn.execute(
+                        "SELECT anomaly_key, source_table, entity_name, ticker_or_id, domain, "
+                        "cash_usd, cash_period, headcount, headcount_source, cash_per_employee, "
+                        "media_mentions_90d, silence_score, idiot_index, omega_alpha, updated_at "
+                        "FROM gravity_anomalies ORDER BY COALESCE(omega_alpha, 0) DESC, COALESCE(idiot_index, 0) DESC LIMIT ?",
+                        (limit,),
+                    ).fetchall()
+                ]
+            except Exception:
+                rows = []
+            if not rows:
+                return {}, False, "no_gravity_anomalies_available"
+            return {"count": len(rows), "anomalies": rows}, True, ""
+
+        if mode == "supply_chain_oem":
+            tkr_filter = str(req.get("ticker") or "").strip()
+            if tkr_filter:
+                tkr_filter = _fa_security.validate_ticker(tkr_filter)
+            sql = (
+                "SELECT importer_name, ticker, supplier_name, supplier_country, supplier_country_code, "
+                "supplier_city, total_shipments, shipments_12m, hs_codes_json, provider, updated_at "
+                "FROM supply_chain_links WHERE 1=1"
+            )
+            args_sc: list[Any] = []
+            if tkr_filter:
+                sql += " AND ticker = ?"
+                args_sc.append(tkr_filter)
+            sql += " ORDER BY COALESCE(total_shipments, 0) DESC LIMIT ?"
+            args_sc.append(limit)
+            try:
+                rows = [dict(r) for r in vstore.conn.execute(sql, tuple(args_sc)).fetchall()]
+            except Exception:
+                rows = []
+            if not rows:
+                return {}, False, "no_supply_chain_links_available"
+            return {"count": len(rows), "links": rows}, True, ""
+
         if mode == "redteam_verify":
             tkr = str(req.get("ticker") or "").strip()
             target_url = str(req.get("url") or "").strip()
@@ -629,14 +676,14 @@ def run_dark_matter_redteam_radar(
                 verdict = (
                     redteam_fn("ticker", tkr, req)
                     if redteam_fn is not None
-                    else _fa_redteam.verify_single_target(target_type="ticker", identifier=tkr, context=req)
+                    else _fa_redteam.verify_single_target(target_type="ticker", identifier=tkr, context=req, store=vstore)
                 )
             else:
                 validated_u = _fa_security.safe_public_https_url(target_url, resolve_dns=True)
                 verdict = (
                     redteam_fn("url", validated_u, req)
                     if redteam_fn is not None
-                    else _fa_redteam.verify_single_target(target_type="url", identifier=validated_u, context=req)
+                    else _fa_redteam.verify_single_target(target_type="url", identifier=validated_u, context=req, store=vstore)
                 )
             return verdict, True, ""
 

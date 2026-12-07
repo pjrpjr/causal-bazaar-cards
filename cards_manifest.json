@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 96,
+  "cards_total": 97,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 58,
+    "L1_meta_routed": 59,
     "L2_sovereign_organism": 32
   },
   "counts_by_tier": {
-    "curated": 90,
+    "curated": 91,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 25,
-    "ambition-main": 12,
+    "ambition-main": 13,
     "ambition-wilder": 10,
     "bazaar-meta": 28,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 94
+    "stateless_inline": 95
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -44,6 +44,7 @@
     "h_bazaar_seo_geo_dominator_v1": "bazaar_seo_geo_dominator_live",
     "h_bazaar_seo_publisher_v2": "bazaar_seo_geo_live_publisher_v2",
     "h_bazaar_seo_serp_waterfall_v1": "bazaar_seo_serp_waterfall_live",
+    "h_blood_ev_meta_verif_v1": "blood_ev_metamorphic_verifier_v1",
     "h_c01_audit_anything_v1": "c01_audit_anything",
     "h_cash_mouth_bounty_radar_v1": "cash_mouth_locked_bounty_radar",
     "h_cash_mouth_myerson_v1": "cash_mouth_myerson_menu_escrow",
@@ -122,7 +123,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "f26ca32dd45b5f46f2a1752d48895796d720e1f4391bb1d39827fc508df25705",
+  "manifest_sha256": "8320237461ce0b37093443cf8e48e1199ad722e278bbf18f2d867a7e6e155bde",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1312,6 +1313,50 @@
       },
       "card_yaml_sha256": "9f5ee7c6b8f1fc8f82f914a43e124f6f25110a9e57ae8f3edbf0cdccfd993f30",
       "handler_sha256": "b7864a985ed2b89bad97f93b5f1a765b676bb6baca5984c7352d669c6a1b816e"
+    },
+    {
+      "card_id": "blood_ev_metamorphic_verifier_v1",
+      "mother": "ambition-main",
+      "hand_id": "h_blood_ev_meta_verif_v1",
+      "title": "Scientific SOTA & Paper Integrity Verifier Byproduct (Exact GRIM/GRIMMER + Roofline Physics + AST Metamorphic Twin + McNemar)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/blood_ev_metamorphic_verifier_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 64,
+      "price_micros": 100000,
+      "archive_cache_ttl_sec": 86400,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule",
+        "nih_nsf_federal_grant_resolver_quark",
+        "ai_visibility_citation_gap_molecule"
+      ],
+      "owner_session_id": "e9e943c2-b40d-40a0-8163-fbed05677a30",
+      "required_output_keys": [
+        "ok",
+        "mode",
+        "verdict",
+        "details",
+        "cache_hit",
+        "archive_cache_discount_pct",
+        "evidence_sha256",
+        "paid_micros"
+      ],
+      "outputs_spec": "Subsidiary paid byproduct from academic-sota-falsifier-viral-engine: {ok, mode, verdict, details, cache_hit, archive_cache_discount_pct, evidence_sha256, paid_micros}. Cold $0.10 (100000 micros) / 24h SQLite WAL ArchiveCache repeat $0.01 (10000 micros, 90% off) / $0 fail-closed on malformed inputs.",
+      "inputs_example": {
+        "mode": "grim_audit",
+        "reported_mean": "3.45",
+        "sample_size": 12
+      },
+      "card_yaml_sha256": "6fbeaa76bb9af1ff808cdd3337763556e0b5df6858507110127c40b7da5d393a",
+      "handler_sha256": "db94e78bb4a0da760fe8cca0bdc2d3ec0bd1a73706fe68f451847876c31651b6"
     },
     {
       "card_id": "commoncrawl_tranco_authority_quark",
@@ -3718,7 +3763,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_dark_matter_redteam_radar_v1",
       "title": "SEC IEEPA/Item4.02, Cross-Lang Japan M&A <=4x, Aggregated PBM & Red-Team Verifier",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3727,13 +3772,13 @@
       "path": "cards/singularity-cmd/dark_matter_residual_and_redteam_radar_live",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 30,
       "max_memory_mb": 128,
       "price_micros": 120000,
       "archive_cache_ttl_sec": 86400,
       "external_egress": true,
       "used_cards": [],
-      "owner_session_id": "c615797e-19bb-43fc-8a34-d8f23e625cfc",
+      "owner_session_id": "49640b2a-82c1-425a-b2cb-b8693f591113",
       "required_output_keys": [
         "ok",
         "card_id",
@@ -3743,12 +3788,12 @@
         "billing",
         "witness"
       ],
-      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
+      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (zero-dirty ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | gravity_anomalies | supply_chain_oem | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
       "inputs_example": {
         "mode": "ieepa_clawback",
         "limit": 5
       },
-      "card_yaml_sha256": "aeb409ad74513e523ec13bada9408aad1499d225d2b761fdd5a2cf365863f4f4",
+      "card_yaml_sha256": "12e243f42f6d59f4ab01931415c4c437e2bf49f142f6f33951d4ab3bff6d640a",
       "handler_sha256": "95311c21e6b511aea909dddb32be5cb9f11551d7452a8a347f8b15bdefe81c21"
     },
     {
@@ -3809,7 +3854,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_ghost_tollbooth_xray_v1",
       "title": "Ghost SaaS/Apify/On-Chain Net Revenue X-Ray & Smart-Money Gaze Heatmap",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3839,7 +3884,7 @@
         "mode": "apify_ghost_xray",
         "limit": 5
       },
-      "card_yaml_sha256": "ef91adb7964f2de7fa767c0d68d6c8fdc76896db63004896916c24f63222b57e",
+      "card_yaml_sha256": "f23bff92279df6a9fdef130036e5dc2d52bbbe44aaafe51ca1632ca557d382b1",
       "handler_sha256": "c30b3315a5e344b8c8b21c1b2c46e79c9835f651a6bb37ed25ab0d51c655b6db"
     },
     {
@@ -3847,7 +3892,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_hl_apex_wallet_dna_v1",
       "title": "Hyperliquid Anonymous Whale DNA, Small-Cap Gods & Quant Vault X-Ray",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3878,7 +3923,7 @@
         "tier": "small_cap",
         "limit": 5
       },
-      "card_yaml_sha256": "1908cf79e083c3d11e29f25cba09661bd9b8190c58c96bf4f323c5511a810296",
+      "card_yaml_sha256": "43348b177634c5deab84fff1332badd1f716d0903e101e52f4e8bb01c514ad73",
       "handler_sha256": "437c7a582b726a64d12e7f3f7a4db54bf5f78ee87bb5f1e67545ab4077871eaf"
     },
     {
@@ -3886,7 +3931,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_live_saas_js_api_autopsy_v1",
       "title": "Live Public JS Bundle, Hidden /api/* Route, Outsourced Stack & Wayback Pricing Autopsy",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3895,13 +3940,13 @@
       "path": "cards/singularity-cmd/live_saas_js_api_autopsy_live",
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
-      "timeout_sec": 25,
+      "timeout_sec": 35,
       "max_memory_mb": 128,
       "price_micros": 100000,
       "archive_cache_ttl_sec": 86400,
       "external_egress": true,
       "used_cards": [],
-      "owner_session_id": "c615797e-19bb-43fc-8a34-d8f23e625cfc",
+      "owner_session_id": "49640b2a-82c1-425a-b2cb-b8693f591113",
       "required_output_keys": [
         "ok",
         "card_id",
@@ -3916,7 +3961,7 @@
         "mode": "routes_and_stack",
         "url": "https://gacha.collectorcrypt.com"
       },
-      "card_yaml_sha256": "96e12bc0aa048ac15defaa1ca0b15fee0fec6b011b75205d59511b3fc35c1ffa",
+      "card_yaml_sha256": "2b3d1ccfb72774ad209bd02e8470ac84c4edc8a6467c36ce206b3da55463130e",
       "handler_sha256": "6323fb3db2a7dac4108f016e9d5d62fdcfb89fc5cb71ca6942d24a52b2880f12"
     },
     {
@@ -4103,7 +4148,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_us_reg_grid_radar_v1",
       "title": "US Regulatory Cliff, Retiring EIA-860 Substations, DOL PBM & IEEPA Radar",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -4135,7 +4180,7 @@
         "min_mw": 100,
         "limit": 10
       },
-      "card_yaml_sha256": "6a14909879c21adcedf634fea4d4567270e185338fe757e45f277382e868349c",
+      "card_yaml_sha256": "c2d3d49940f2717c0e8db969410c430698be6fb16c7c0632c570ddb407a7604c",
       "handler_sha256": "3afebd387fdf0dc59a35066ed2d112bd94185ff8bf83260a9df1afb3ec6fa5fa"
     },
     {
