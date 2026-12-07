@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "rfc9116_security_txt_disclosure_atom"
+mother: "ambition-wilder"
+hand_id: "h_sov_rfc9116_disclosure_v1"
+title: "RFC 9116 Security Disclosure Router x PGP Verifier x Private CVD Molecule (PD-011)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: "fastcash-evm-bounty-drift-clearing"
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 45
+max_memory_mb: 96
+price_micros: 12000
+archive_cache_ttl_sec: 604800
+external_egress: true
+owner_session_id: "eaf7e484-57a8-4441-996c-d80d811ae70a"
+used_cards: ["multi_tsa_rfc3161_failover_molecule", "agentmail_mailbox_io"]
+required_output_keys: ["ok", "card_id", "domain", "contacts", "pgpkey", "pgp_fingerprint", "expires_utc", "is_expired", "policy_url", "security_md_url", "disclosure_route", "private_disclosure_payload", "receipt_id", "witness"]
+outputs_spec: "Verified RFC 9116 security.txt + PGP key fingerprint + SECURITY.md CVD router & private disclosure payload: {ok, card_id, domain, contacts, pgpkey, pgp_fingerprint, pgp_key_id, expires_utc, is_expired, policy_url, security_md_url, disclosure_route, private_disclosure_payload, receipt_id, witness: {ed25519, rfc3161_tsa}, archive_cache, paid_micros}. 100% ($0.0120) cold / 10% ($0.0012) 7d ArchiveCache hit / $0 fail-closed on SSRF, private IPs, or missing security contact."
+inputs_example: {"domain": "coinbase.com", "mode": "discover"}
