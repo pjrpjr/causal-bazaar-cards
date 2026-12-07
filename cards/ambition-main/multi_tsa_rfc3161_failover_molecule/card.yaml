@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "multi_tsa_rfc3161_failover_molecule"
+mother: "ambition-main"
+hand_id: "h_multi_tsa_rfc3161_failover_v1"
+title: "Multi-TSA RFC 3161 High-Availability Timestamp Failover & DER Verifier (DigiCert + Sectigo + FreeTSA)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 48
+price_micros: 15000
+archive_cache_ttl_sec: 300
+external_egress: true
+owner_session_id: "b09ee0d0-fd6a-4b0a-94ca-b2cd55b15c70"
+used_cards: []
+required_output_keys: ["ok", "card_id", "mode", "tsa_provider", "pki_status", "gen_time_utc", "serial_number_hex", "digest_verified", "tsr_base64", "tsr_sha256"]
+outputs_spec: "Multi-TSA RFC 3161 failover issuance & pure-Python ASN.1 DER + CMS RSA/ECDSA verifier (DigiCert + Sectigo + FreeTSA, >=99.9% HA, 100%/10% ArchiveCache, $0 on invalid/all-fail): {ok, card_id, mode, sha256, tsa_provider, tsa_url, pki_status, pki_status_code, gen_time_utc, serial_number_hex, policy_oid, digest_verified, nonce_verified, cms_digest_verified, cms_signature_verified, tsr_bytes_len, tsr_sha256, tsr_base64, attempts, failover_used, evidence_sha256}."
+inputs_example: {"sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "include_tsr_base64": true}

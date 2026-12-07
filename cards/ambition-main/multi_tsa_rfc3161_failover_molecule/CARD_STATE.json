@@ -1,0 +1,15 @@
+{
+  "schema_version": "sovereign-card-state/1.0",
+  "card_id": "multi-tsa-rfc3161-failover",
+  "bazaar_card_id": "multi_tsa_rfc3161_failover_molecule",
+  "hand_id": "h_multi_tsa_rfc3161_failover_v1",
+  "mother": "ambition-main",
+  "scale": "molecule",
+  "layer": "L1_meta_routed",
+  "tier": "curated",
+  "demand_id": "PD-003",
+  "conversation_id": "b09ee0d0-fd6a-4b0a-94ca-b2cd55b15c70",
+  "price_micros": 15000,
+  "status": "IMPLEMENTED_AND_VERIFIED_LOCAL",
+  "updated_at_utc": "2026-12-07T16:00:00Z"
+}

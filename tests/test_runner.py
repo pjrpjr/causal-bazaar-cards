@@ -17,6 +17,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from runner import bazaar_hand_runner as bhr  # noqa: E402
+from runner import edge_bridge_client as ebc  # noqa: E402
 from tools import build_manifest, card_yaml, ledger_ingest  # noqa: E402
 
 
@@ -169,6 +170,56 @@ class TestRunnerServerlessAndScale(unittest.TestCase):
                 self.assertTrue(r2["ok"])
                 self.assertTrue(r2["cache_hit"])
                 self.assertEqual(r2["result"]["merkle_root"], r1["result"]["merkle_root"])
+
+                # 4b. Edge-invoke unwrapped output + 10% ArchiveCache X-Causal-Paid-Micros header
+                edge_req1 = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/edge-invoke/rfc3161_sha256_merkle_witness",
+                    data=json.dumps({"records": [{"edge": 1}], "verify_index": 0}).encode("utf-8"),
+                    method="POST",
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+                )
+                with urllib.request.urlopen(edge_req1, timeout=10) as resp:
+                    er1 = json.loads(resp.read().decode("utf-8"))
+                    hdr1 = resp.headers.get("X-Causal-Paid-Micros")
+                self.assertTrue(er1["ok"])
+                self.assertIn("merkle_root", er1)
+                self.assertIsNone(hdr1)
+
+                edge_req2 = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/edge-invoke/rfc3161_sha256_merkle_witness",
+                    data=json.dumps({"records": [{"edge": 1}], "verify_index": 0}).encode("utf-8"),
+                    method="POST",
+                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+                )
+                with urllib.request.urlopen(edge_req2, timeout=10) as resp:
+                    er2 = json.loads(resp.read().decode("utf-8"))
+                    hdr2 = resp.headers.get("X-Causal-Paid-Micros")
+                self.assertTrue(er2["ok"])
+                self.assertEqual(hdr2, "200")  # 10% of 2000 micros
+
+                # Edge bridge client shim test (via token_file in temp dir)
+                tok_file = Path(td) / ".runner_tok"
+                tok_file.write_text(token, encoding="utf-8")
+                shim_res = ebc.invoke_runner_card(
+                    "rfc3161_sha256_merkle_witness",
+                    {"records": [{"edge": 1}], "verify_index": 0},
+                    runner_url=f"http://127.0.0.1:{port}",
+                    token_file=str(tok_file),
+                    price_micros=2000,
+                )
+                self.assertTrue(shim_res["ok"])
+                self.assertTrue(shim_res["archive_cache_hit"])
+                self.assertEqual(shim_res["paid_micros"], 200)
+
+                shim_fail = ebc.invoke_runner_card(
+                    "rfc3161_sha256_merkle_witness",
+                    {"records": []},
+                    runner_url=f"http://127.0.0.1:{port}",
+                    token_file=str(tok_file),
+                    price_micros=2000,
+                )
+                self.assertFalse(shim_fail["ok"])
+                self.assertEqual(shim_fail["outcome"], "fail")
 
                 # 5. Hot reload endpoint
                 rel_req = urllib.request.Request(
