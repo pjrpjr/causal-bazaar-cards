@@ -285,7 +285,7 @@ CREATE TABLE IF NOT EXISTS sec_item402_blowups (
     form TEXT NOT NULL,
     file_date TEXT NOT NULL,
     item_code TEXT NOT NULL,
-    market_cap_usd REAL NOT NULL,
+    market_cap_usd REAL,
     snippet TEXT NOT NULL,
     filing_url TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -296,9 +296,9 @@ CREATE TABLE IF NOT EXISTS fda_prv_residuals (
     entity_name TEXT NOT NULL,
     drug_name TEXT NOT NULL,
     pdufa_date TEXT NOT NULL,
-    market_cap_usd REAL NOT NULL,
-    est_prv_usd REAL NOT NULL,
-    prv_to_mcap_ratio REAL NOT NULL,
+    market_cap_usd REAL,
+    est_prv_usd REAL,
+    prv_to_mcap_ratio REAL,
     redteam_status TEXT NOT NULL,
     evidence_json TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -318,7 +318,8 @@ CREATE TABLE IF NOT EXISTS japan_ma_deals (
     employees_text TEXT NOT NULL,
     reason_ja TEXT NOT NULL,
     url TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    profit_status TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS cn_1688_benchmarks (
@@ -335,7 +336,10 @@ CREATE TABLE IF NOT EXISTS cn_1688_benchmarks (
     crossborder_idiot_index REAL,
     source_url TEXT NOT NULL,
     provider TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    us_benchmark_title TEXT,
+    us_benchmark_url TEXT,
+    match_rationale TEXT
 );
 
 CREATE TABLE IF NOT EXISTS eu_es_tenders (
@@ -392,7 +396,8 @@ CREATE TABLE IF NOT EXISTS autopsy_reports (
     unit_econ_constants_json TEXT NOT NULL,
     wayback_pricing_json TEXT NOT NULL,
     clone_blueprint_json TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    wasm_analysis_json TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS redteam_kills (
@@ -449,6 +454,42 @@ CREATE TABLE IF NOT EXISTS collisions (
     summary TEXT NOT NULL,
     recommended_inbox TEXT NOT NULL,
     evidence_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    causal_chain_json TEXT NOT NULL DEFAULT '[]'
+);
+
+CREATE TABLE IF NOT EXISTS polymarket_anomalies (
+    market_id TEXT PRIMARY KEY,
+    question TEXT NOT NULL,
+    slug TEXT NOT NULL,
+    volume_usd REAL,
+    liquidity_usd REAL,
+    yes_price REAL,
+    spread_bps REAL,
+    end_date TEXT NOT NULL DEFAULT '',
+    anomaly_kind TEXT NOT NULL DEFAULT '',
+    url TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ct_subdomain_spikes (
+    host TEXT PRIMARY KEY,
+    root_domain TEXT NOT NULL,
+    new_subdomains_30d INTEGER NOT NULL DEFAULT 0,
+    sample_subdomains_json TEXT NOT NULL DEFAULT '[]',
+    cert_count_30d INTEGER NOT NULL DEFAULT 0,
+    source_url TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sensor_weights (
+    channel TEXT PRIMARY KEY,
+    weight REAL NOT NULL,
+    redteam_survival_rate REAL,
+    sibling_hits INTEGER NOT NULL DEFAULT 0,
+    bazaar_paid_calls INTEGER NOT NULL DEFAULT 0,
+    external_usd REAL NOT NULL DEFAULT 0.0,
+    rationale TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL
 );
 
@@ -573,9 +614,11 @@ def _migrate_vault_schema(conn: sqlite3.Connection) -> None:
             """
         )
     jp_cols = list(conn.execute("PRAGMA table_info(japan_ma_deals)").fetchall())
+    jp_col_names = {str(c["name"]) for c in jp_cols}
     if jp_cols and any(int(c["notnull"] or 0) == 1 and c["name"] in ("revenue_jpy_low", "profit_jpy_low", "profit_multiple") for c in jp_cols):
+        has_pstatus = "profit_status" in jp_col_names
         conn.executescript(
-            """
+            f"""
             CREATE TABLE japan_ma_deals_v3 (
                 deal_id TEXT PRIMARY KEY,
                 source TEXT NOT NULL,
@@ -590,29 +633,118 @@ def _migrate_vault_schema(conn: sqlite3.Connection) -> None:
                 employees_text TEXT NOT NULL,
                 reason_ja TEXT NOT NULL,
                 url TEXT NOT NULL,
-                updated_at TEXT NOT NULL
+                updated_at TEXT NOT NULL,
+                profit_status TEXT NOT NULL DEFAULT ''
             );
             INSERT OR REPLACE INTO japan_ma_deals_v3(
                 deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd,
-                revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at
+                revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at, profit_status
             )
             SELECT
                 deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd,
                 CASE WHEN revenue_jpy_low < 0 THEN NULL ELSE revenue_jpy_low END,
                 CASE WHEN profit_jpy_low <= 0 THEN NULL ELSE profit_jpy_low END,
                 CASE WHEN profit_multiple >= 98.0 OR profit_jpy_low <= 0 THEN NULL ELSE profit_multiple END,
-                employees_text, reason_ja, url, updated_at
+                employees_text, reason_ja, url, updated_at,
+                {"profit_status" if has_pstatus else "''"}
             FROM japan_ma_deals;
             DROP TABLE japan_ma_deals;
             ALTER TABLE japan_ma_deals_v3 RENAME TO japan_ma_deals;
             """
         )
+    elif jp_cols and "profit_status" not in jp_col_names:
+        conn.execute("ALTER TABLE japan_ma_deals ADD COLUMN profit_status TEXT NOT NULL DEFAULT ''")
+
     eu_cols = {str(c["name"]) for c in conn.execute("PRAGMA table_info(eu_es_tenders)").fetchall()}
     if eu_cols:
         if "buyer_name" not in eu_cols:
             conn.execute("ALTER TABLE eu_es_tenders ADD COLUMN buyer_name TEXT NOT NULL DEFAULT ''")
         if "buyer_city" not in eu_cols:
             conn.execute("ALTER TABLE eu_es_tenders ADD COLUMN buyer_city TEXT NOT NULL DEFAULT ''")
+
+    cn_cols = {str(c["name"]) for c in conn.execute("PRAGMA table_info(cn_1688_benchmarks)").fetchall()}
+    if cn_cols:
+        if "us_benchmark_title" not in cn_cols:
+            conn.execute("ALTER TABLE cn_1688_benchmarks ADD COLUMN us_benchmark_title TEXT")
+        if "us_benchmark_url" not in cn_cols:
+            conn.execute("ALTER TABLE cn_1688_benchmarks ADD COLUMN us_benchmark_url TEXT")
+        if "match_rationale" not in cn_cols:
+            conn.execute("ALTER TABLE cn_1688_benchmarks ADD COLUMN match_rationale TEXT")
+
+    au_cols = {str(c["name"]) for c in conn.execute("PRAGMA table_info(autopsy_reports)").fetchall()}
+    if au_cols and "wasm_analysis_json" not in au_cols:
+        conn.execute("ALTER TABLE autopsy_reports ADD COLUMN wasm_analysis_json TEXT NOT NULL DEFAULT '[]'")
+
+    col_cols = {str(c["name"]) for c in conn.execute("PRAGMA table_info(collisions)").fetchall()}
+    if col_cols and "causal_chain_json" not in col_cols:
+        conn.execute("ALTER TABLE collisions ADD COLUMN causal_chain_json TEXT NOT NULL DEFAULT '[]'")
+
+    s402_cols = list(conn.execute("PRAGMA table_info(sec_item402_blowups)").fetchall())
+    if s402_cols and any(int(c["notnull"] or 0) == 1 and str(c["name"]) == "market_cap_usd" for c in s402_cols):
+        conn.executescript(
+            """
+            CREATE TABLE sec_item402_blowups_v3 (
+                adsh TEXT PRIMARY KEY,
+                ticker TEXT NOT NULL,
+                entity_name TEXT NOT NULL,
+                cik TEXT NOT NULL,
+                form TEXT NOT NULL,
+                file_date TEXT NOT NULL,
+                item_code TEXT NOT NULL,
+                market_cap_usd REAL,
+                snippet TEXT NOT NULL,
+                filing_url TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            INSERT OR REPLACE INTO sec_item402_blowups_v3(
+                adsh, ticker, entity_name, cik, form, file_date, item_code,
+                market_cap_usd, snippet, filing_url, updated_at
+            )
+            SELECT
+                adsh, ticker, entity_name, cik, form, file_date, item_code,
+                CASE WHEN market_cap_usd <= 0 THEN NULL ELSE market_cap_usd END,
+                snippet, filing_url, updated_at
+            FROM sec_item402_blowups;
+            DROP TABLE sec_item402_blowups;
+            ALTER TABLE sec_item402_blowups_v3 RENAME TO sec_item402_blowups;
+            """
+        )
+
+    prv_cols = list(conn.execute("PRAGMA table_info(fda_prv_residuals)").fetchall())
+    if prv_cols and any(
+        int(c["notnull"] or 0) == 1 and str(c["name"]) in ("market_cap_usd", "est_prv_usd", "prv_to_mcap_ratio")
+        for c in prv_cols
+    ):
+        conn.executescript(
+            """
+            CREATE TABLE fda_prv_residuals_v3 (
+                ticker TEXT PRIMARY KEY,
+                entity_name TEXT NOT NULL,
+                drug_name TEXT NOT NULL,
+                pdufa_date TEXT NOT NULL,
+                market_cap_usd REAL,
+                est_prv_usd REAL,
+                prv_to_mcap_ratio REAL,
+                redteam_status TEXT NOT NULL,
+                evidence_json TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            INSERT OR REPLACE INTO fda_prv_residuals_v3(
+                ticker, entity_name, drug_name, pdufa_date,
+                market_cap_usd, est_prv_usd, prv_to_mcap_ratio,
+                redteam_status, evidence_json, updated_at
+            )
+            SELECT
+                ticker, entity_name, drug_name, pdufa_date,
+                CASE WHEN market_cap_usd <= 0 THEN NULL ELSE market_cap_usd END,
+                CASE WHEN est_prv_usd <= 0 THEN NULL ELSE est_prv_usd END,
+                CASE WHEN prv_to_mcap_ratio <= 0 THEN NULL ELSE prv_to_mcap_ratio END,
+                redteam_status, evidence_json, updated_at
+            FROM fda_prv_residuals;
+            DROP TABLE fda_prv_residuals;
+            ALTER TABLE fda_prv_residuals_v3 RENAME TO fda_prv_residuals;
+            """
+        )
 
 
 class VaultStore:
@@ -625,10 +757,15 @@ class VaultStore:
 
     def __enter__(self) -> VaultStore:
         self._conn = _connect_sqlite(self.db_path, read_only=self.read_only)
-        if not self.read_only:
-            self._conn.executescript(_VAULT_SCHEMA_SQL)
-            _migrate_vault_schema(self._conn)
-            self._conn.commit()
+        try:
+            if not self.read_only:
+                self._conn.executescript(_VAULT_SCHEMA_SQL)
+                _migrate_vault_schema(self._conn)
+                self._conn.commit()
+        except Exception:
+            self._conn.close()
+            self._conn = None
+            raise
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
@@ -661,6 +798,126 @@ class VaultStore:
     def next_cursor(self) -> int:
         row = self.conn.execute("SELECT COALESCE(MAX(cursor_seq), 0) AS m FROM signals").fetchone()
         return int(row["m"]) + 1 if row else 1
+
+    def upsert_polymarket_anomaly(self, record: dict[str, Any]) -> None:
+        if self.read_only:
+            return
+        now = str(record.get("updated_at") or _fa_security.utc_now_iso())
+        self.conn.execute(
+            """
+            INSERT INTO polymarket_anomalies(
+                market_id, question, slug, volume_usd, liquidity_usd, yes_price,
+                spread_bps, end_date, anomaly_kind, url, updated_at
+            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(market_id) DO UPDATE SET
+              question=excluded.question,
+              slug=excluded.slug,
+              volume_usd=excluded.volume_usd,
+              liquidity_usd=excluded.liquidity_usd,
+              yes_price=excluded.yes_price,
+              spread_bps=excluded.spread_bps,
+              end_date=excluded.end_date,
+              anomaly_kind=excluded.anomaly_kind,
+              url=excluded.url,
+              updated_at=excluded.updated_at
+            """,
+            (
+                str(record["market_id"])[:120],
+                str(record.get("question") or "")[:360],
+                str(record.get("slug") or "")[:180],
+                float(record["volume_usd"]) if record.get("volume_usd") is not None else None,
+                float(record["liquidity_usd"]) if record.get("liquidity_usd") is not None else None,
+                float(record["yes_price"]) if record.get("yes_price") is not None else None,
+                float(record["spread_bps"]) if record.get("spread_bps") is not None else None,
+                str(record.get("end_date") or "")[:64],
+                str(record.get("anomaly_kind") or "")[:64],
+                str(record.get("url") or "")[:360],
+                now,
+            ),
+        )
+
+    def upsert_ct_subdomain_spike(self, record: dict[str, Any]) -> None:
+        if self.read_only:
+            return
+        now = str(record.get("updated_at") or _fa_security.utc_now_iso())
+        samples = record.get("sample_subdomains_json")
+        if samples is None:
+            samples = json.dumps(record.get("sample_subdomains") or [], ensure_ascii=False)
+        elif not isinstance(samples, str):
+            samples = json.dumps(samples, ensure_ascii=False)
+        self.conn.execute(
+            """
+            INSERT INTO ct_subdomain_spikes(
+                host, root_domain, new_subdomains_30d, sample_subdomains_json,
+                cert_count_30d, source_url, updated_at
+            ) VALUES(?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(host) DO UPDATE SET
+              root_domain=excluded.root_domain,
+              new_subdomains_30d=excluded.new_subdomains_30d,
+              sample_subdomains_json=excluded.sample_subdomains_json,
+              cert_count_30d=excluded.cert_count_30d,
+              source_url=excluded.source_url,
+              updated_at=excluded.updated_at
+            """,
+            (
+                str(record["host"])[:180],
+                str(record.get("root_domain") or "")[:140],
+                int(record.get("new_subdomains_30d") or 0),
+                samples,
+                int(record.get("cert_count_30d") or 0),
+                str(record.get("source_url") or "")[:360],
+                now,
+            ),
+        )
+
+    def upsert_sensor_weight(
+        self,
+        channel: str,
+        *,
+        weight: float,
+        redteam_survival_rate: float | None = None,
+        sibling_hits: int = 0,
+        bazaar_paid_calls: int = 0,
+        external_usd: float = 0.0,
+        rationale: str = "",
+        updated_at: str | None = None,
+    ) -> None:
+        if self.read_only:
+            return
+        now = updated_at or _fa_security.utc_now_iso()
+        self.conn.execute(
+            """
+            INSERT INTO sensor_weights(
+                channel, weight, redteam_survival_rate, sibling_hits,
+                bazaar_paid_calls, external_usd, rationale, updated_at
+            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(channel) DO UPDATE SET
+              weight=excluded.weight,
+              redteam_survival_rate=excluded.redteam_survival_rate,
+              sibling_hits=excluded.sibling_hits,
+              bazaar_paid_calls=excluded.bazaar_paid_calls,
+              external_usd=excluded.external_usd,
+              rationale=excluded.rationale,
+              updated_at=excluded.updated_at
+            """,
+            (
+                str(channel).strip()[:64],
+                round(float(weight), 4),
+                round(float(redteam_survival_rate), 4) if redteam_survival_rate is not None else None,
+                int(sibling_hits),
+                int(bazaar_paid_calls),
+                round(float(external_usd), 4),
+                str(rationale or "")[:400],
+                now,
+            ),
+        )
+
+    def get_sensor_weights(self) -> dict[str, dict[str, Any]]:
+        try:
+            rows = self.conn.execute("SELECT * FROM sensor_weights ORDER BY weight DESC, channel ASC").fetchall()
+        except sqlite3.Error:
+            return {}
+        return {str(r["channel"]): dict(r) for r in rows}
 
     def table_counts(self) -> dict[str, int]:
         tables = (
@@ -696,6 +953,9 @@ class VaultStore:
             "eu_es_tenders",
             "ad_burn_targets",
             "bounty_watches",
+            "polymarket_anomalies",
+            "ct_subdomain_spikes",
+            "sensor_weights",
         )
         counts: dict[str, int] = {}
         for tbl in tables:
@@ -716,8 +976,13 @@ class TelemetryStore:
 
     def __enter__(self) -> TelemetryStore:
         self._conn = _connect_sqlite(self.db_path, read_only=False)
-        self._conn.executescript(_TELEMETRY_SCHEMA_SQL)
-        self._conn.commit()
+        try:
+            self._conn.executescript(_TELEMETRY_SCHEMA_SQL)
+            self._conn.commit()
+        except Exception:
+            self._conn.close()
+            self._conn = None
+            raise
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
@@ -931,22 +1196,36 @@ def ensure_seed_fallback(vault_db: str | Path, seed_json_path: str | Path | None
             )
         for jp in data.get("japan_ma_deals", []):
             store.conn.execute(
-                "INSERT OR IGNORE INTO japan_ma_deals VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                """
+                INSERT OR IGNORE INTO japan_ma_deals(
+                    deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd,
+                    revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja,
+                    url, updated_at, profit_status
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
                 (
                     jp["deal_id"], jp["source"], jp["title_ja"], jp["category"], jp["region"],
                     jp["ask_price_jpy"], jp["ask_price_usd"], jp["revenue_jpy_low"], jp["profit_jpy_low"],
                     jp["profit_multiple"], jp["employees_text"], jp["reason_ja"], jp["url"], now,
+                    jp.get("profit_status", "disclosed" if jp.get("profit_jpy_low") else ""),
                 ),
             )
         for ar in data.get("autopsy_reports", []):
             store.conn.execute(
-                "INSERT OR IGNORE INTO autopsy_reports VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                """
+                INSERT OR IGNORE INTO autopsy_reports(
+                    target_host, target_url, js_files_scanned, api_routes_json, feature_flags_json,
+                    public_configs_json, outsourced_stack_json, unit_econ_constants_json,
+                    wayback_pricing_json, clone_blueprint_json, updated_at, wasm_analysis_json
+                ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
                 (
                     ar["target_host"], ar["target_url"], ar["js_files_scanned"],
                     json.dumps(ar.get("api_routes", [])), json.dumps(ar.get("feature_flags", {})),
                     json.dumps(ar.get("public_configs", [])), json.dumps(ar.get("outsourced_stack", [])),
                     json.dumps(ar.get("unit_econ_constants", {})), json.dumps(ar.get("wayback_pricing", {})),
                     json.dumps(ar.get("clone_blueprint", {})), now,
+                    json.dumps(ar.get("wasm_analysis", [])),
                 ),
             )
         for rk in data.get("redteam_kills", []):

@@ -10,12 +10,13 @@ import io
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 try:
     from . import _fa_security, _fa_sensors, _fa_store
@@ -27,24 +28,62 @@ except ImportError:
 _SEC_UA = "FastMeshFindAnything/2.0 (research@fastmesh.dev)"
 _BROWSER_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
+# Strict Pharmacy Benefit Manager (PBM) entities ONLY — excludes generic full medical ASO carriers like CIGNA HEALTH
 _PBM_NEEDLES = (
     "EXPRESS SCRIPTS",
     "OPTUMRX",
+    "OPTUM RX",
     "CAREMARK",
-    "CVS HEALTH",
+    "CVS CAREMARK",
     "PRIME THERAPEUTICS",
     "NAVITUS",
     "MEDIMPACT",
-    "CIGNA HEALTH",
     "ELIXIR",
     "TRUE RX",
+    "MAGELLAN RX",
+    "CARELONRX",
+    "INGENIORX",
 )
 
 _AMT_UNIT_RE = re.compile(
     r"\$\s*([0-9]{1,4}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(billion|million|thousand|m|b|bn|k)?\b",
     re.I,
 )
+_XBRL_HIDDEN_BLOCK_RE = re.compile(
+    r"<(?:ix:header|ix:hidden|script|style|noscript)\b[^>]*>.*?</(?:ix:header|ix:hidden|script|style|noscript)>|"
+    r"<div[^>]+style=[\"'][^\"']*display\s*:\s*none[^\"']*[\"'][^>]*>.*?</div>",
+    re.I | re.S,
+)
 _TAG_RE = re.compile(r"<[^>]+>")
+_WARRANT_OR_UNIT_SUFFIX_RE = re.compile(r"(?:^[A-Z]{4,5}(?:W|WS|WT|WF|U|R)$|-(?:WT|WS|UN|RI)$)")
+
+_PRV_BOILERPLATE_RE = re.compile(
+    r"\b(?:risk\s+factors?|may\s+be\s+eligible|could\s+(?:receive|be\s+eligible|qualify)|"
+    r"might\s+(?:receive|qualify)|no\s+assurance|if\s+approved.*?(?:may|could|might)|"
+    r"we\s+cannot\s+guarantee|uncertain\s+whether\s+we\s+will\s+receive|program\s+may\s+sunset)\b",
+    re.I,
+)
+_PRV_ACTIVE_CATALYST_RE = re.compile(
+    r"\b(?:pdufa\s+(?:target\s+)?(?:action\s+)?date|target\s+action\s+date|"
+    r"(?:bla|nda)\s+(?:has\s+been\s+)?(?:accepted|submitted|filed|under\s+priority\s+review)|"
+    r"accepted\s+(?:the\s+|our\s+)?(?:bla|nda)|"
+    r"granted\s+(?:priority\s+review|a\s+priority\s+review\s+voucher)|"
+    r"awarded\s+(?:a\s+)?(?:rare\s+pediatric\s+disease\s+)?priority\s+review\s+voucher|"
+    r"received\s+(?:a\s+)?(?:rare\s+pediatric\s+disease\s+)?priority\s+review\s+voucher|"
+    r"sale\s+of\s+(?:its|our|the)\s+priority\s+review\s+voucher)\b",
+    re.I,
+)
+_PDUFA_DATE_RE = re.compile(
+    r"(?:pdufa(?:\s+target)?(?:\s+action)?\s+date|target\s+action\s+date)[^.;\n]{0,60}?"
+    r"((?:January|February|March|April|May|June|July|August|September|October|November|December|"
+    r"Jan\.?|Feb\.?|Mar\.?|Apr\.?|Jun\.?|Jul\.?|Aug\.?|Sep\.?|Sept\.?|Oct\.?|Nov\.?|Dec\.?)\s+\d{1,2},?\s+20\d{2}|"
+    r"20\d{2}-\d{2}-\d{2}|Q[1-4]\s+20\d{2})",
+    re.I,
+)
+_PRV_DRUG_NAME_RE = re.compile(
+    r"(?:(?:BLA|NDA)\s+(?:for|of)\s+|priority\s+review\s+(?:of|for)\s+|pdufa\s+(?:target\s+)?(?:action\s+)?date\s+for\s+)"
+    r"([A-Z][A-Za-z0-9-]{2,28}(?:\s+[A-Z][A-Za-z0-9-]{2,24})?)",
+)
 
 
 def _http_get_bytes(url: str, *, headers: dict[str, str] | None = None, timeout: float = 20.0, max_bytes: int = 2_000_000) -> bytes:
@@ -78,6 +117,51 @@ def _http_get_json(url: str, *, headers: dict[str, str] | None = None, timeout: 
     return json.loads(_http_get_bytes(url, headers=headers, timeout=timeout).decode("utf-8", errors="replace"))
 
 
+def _is_warrant_or_unit_ticker(tkr: str) -> bool:
+    t = str(tkr or "").strip().upper()
+    if not t:
+        return False
+    return bool(_WARRANT_OR_UNIT_SUFFIX_RE.match(t))
+
+
+def _resolve_primary_ticker(
+    entity_name: str,
+    cik_pad: str,
+    by_cik: dict[str, tuple[str, str]],
+    by_name: dict[str, tuple[str, str]],
+) -> str:
+    """Resolve primary common-stock ticker while rejecting warrant/unit suffixes (e.g. EXYNW, NCPLW, SPKWF)."""
+    cik_tkr = by_cik[cik_pad][0] if cik_pad in by_cik else ""
+    if cik_tkr and not _is_warrant_or_unit_ticker(cik_tkr):
+        return cik_tkr
+
+    paren_candidates: list[str] = []
+    for grp in re.findall(r"\(([^()]{1,40})\)", str(entity_name or "")):
+        if "CIK" in grp.upper():
+            continue
+        for tok in re.split(r"[,;/\s]+", grp.strip()):
+            clean = tok.strip().upper()
+            if re.match(r"^[A-Z]{1,6}(?:[.-][A-Z0-9]{1,2})?$", clean):
+                if clean not in paren_candidates:
+                    paren_candidates.append(clean)
+
+    common_parens = [t for t in paren_candidates if not _is_warrant_or_unit_ticker(t)]
+    if common_parens:
+        common_parens.sort(key=lambda t: (len(t), t))
+        return common_parens[0]
+
+    norm = re.sub(r"[^a-z0-9]", "", str(entity_name or "").lower())[:18]
+    if norm in by_name:
+        name_tkr = by_name[norm][0]
+        if name_tkr and not _is_warrant_or_unit_ticker(name_tkr):
+            return name_tkr
+
+    if cik_tkr:
+        return cik_tkr
+    # Strip trailing warrant suffix only if a single warrant ticker appeared alone and no common match was found
+    return ""
+
+
 def _cached_sec_tickers(cache_dir: Path) -> tuple[dict[str, tuple[str, str]], dict[str, tuple[str, str]]]:
     """Load CIK->(ticker, title) and normalized name->(ticker, cik) from SEC company_tickers.json."""
     cpath = cache_dir / "sec_company_tickers.json"
@@ -100,10 +184,15 @@ def _cached_sec_tickers(cache_dir: Path) -> tuple[dict[str, tuple[str, str]], di
                 tkr = str(v.get("ticker") or "").upper()
                 title = str(v.get("title") or "")
                 if cik_pad and tkr:
-                    by_cik[cik_pad] = (tkr, title)
+                    prev = by_cik.get(cik_pad)
+                    # Prefer non-warrant common ticker when multiple securities share a CIK
+                    if prev is None or (_is_warrant_or_unit_ticker(prev[0]) and not _is_warrant_or_unit_ticker(tkr)):
+                        by_cik[cik_pad] = (tkr, title)
                     norm = re.sub(r"[^a-z0-9]", "", title.lower())[:18]
                     if norm:
-                        by_name[norm] = (tkr, cik_pad)
+                        prev_n = by_name.get(norm)
+                        if prev_n is None or (_is_warrant_or_unit_ticker(prev_n[0]) and not _is_warrant_or_unit_ticker(tkr)):
+                            by_name[norm] = (tkr, cik_pad)
         except Exception:
             pass
     return by_cik, by_name
@@ -150,8 +239,19 @@ _BLOCK_BREAK_RE = re.compile(
 _INLINE_SPLIT_NUM_RE = re.compile(r"\b(mil|bil)\s+(lion)\b", re.I)
 
 
+def _strip_sec_html_clean(decoded_html: str) -> str:
+    """Strip inline-XBRL hidden headers/scripts/styles before extracting visible SEC prose."""
+    no_hidden = _XBRL_HIDDEN_BLOCK_RE.sub(" ", str(decoded_html or ""))
+    with_breaks = _BLOCK_BREAK_RE.sub("\n", no_hidden)
+    txt = html.unescape(_TAG_RE.sub(" ", with_breaks))
+    txt = _INLINE_SPLIT_NUM_RE.sub(r"\1\2", txt)
+    txt = re.sub(r"[ \t\r\f\v]+", " ", txt)
+    txt = re.sub(r" *\n+ *", "\n", txt).strip()
+    return txt
+
+
 def _extract_sec_text_from_hit(hit: dict[str, Any], *, max_chars: int = 240_000) -> tuple[str, str]:
-    """Fetch primary document text from SEC EFTS hit (_id = 'adsh:filename'), preserving row/paragraph breaks."""
+    """Fetch primary document text from SEC EFTS hit (_id = 'adsh:filename'), stripping XBRL hidden headers."""
     hid = str(hit.get("_id") or "")
     src = hit.get("_source") or {}
     ciks = src.get("ciks") or [""]
@@ -164,11 +264,7 @@ def _extract_sec_text_from_hit(hit: dict[str, Any], *, max_chars: int = 240_000)
     try:
         raw = _http_get_bytes(filing_url, headers={"User-Agent": _SEC_UA}, timeout=14.0, max_bytes=1_500_000)
         decoded = raw.decode("utf-8", errors="replace")
-        with_breaks = _BLOCK_BREAK_RE.sub("\n", decoded)
-        txt = html.unescape(_TAG_RE.sub(" ", with_breaks))
-        txt = _INLINE_SPLIT_NUM_RE.sub(r"\1\2", txt)
-        txt = re.sub(r"[ \t\r\f\v]+", " ", txt)
-        txt = re.sub(r" *\n+ *", "\n", txt).strip()
+        txt = _strip_sec_html_clean(decoded)
         return filing_url, txt[:max_chars]
     except Exception:
         return filing_url, ""
@@ -349,7 +445,6 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
             clause_after = re.split(r"[,;]", after)[0]
             local_clause = f"{clause_before} {clause_after}"
 
-            # Exclude financial-statement table columns, interest-only, cash balance, or non-IEEPA baseline / metric totals
             if _is_tabular_financial_context(sent, before, after):
                 continue
             if re.search(r"^(?:\s+(?:of|in))?\s*(?:related\s+)?interest\b", after[:45]):
@@ -360,7 +455,6 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
                 continue
             if _METRIC_TOTAL_BEFORE_RE.search(before[-65:]) and not _DIRECT_REFUND_AFTER_RE.search(after[:95]):
                 continue
-            # Also exclude "paid approximately $X in tariffs under the IEEPA" when classifying refund vs paid tariffs
             is_tariffs_paid = bool(re.search(r"paid\s+(?:approximately\s+)?$", before[-30:]) and re.search(r"^\s+in\s+tariffs\b", after[:25]))
 
             if any(w in local_clause for w in ("payable to", "owed to", "factory", "factories", "supplier", "suppliers", "vendor", "partner")):
@@ -384,7 +478,6 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
                     or ("recovery" in local_clause and ("tariff" in local_clause or "duties" in local_clause))
                 )
             ):
-                # Extra guard against "Operating Income of $15.1 million, which include $3.2 million"
                 if re.search(r",\s*which\s+include", after[:30]) or re.search(r"(?:sales|income|ebitda|profit)\s+(?:of|to)\s*$", before[-35:]):
                     if not _DIRECT_REFUND_AFTER_RE.search(after[:60]):
                         continue
@@ -448,16 +541,7 @@ def sweep_ieepa_clawback_residuals(store: _fa_store.VaultStore, cache_dir: Path)
         cik_pad = str(ciks[0] or "").zfill(10)
         names = src.get("display_names") or [""]
         entity_name = str(names[0] or "")
-        tkr = ""
-        m_tkr = re.search(r"\(([A-Z]{1,5})\)", entity_name)
-        if m_tkr:
-            tkr = m_tkr.group(1)
-        elif cik_pad in by_cik:
-            tkr = by_cik[cik_pad][0]
-        else:
-            norm = re.sub(r"[^a-z0-9]", "", entity_name.lower())[:18]
-            if norm in by_name:
-                tkr = by_name[norm][0]
+        tkr = _resolve_primary_ticker(entity_name, cik_pad, by_cik, by_name)
 
         filing_url, text = _extract_sec_text_from_hit(hit)
         parsed = extract_ieepa_amounts_from_text(text) if text else {
@@ -506,6 +590,19 @@ def sweep_ieepa_clawback_residuals(store: _fa_store.VaultStore, cache_dir: Path)
     return {"saved": saved, "errors": errors}
 
 
+def _extract_item402_snippet(text: str, item_code: str) -> str:
+    if not text:
+        return ""
+    low = text.lower()
+    anchors = (f"item {item_code}", "non-reliance", "restatement", "resigned", "dismissed", "independent registered")
+    for anc in anchors:
+        p = low.find(anc)
+        if p >= 0:
+            raw = text[max(0, p - 20): min(len(text), p + 380)]
+            return re.sub(r"\s+", " ", raw).strip()[:380]
+    return re.sub(r"\s+", " ", text[:380]).strip()
+
+
 def sweep_sec_item402_blowups(store: _fa_store.VaultStore, cache_dir: Path) -> dict[str, Any]:
     """Dark-Matter 2: SEC 8-K Item 4.02 (Financial Restatement) & Item 4.01 (Auditor Departure)."""
     now = _fa_security.utc_now_iso()
@@ -515,6 +612,9 @@ def sweep_sec_item402_blowups(store: _fa_store.VaultStore, cache_dir: Path) -> d
     mcap_cache: dict[str, float] = {}
     errors: list[str] = []
     saved = 0
+
+    col_info = {str(r["name"]): int(r["notnull"] or 0) for r in store.conn.execute("PRAGMA table_info(sec_item402_blowups)").fetchall()}
+    mcap_nullable = col_info.get("market_cap_usd", 0) == 0
 
     for item_code, q in (("4.02", '"Item 4.02" "Non-Reliance"'), ("4.01", '"Item 4.01" "resigned" "independent registered"')):
         try:
@@ -534,22 +634,11 @@ def sweep_sec_item402_blowups(store: _fa_store.VaultStore, cache_dir: Path) -> d
                 ciks = src.get("ciks") or [""]
                 cik_pad = str(ciks[0] or "").zfill(10)
                 entity_name = str((src.get("display_names") or [""])[0] or "")
-                tkr = ""
-                m_tkr = re.search(r"\(([A-Z]{1,5})\)", entity_name)
-                if m_tkr:
-                    tkr = m_tkr.group(1)
-                elif cik_pad in by_cik:
-                    tkr = by_cik[cik_pad][0]
-                else:
-                    norm = re.sub(r"[^a-z0-9]", "", entity_name.lower())[:18]
-                    if norm in by_name:
-                        tkr = by_name[norm][0]
-                filing_url, text = _extract_sec_text_from_hit(h, max_chars=80_000)
-                snip = ""
-                if text:
-                    p = text.lower().find(f"item {item_code}")
-                    snip = text[max(0, p): min(len(text), p + 380)] if p >= 0 else text[:360]
-                mcap = _fetch_nasdaq_market_cap(tkr, mcap_cache) if tkr else 0.0
+                tkr = _resolve_primary_ticker(entity_name, cik_pad, by_cik, by_name)
+                filing_url, text = _extract_sec_text_from_hit(h, max_chars=120_000)
+                snip = _extract_item402_snippet(text, item_code)
+                mcap_raw = _fetch_nasdaq_market_cap(tkr, mcap_cache) if tkr else 0.0
+                mcap_val: float | None = mcap_raw if mcap_raw > 0 else (None if mcap_nullable else 0.0)
                 store.conn.execute(
                     """
                     INSERT INTO sec_item402_blowups(
@@ -557,11 +646,11 @@ def sweep_sec_item402_blowups(store: _fa_store.VaultStore, cache_dir: Path) -> d
                     ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(adsh) DO UPDATE SET
                       ticker=excluded.ticker, market_cap_usd=excluded.market_cap_usd,
-                      snippet=excluded.snippet, updated_at=excluded.updated_at
+                      snippet=excluded.snippet, filing_url=excluded.filing_url, updated_at=excluded.updated_at
                     """,
                     (
                         adsh, tkr, entity_name[:120], cik_pad, str(src.get("form") or "8-K"),
-                        str(src.get("file_date") or ""), item_code, mcap, snip[:380], filing_url, now,
+                        str(src.get("file_date") or ""), item_code, mcap_val, snip[:380], filing_url, now,
                     ),
                 )
                 saved += 1
@@ -572,7 +661,7 @@ def sweep_sec_item402_blowups(store: _fa_store.VaultStore, cache_dir: Path) -> d
 
 
 def sweep_dol_pbm_named_sponsors(store: _fa_store.VaultStore, cache_dir: Path) -> dict[str, Any]:
-    """Dark-Matter 3: Streaming DOL Schedule C ITEM2 x F_5500 Join for Named $1M-$200M Employers."""
+    """Dark-Matter 3: Streaming DOL Schedule C ITEM2 x F_5500 Join for Named $1M-$200M Employers (strict PBM vendors, participants>0)."""
     now = _fa_security.utc_now_iso()
     item2_zip = _fa_sensors._cached_download(
         "https://askebsa.dol.gov/FOIA%20Files/2025/Latest/F_SCH_C_PART1_ITEM2_2025_Latest.zip",
@@ -594,10 +683,13 @@ def sweep_dol_pbm_named_sponsors(store: _fa_store.VaultStore, cache_dir: Path) -
                 prov = str(row.get("PROVIDER_OTHER_NAME") or "").upper()
                 if not prov:
                     continue
+                # Explicitly exclude generic Cigna Health full medical ASO carrier (Express Scripts is the PBM)
+                if "CIGNA HEALTH" in prov and "EXPRESS SCRIPTS" not in prov and "PBM" not in prov:
+                    continue
                 matched_vendor = ""
                 for v in _PBM_NEEDLES:
                     if v in prov:
-                        matched_vendor = v
+                        matched_vendor = "OPTUMRX" if v == "OPTUM RX" else ("CAREMARK" if v == "CVS CAREMARK" else v)
                         break
                 if not matched_vendor:
                     continue
@@ -614,7 +706,7 @@ def sweep_dol_pbm_named_sponsors(store: _fa_store.VaultStore, cache_dir: Path) -
                 if prev is None or comp > prev[1]:
                     ack_best[ack] = (matched_vendor, comp)
 
-    top_acks = dict(sorted(ack_best.items(), key=lambda kv: kv[1][1], reverse=True)[:1500])
+    top_acks = dict(sorted(ack_best.items(), key=lambda kv: kv[1][1], reverse=True)[:2000])
     matched_rows: list[tuple[Any, ...]] = []
     with zipfile.ZipFile(f5500_zip) as zf:
         csv_nm = [n for n in zf.namelist() if n.lower().endswith(".csv")][0]
@@ -632,6 +724,9 @@ def sweep_dol_pbm_named_sponsors(store: _fa_store.VaultStore, cache_dir: Path) -
                     partcp = int(float(str(row.get("TOT_ACTIVE_PARTCP_CNT") or row.get("TOT_PARTCP_BOY_CNT") or "0") or 0))
                 except ValueError:
                     partcp = 0
+                # Strictly require active participant count > 0 (zero empty shell plans)
+                if partcp <= 0:
+                    continue
                 admin_nm = str(row.get("ADMIN_SIGNED_NAME") or row.get("SPONS_SIGNED_NAME") or row.get("ADMIN_NAME") or "").strip()
                 phone = str(row.get("ADMIN_PHONE_NUM") or row.get("SPONS_DFE_PHONE_NUM") or "").strip()
                 matched_rows.append((
@@ -658,6 +753,7 @@ def sweep_dol_pbm_named_sponsors(store: _fa_store.VaultStore, cache_dir: Path) -
                 admin_name, admin_phone, state, city, updated_at
             ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(ack_id) DO UPDATE SET
+              pbm_vendor=excluded.pbm_vendor,
               direct_comp_usd=excluded.direct_comp_usd, participants=excluded.participants,
               admin_name=excluded.admin_name, admin_phone=excluded.admin_phone, updated_at=excluded.updated_at
             """,
@@ -668,16 +764,73 @@ def sweep_dol_pbm_named_sponsors(store: _fa_store.VaultStore, cache_dir: Path) -
     return {"candidate_acks": len(ack_best), "joined_saved": saved}
 
 
+def parse_fda_prv_filing_text(text: str) -> dict[str, Any]:
+    """Parse real PDUFA date, drug name, and disclosed PRV valuation from SEC text; reject risk-factor boilerplate."""
+    sentences = _split_prose_sentences(text)
+    prv_sents = [
+        s for s in sentences
+        if re.search(r"\b(?:priority\s+review\s+voucher|pdufa)\b", s, re.I)
+    ]
+    if not prv_sents:
+        return {"is_active_catalyst": False, "drug_name": "", "pdufa_date": "", "disclosed_prv_usd": None, "snippet": ""}
+
+    active_sents = [s for s in prv_sents if _PRV_ACTIVE_CATALYST_RE.search(s) and not _PRV_BOILERPLATE_RE.search(s)]
+    if not active_sents:
+        return {
+            "is_active_catalyst": False,
+            "drug_name": "",
+            "pdufa_date": "",
+            "disclosed_prv_usd": None,
+            "snippet": prv_sents[0][:320],
+        }
+
+    pdufa_date = ""
+    drug_name = ""
+    disclosed_prv_usd: float | None = None
+    best_snip = active_sents[0]
+
+    for s in active_sents:
+        if not pdufa_date:
+            dm = _PDUFA_DATE_RE.search(s)
+            if dm:
+                pdufa_date = dm.group(1).strip()[:32]
+                best_snip = s
+        if not drug_name:
+            nm = _PRV_DRUG_NAME_RE.search(s)
+            if nm:
+                cand_drug = nm.group(1).strip()
+                if cand_drug.lower() not in ("the", "our", "its", "fda", "priority", "review", "voucher", "rare", "pediatric"):
+                    drug_name = cand_drug[:80]
+        # Extract PRV dollar amount ONLY if explicitly tied to a voucher sale / proceeds / valuation clause
+        if re.search(r"\b(?:voucher|prv)\b", s, re.I) and re.search(r"\b(?:sold|sale|proceeds|valued|value|purchase\s+price|gross\s+proceeds|net\s+proceeds)\b", s, re.I):
+            for am in _AMT_UNIT_RE.finditer(s):
+                v = _parse_usd_match(am.group(1), am.group(2))
+                if 20_000_000.0 <= v <= 500_000_000.0:
+                    if disclosed_prv_usd is None or v > disclosed_prv_usd:
+                        disclosed_prv_usd = v
+
+    return {
+        "is_active_catalyst": True,
+        "drug_name": drug_name,
+        "pdufa_date": pdufa_date,
+        "disclosed_prv_usd": disclosed_prv_usd,
+        "snippet": re.sub(r"\s+", " ", best_snip).strip()[:380],
+    }
+
+
 def sweep_fda_prv_residuals(store: _fa_store.VaultStore, cache_dir: Path) -> dict[str, Any]:
-    """Dark-Matter 4: SEC/FDA Priority Review Voucher micro/mid-cap candidates (verified downstream by Red-Team)."""
+    """Dark-Matter 4: SEC/FDA Priority Review Voucher active catalysts (zero hardcoded $180M, zero boilerplate)."""
     now = _fa_security.utc_now_iso()
     end_dt = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     start_dt = (datetime.now(timezone.utc) - timedelta(days=90)).strftime("%Y-%m-%d")
     by_cik, by_name = _cached_sec_tickers(cache_dir)
     mcap_cache: dict[str, float] = {}
-    est_prv = 180_000_000.0
     saved = 0
+    rejected_boilerplate = 0
     errors: list[str] = []
+
+    col_info = {str(r["name"]): int(r["notnull"] or 0) for r in store.conn.execute("PRAGMA table_info(fda_prv_residuals)").fetchall()}
+    prv_nullable = col_info.get("est_prv_usd", 0) == 0
 
     try:
         qs = urllib.parse.urlencode({
@@ -694,24 +847,38 @@ def sweep_fda_prv_residuals(store: _fa_store.VaultStore, cache_dir: Path) -> dic
             ciks = src.get("ciks") or [""]
             cik_pad = str(ciks[0] or "").zfill(10)
             entity_name = str((src.get("display_names") or [""])[0] or "")
-            tkr = ""
-            m_tkr = re.search(r"\(([A-Z]{1,5})\)", entity_name)
-            if m_tkr:
-                tkr = m_tkr.group(1)
-            elif cik_pad in by_cik:
-                tkr = by_cik[cik_pad][0]
-            else:
-                norm = re.sub(r"[^a-z0-9]", "", entity_name.lower())[:18]
-                if norm in by_name:
-                    tkr = by_name[norm][0]
+            tkr = _resolve_primary_ticker(entity_name, cik_pad, by_cik, by_name)
             if not tkr or tkr in seen_tkr:
                 continue
             seen_tkr.add(tkr)
-            mcap = _fetch_nasdaq_market_cap(tkr, mcap_cache)
-            if mcap <= 0 or mcap > 6_500_000_000.0:
+
+            filing_url, text = _extract_sec_text_from_hit(h, max_chars=240_000)
+            parsed_prv = parse_fda_prv_filing_text(text)
+            if not parsed_prv["is_active_catalyst"]:
+                rejected_boilerplate += 1
                 continue
-            ratio = round(est_prv / mcap, 3)
-            ev_obj = {"adsh": src.get("adsh"), "file_date": src.get("file_date"), "form": src.get("form"), "cik": cik_pad}
+
+            mcap_raw = _fetch_nasdaq_market_cap(tkr, mcap_cache)
+            if mcap_raw > 6_500_000_000.0:
+                continue
+            mcap_val: float | None = mcap_raw if mcap_raw > 0 else None
+            est_prv: float | None = parsed_prv["disclosed_prv_usd"]
+            ratio: float | None = (
+                round(est_prv / mcap_val, 3)
+                if (est_prv is not None and mcap_val is not None and mcap_val > 0)
+                else None
+            )
+            if not prv_nullable and (mcap_val is None or est_prv is None or ratio is None):
+                continue
+
+            ev_obj = {
+                "adsh": src.get("adsh"),
+                "file_date": src.get("file_date"),
+                "form": src.get("form"),
+                "cik": cik_pad,
+                "filing_url": filing_url,
+                "snippet": parsed_prv["snippet"],
+            }
             store.conn.execute(
                 """
                 INSERT INTO fda_prv_residuals(
@@ -719,27 +886,52 @@ def sweep_fda_prv_residuals(store: _fa_store.VaultStore, cache_dir: Path) -> dic
                     prv_to_mcap_ratio, redteam_status, evidence_json, updated_at
                 ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(ticker) DO UPDATE SET
-                  market_cap_usd=excluded.market_cap_usd, prv_to_mcap_ratio=excluded.prv_to_mcap_ratio,
-                  evidence_json=excluded.evidence_json, updated_at=excluded.updated_at
+                  drug_name=excluded.drug_name,
+                  pdufa_date=excluded.pdufa_date,
+                  market_cap_usd=excluded.market_cap_usd,
+                  est_prv_usd=excluded.est_prv_usd,
+                  prv_to_mcap_ratio=excluded.prv_to_mcap_ratio,
+                  evidence_json=excluded.evidence_json,
+                  updated_at=excluded.updated_at
                 """,
-                (tkr, entity_name[:120], "SEC_PRV_FILER", str(src.get("file_date") or ""), mcap, est_prv, ratio, "PENDING", json.dumps(ev_obj), now),
+                (
+                    tkr,
+                    entity_name[:120],
+                    parsed_prv["drug_name"],
+                    parsed_prv["pdufa_date"],
+                    mcap_val,
+                    est_prv,
+                    ratio,
+                    "PENDING",
+                    json.dumps(ev_obj, ensure_ascii=False),
+                    now,
+                ),
             )
             saved += 1
     except Exception as exc:
         errors.append(f"fda_prv:{exc}")
     store.conn.commit()
-    return {"saved": saved, "errors": errors}
+    return {"saved": saved, "rejected_boilerplate": rejected_boilerplate, "errors": errors}
 
 
 def parse_japanese_yen_low(text: str) -> float:
-    """Parse Japanese monetary expressions like '1億5,000万円', '1,000万円〜2,500万円', '300円' into JPY."""
-    s = str(text or "").replace(",", "").replace(" ", "").strip()
-    if not s or "赤字" in s or "非公開" in s:
+    """Parse Japanese monetary expressions like '1億5,000万円', '100〜500万円', '¥630,000' into JPY."""
+    s = str(text or "").replace(",", "").replace(" ", "").replace("\u3000", "").strip()
+    if not s or "赤字" in s or "非公開" in s or "応相談" in s or "不明" in s:
         return -1.0
-    if "無料" in s or s.startswith("0円"):
+    if "無料" in s or s == "0円" or s == "¥0":
         return 0.0
-    # Split ranges cleanly on 〜 / - / ～ and evaluate the lower-bound first expression
-    part = re.split(r"[〜～~]", s)[0]
+
+    # Split ranges on 〜 / ～ / ~ and inherit right-hand 万/億 unit if left side is a bare number (e.g. '100〜500万円')
+    parts = re.split(r"[〜～~]", s)
+    part = parts[0].strip()
+    if len(parts) >= 2 and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", part):
+        rhs = parts[1]
+        if "億" in rhs and "万" not in rhs:
+            part = part + "億"
+        elif "万" in rhs:
+            part = part + "万"
+
     total = 0.0
     m_oku = re.search(r"([0-9]+(?:\.[0-9]+)?)億", part)
     if m_oku:
@@ -752,12 +944,16 @@ def parse_japanese_yen_low(text: str) -> float:
     m_yen = re.search(r"([0-9]+(?:\.[0-9]+)?)円", part)
     if m_yen:
         return float(m_yen.group(1))
+    m_sym = re.search(r"[¥￥]([0-9]+(?:\.[0-9]+)?)", part)
+    if m_sym:
+        return float(m_sym.group(1))
     return -1.0
 
 
-def parse_tranbi_html(html_text: str) -> list[dict[str, Any]]:
-    """Parse TRANBI /buy/list/ cards purely from semantic HTML."""
+def parse_tranbi_html(html_text: str, *, jpy_per_usd: float = 150.0) -> list[dict[str, Any]]:
+    """Parse TRANBI /buy/list/ cards purely from semantic HTML with symbolic/shell guards."""
     deals: list[dict[str, Any]] = []
+    fx = float(jpy_per_usd) if (jpy_per_usd and float(jpy_per_usd) > 0) else 150.0
     for m in re.finditer(r'<a\s+href="(/buy/detail/\?id=(\d+))"[^>]*>(.*?)</a>', html_text, re.S):
         rel_url, did, inner = m.group(1), m.group(2), m.group(3)
         tm = re.search(r'buyListCard__titleText"[^>]*>(.*?)</div>', inner, re.S)
@@ -770,19 +966,31 @@ def parse_tranbi_html(html_text: str) -> list[dict[str, Any]]:
             v = html.unescape(_TAG_RE.sub(" ", item_m.group(2))).strip()
             v = re.sub(r"\s+", " ", v)
             kv[k] = v
-        # Fallback for ask price / industry divs outside dt/dd
         ask_text = kv.get("売却希望価格") or ""
         if not ask_text:
-            am = re.search(r"売却希望価格.*?([0-9,]+(?:億|万)?円|無料)", inner, re.S)
+            am = re.search(r"売却希望価格.*?([0-9,〜～]+(?:億|万)?円|無料)", inner, re.S)
             ask_text = am.group(1) if am else ""
         ask_jpy = parse_japanese_yen_low(ask_text)
         rev_raw = parse_japanese_yen_low(kv.get("売上高") or "")
         prof_raw = parse_japanese_yen_low(kv.get("営業利益") or "")
         if ask_jpy < 0:
             continue
-        rev_jpy: float | None = rev_raw if rev_raw >= 0 else None
-        prof_jpy: float | None = prof_raw if prof_raw > 0 else None
-        mult: float | None = round(ask_jpy / prof_jpy, 2) if (prof_jpy is not None and prof_jpy > 0 and ask_jpy >= 0) else None
+
+        # Reject bogus ¥1 revenue placeholders while keeping genuine 0 (unopened shell) distinct
+        rev_jpy: float | None = rev_raw if (rev_raw == 0.0 or rev_raw >= 10_000.0) else None
+        prof_jpy: float | None = prof_raw if prof_raw >= 10_000.0 else None
+
+        is_symbolic_or_shell = (ask_jpy < 10_000.0) or (rev_jpy is not None and rev_jpy == 0.0) or ("未開業" in title)
+        if is_symbolic_or_shell:
+            mult: float | None = None
+            profit_status = "symbolic_or_unopened_shell"
+        elif prof_jpy is not None and prof_jpy > 0:
+            mult = round(ask_jpy / prof_jpy, 2)
+            profit_status = "disclosed"
+        else:
+            mult = None
+            profit_status = "undisclosed"
+
         cat = kv.get("業種") or ""
         if not cat:
             cm = re.search(r"業種.*?<dd[^>]*>(.*?)</dd>", inner, re.S)
@@ -794,10 +1002,11 @@ def parse_tranbi_html(html_text: str) -> list[dict[str, Any]]:
             "category": re.sub(r"\s+", " ", cat)[:80] or "SME",
             "region": (kv.get("所在地") or "Japan")[:40],
             "ask_price_jpy": ask_jpy,
-            "ask_price_usd": round(ask_jpy / 150.0, 2),
+            "ask_price_usd": round(ask_jpy / fx, 2),
             "revenue_jpy_low": rev_jpy,
             "profit_jpy_low": prof_jpy,
             "profit_multiple": mult,
+            "profit_status": profit_status,
             "employees_text": (kv.get("従業員数") or "")[:40],
             "reason_ja": "TRANBI公開" if "早期売却希望" not in inner else "早期売却希望",
             "url": f"https://www.tranbi.com{rel_url}",
@@ -805,9 +1014,10 @@ def parse_tranbi_html(html_text: str) -> list[dict[str, Any]]:
     return deals
 
 
-def parse_batonz_html(html_text: str) -> list[dict[str, Any]]:
-    """Parse BATONZ SSR /sell_cases/<id> blocks cleanly."""
+def parse_batonz_html(html_text: str, *, jpy_per_usd: float = 150.0) -> list[dict[str, Any]]:
+    """Parse BATONZ SSR /sell_cases/<id> blocks cleanly, honestly flagging auth_walled_profit."""
     deals: list[dict[str, Any]] = []
+    fx = float(jpy_per_usd) if (jpy_per_usd and float(jpy_per_usd) > 0) else 150.0
     for m in re.finditer(r'<a\s+href="(/sell_cases/(\d+))"[^>]*>(.*?)</a>', html_text, re.S):
         rel_url, cid, inner = m.group(1), m.group(2), m.group(3)
         flat = re.sub(r"\s+", " ", html.unescape(_TAG_RE.sub(" | ", inner)))
@@ -817,14 +1027,27 @@ def parse_batonz_html(html_text: str) -> list[dict[str, Any]]:
         if ask_jpy < 0:
             continue
         rev_m = re.search(r"売上高\s*\|\s*([0-9,億万円〜～.]+)", flat)
-        prof_m = re.search(r"営業利益\s*\|\s*([0-9,億万円〜～.]+|赤字)", flat)
+        prof_m = re.search(r"営業利益\s*\|\s*([^|]+)", flat)
         reg_m = re.search(r"地域\s*\|\s*([^|]+)", flat)
         cat_m = re.search(r"業種\s*\|\s*([^|]+)", flat)
         rev_raw = parse_japanese_yen_low(rev_m.group(1) if rev_m else "")
-        prof_raw = parse_japanese_yen_low(prof_m.group(1) if prof_m else "")
-        rev_jpy: float | None = rev_raw if rev_raw >= 0 else None
-        prof_jpy: float | None = prof_raw if prof_raw > 0 else None
-        mult: float | None = round(ask_jpy / prof_jpy, 2) if (prof_jpy is not None and prof_jpy > 0 and ask_jpy >= 0) else None
+        prof_chunk = prof_m.group(1).strip() if prof_m else ""
+        prof_raw = parse_japanese_yen_low(prof_chunk)
+        rev_jpy: float | None = rev_raw if (rev_raw == 0.0 or rev_raw >= 10_000.0) else None
+        prof_jpy: float | None = prof_raw if prof_raw >= 10_000.0 else None
+
+        is_symbolic_or_shell = (ask_jpy < 10_000.0) or (rev_jpy is not None and rev_jpy == 0.0)
+        if is_symbolic_or_shell:
+            mult: float | None = None
+            profit_status = "symbolic_or_unopened_shell"
+        elif prof_jpy is not None and prof_jpy > 0:
+            mult = round(ask_jpy / prof_jpy, 2)
+            profit_status = "disclosed"
+        else:
+            mult = None
+            # BATONZ public search cards gate operating profit behind member login
+            profit_status = "auth_walled_profit"
+
         parts = [p.strip() for p in flat.split("|") if p.strip() and not p.strip().startswith(("NEW", "公開", "更新", "譲渡希望", "売上", "地域", "業種", "お気に入り", "専門家"))]
         title = " / ".join(parts[:2])[:140] or f"BATONZ Case {cid}"
         deals.append({
@@ -834,10 +1057,11 @@ def parse_batonz_html(html_text: str) -> list[dict[str, Any]]:
             "category": (cat_m.group(1).strip() if cat_m else "M&A")[:80],
             "region": (reg_m.group(1).strip() if reg_m else "Japan")[:40],
             "ask_price_jpy": ask_jpy,
-            "ask_price_usd": round(ask_jpy / 150.0, 2),
+            "ask_price_usd": round(ask_jpy / fx, 2),
             "revenue_jpy_low": rev_jpy,
             "profit_jpy_low": prof_jpy,
             "profit_multiple": mult,
+            "profit_status": profit_status,
             "employees_text": "",
             "reason_ja": "会社譲渡" if "会社譲渡" in flat else "事業譲渡",
             "url": f"https://batonz.jp{rel_url}",
@@ -845,10 +1069,227 @@ def parse_batonz_html(html_text: str) -> list[dict[str, Any]]:
     return deals
 
 
-def sweep_japan_ma_darkpool(store: _fa_store.VaultStore) -> dict[str, Any]:
-    """Dark-Matter 5: Cross-Language Japanese Profitable SME M&A Listings (TRANBI + BATONZ)."""
-    now = _fa_security.utc_now_iso()
+def _classify_rakkoma_category(title_ja: str, flat: str) -> str:
+    hay = f"{title_ja} {flat}".lower()
+    if "youtube" in hay or "チャンネル" in hay:
+        return "YouTube/動画メディア"
+    if "saas" in hay or "webアプリ" in hay or "アプリ" in hay or "ツール" in hay:
+        return "Webアプリ/SaaS"
+    if "ec" in hay or "shopify" in hay or "amazon" in hay or "物販" in hay or "ショップ" in hay:
+        return "EC/D2C"
+    if "アフィリエイト" in hay or "seo" in hay or "メディア" in hay or "ブログ" in hay:
+        return "Webメディア/SEO"
+    if "sns" in hay or "instagram" in hay or "tiktok" in hay or "xアカウント" in hay:
+        return "SNSアカウント"
+    return "オンライン事業"
+
+
+def parse_rakkoma_html(html_text: str, *, jpy_per_usd: float = 150.0) -> list[dict[str, Any]]:
+    """Parse Rakkoma (https://rakkoma.com/project/list) public online-business M&A cards without login.
+
+    Extracts exact asking price, monthly revenue/profit (annualized x12), and exact annual profit multiples.
+    """
+    deals: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    fx = float(jpy_per_usd) if (jpy_per_usd and float(jpy_per_usd) > 0) else 150.0
+
+    for m in re.finditer(r'<li\s+class="project_list[^"]*"[^>]*>(.*?)</li>', str(html_text or ""), re.S):
+        block = m.group(1)
+        id_m = re.search(r'/project/detail/(\d+)', block)
+        if not id_m:
+            continue
+        pid = id_m.group(1)
+        deal_id = f"rakkoma_{pid}"
+        if deal_id in seen_ids:
+            continue
+        seen_ids.add(deal_id)
+
+        flat = re.sub(r"\s+", " ", html.unescape(_TAG_RE.sub(" | ", block)))
+        flat = re.sub(r"(?:\s*\|\s*)+", " | ", flat).strip()
+
+        # Asking price: either ':sitesell-value="630000"' or visible '¥ | 630,000' before '売上/月'
+        ask_jpy = -1.0
+        val_attr = re.search(r':sitesell-value=["\'](\d+)["\']', block)
+        if val_attr:
+            ask_jpy = float(val_attr.group(1))
+        if ask_jpy < 0:
+            pre_rev = flat.split("売上/月", 1)[0]
+            ask_m = re.search(r"[¥￥]\s*\|\s*([0-9,]+)|([0-9,]+(?:億|万)?円)", pre_rev)
+            if ask_m:
+                raw_ask = ask_m.group(1) or ask_m.group(2) or ""
+                ask_jpy = float(raw_ask.replace(",", "")) if raw_ask.replace(",", "").isdigit() else parse_japanese_yen_low(raw_ask)
+        if ask_jpy < 0:
+            continue
+
+        # Monthly revenue & monthly profit (e.g. '売上/月 | ¥ | 40,586' and '利益/月 | ¥ | 33,086')
+        rev_mo_m = re.search(r"売上/月\s*\|\s*(?:[¥￥]\s*\|\s*)?([0-9,]+|不明|非公開)", flat)
+        prof_mo_m = re.search(r"利益/月\s*\|\s*(?:[¥￥]\s*\|\s*)?([0-9,]+|不明|非公開|赤字)", flat)
+
+        rev_mo: float | None = None
+        if rev_mo_m and rev_mo_m.group(1).replace(",", "").isdigit():
+            v = float(rev_mo_m.group(1).replace(",", ""))
+            if v >= 0:
+                rev_mo = v
+
+        prof_mo: float | None = None
+        if prof_mo_m and prof_mo_m.group(1).replace(",", "").isdigit():
+            v = float(prof_mo_m.group(1).replace(",", ""))
+            if v > 0:
+                prof_mo = v
+
+        rev_annual: float | None = round(rev_mo * 12.0, 2) if rev_mo is not None else None
+        prof_annual: float | None = round(prof_mo * 12.0, 2) if prof_mo is not None else None
+
+        is_symbolic = ask_jpy < 10_000.0
+        if is_symbolic:
+            mult: float | None = None
+            profit_status = "symbolic_or_unopened_shell"
+        elif prof_annual is not None and prof_annual > 0:
+            mult = round(ask_jpy / prof_annual, 2)
+            profit_status = "disclosed"
+        else:
+            mult = None
+            profit_status = "undisclosed"
+
+        # Extract title segment (typically appears right before '¥ | <ask_price>')
+        pre_price = re.split(r"\|\s*[¥￥]\s*\|\s*[0-9,]+", flat, maxsplit=1)[0]
+        segs = [
+            seg.strip()
+            for seg in pre_price.split("|")
+            if seg.strip()
+            and not re.fullmatch(r"(?:新着|広告|PR|※AI生成画像|-|\d+|\d{4}/\d{2}/\d{2}|（交渉中\s*:[^）]*）)", seg.strip())
+        ]
+        title = segs[-1][:140] if segs else f"Rakkoma Project {pid}"
+        cat = _classify_rakkoma_category(title, flat)
+        deals.append({
+            "deal_id": deal_id,
+            "source": "rakkoma",
+            "title_ja": title,
+            "category": cat[:80],
+            "region": "Japan/Online",
+            "ask_price_jpy": ask_jpy,
+            "ask_price_usd": round(ask_jpy / fx, 2),
+            "revenue_jpy_low": rev_annual,
+            "profit_jpy_low": prof_annual,
+            "profit_multiple": mult,
+            "profit_status": profit_status,
+            "monthly_revenue_jpy": rev_mo,
+            "monthly_profit_jpy": prof_mo,
+            "employees_text": "オンライン小規模/個人",
+            "reason_ja": "ラッコM&A公開(月次利益×12換算)",
+            "url": f"https://rakkoma.com/project/detail/{pid}",
+        })
+    return deals
+
+
+def _upsert_japan_ma_deals(store: _fa_store.VaultStore, deals: list[dict[str, Any]], *, now: str) -> int:
+    if getattr(store, "read_only", False) or not deals:
+        return 0
+    cols = {str(r[1]) for r in store.conn.execute("PRAGMA table_info(japan_ma_deals)").fetchall()}
+    has_pstatus = "profit_status" in cols
     saved = 0
+    seen: set[str] = set()
+    for d in deals:
+        if d["deal_id"] in seen:
+            continue
+        seen.add(d["deal_id"])
+        pstatus = str(d.get("profit_status") or ("disclosed" if d.get("profit_jpy_low") else "undisclosed"))
+        if has_pstatus:
+            store.conn.execute(
+                """
+                INSERT INTO japan_ma_deals(
+                    deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd,
+                    revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at, profit_status
+                ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(deal_id) DO UPDATE SET
+                  title_ja=excluded.title_ja, category=excluded.category,
+                  ask_price_jpy=excluded.ask_price_jpy, ask_price_usd=excluded.ask_price_usd,
+                  revenue_jpy_low=excluded.revenue_jpy_low,
+                  profit_jpy_low=excluded.profit_jpy_low,
+                  profit_multiple=excluded.profit_multiple,
+                  profit_status=excluded.profit_status,
+                  updated_at=excluded.updated_at
+                """,
+                (
+                    d["deal_id"], d["source"], d["title_ja"], d["category"], d["region"],
+                    d["ask_price_jpy"], d["ask_price_usd"], d["revenue_jpy_low"], d["profit_jpy_low"],
+                    d["profit_multiple"], d["employees_text"], d["reason_ja"], d["url"], now, pstatus,
+                ),
+            )
+        else:
+            store.conn.execute(
+                """
+                INSERT INTO japan_ma_deals(
+                    deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd,
+                    revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at
+                ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(deal_id) DO UPDATE SET
+                  ask_price_jpy=excluded.ask_price_jpy, ask_price_usd=excluded.ask_price_usd,
+                  revenue_jpy_low=excluded.revenue_jpy_low,
+                  profit_jpy_low=excluded.profit_jpy_low,
+                  profit_multiple=excluded.profit_multiple,
+                  updated_at=excluded.updated_at
+                """,
+                (
+                    d["deal_id"], d["source"], d["title_ja"], d["category"], d["region"],
+                    d["ask_price_jpy"], d["ask_price_usd"], d["revenue_jpy_low"], d["profit_jpy_low"],
+                    d["profit_multiple"], d["employees_text"], d["reason_ja"], d["url"], now,
+                ),
+            )
+        saved += 1
+    store.conn.commit()
+    return saved
+
+
+def sweep_rakkoma_deals(
+    store: _fa_store.VaultStore,
+    *,
+    pages: tuple[int, ...] = (1, 2, 3),
+    max_multiple: float | None = None,
+    http_get_fn: Callable[[str], str] | None = None,
+) -> dict[str, Any]:
+    """Scrape public Rakkoma (https://rakkoma.com/project/list) online-business M&A listings with public monthly profit."""
+    now = _fa_security.utc_now_iso()
+    hdrs = {"User-Agent": _BROWSER_UA, "Accept-Language": "ja,en-US;q=0.9"}
+    getter = http_get_fn or (lambda u: _http_get_bytes(u, headers=hdrs, timeout=15.0).decode("utf-8", errors="ignore"))
+
+    all_deals: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for page in pages:
+        u = "https://rakkoma.com/project/list" if int(page) <= 1 else f"https://rakkoma.com/project/list?page={int(page)}"
+        try:
+            body = getter(u)
+            parsed = parse_rakkoma_html(body)
+            all_deals.extend(parsed)
+        except Exception as exc:
+            errors.append(f"rakkoma_p{page}:{exc}")
+
+    if max_multiple is not None and max_multiple > 0:
+        filtered = [
+            d for d in all_deals
+            if d.get("profit_multiple") is not None and float(d["profit_multiple"]) <= float(max_multiple)
+        ]
+    else:
+        filtered = all_deals
+
+    saved = _upsert_japan_ma_deals(store, filtered, now=now)
+    le_3x = [
+        d for d in filtered
+        if d.get("profit_multiple") is not None and float(d["profit_multiple"]) <= 3.0
+    ]
+    return {
+        "ok": True,
+        "parsed": len(all_deals),
+        "saved": saved,
+        "disclosed_count": sum(1 for d in filtered if d.get("profit_status") == "disclosed"),
+        "le_3x_count": len(le_3x),
+        "errors": errors,
+    }
+
+
+def sweep_japan_ma_darkpool(store: _fa_store.VaultStore) -> dict[str, Any]:
+    """Dark-Matter 5: Cross-Language Japanese Profitable SME M&A Listings (TRANBI + BATONZ + Rakkoma)."""
+    now = _fa_security.utc_now_iso()
     errors: list[str] = []
     hdrs = {"User-Agent": _BROWSER_UA, "Accept-Language": "ja,en-US;q=0.9"}
 
@@ -870,33 +1311,24 @@ def sweep_japan_ma_darkpool(store: _fa_store.VaultStore) -> dict[str, Any]:
         except Exception as exc:
             errors.append(f"batonz_p{page}:{exc}")
 
-    seen: set[str] = set()
-    for d in all_deals:
-        if d["deal_id"] in seen:
-            continue
-        seen.add(d["deal_id"])
-        store.conn.execute(
-            """
-            INSERT INTO japan_ma_deals(
-                deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd,
-                revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at
-            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(deal_id) DO UPDATE SET
-              ask_price_jpy=excluded.ask_price_jpy, ask_price_usd=excluded.ask_price_usd,
-              revenue_jpy_low=COALESCE(excluded.revenue_jpy_low, japan_ma_deals.revenue_jpy_low),
-              profit_jpy_low=COALESCE(excluded.profit_jpy_low, japan_ma_deals.profit_jpy_low),
-              profit_multiple=COALESCE(excluded.profit_multiple, japan_ma_deals.profit_multiple),
-              updated_at=excluded.updated_at
-            """,
-            (
-                d["deal_id"], d["source"], d["title_ja"], d["category"], d["region"],
-                d["ask_price_jpy"], d["ask_price_usd"], d["revenue_jpy_low"], d["profit_jpy_low"],
-                d["profit_multiple"], d["employees_text"], d["reason_ja"], d["url"], now,
-            ),
-        )
-        saved += 1
-    store.conn.commit()
-    return {"saved": saved, "errors": errors}
+    for page in (1, 2, 3):
+        u = "https://rakkoma.com/project/list" if page == 1 else f"https://rakkoma.com/project/list?page={page}"
+        try:
+            body = _http_get_bytes(u, headers=hdrs, timeout=15.0).decode("utf-8", errors="ignore")
+            all_deals.extend(parse_rakkoma_html(body))
+        except Exception as exc:
+            errors.append(f"rakkoma_p{page}:{exc}")
+
+    saved = _upsert_japan_ma_deals(store, all_deals, now=now)
+    return {
+        "saved": saved,
+        "by_source": {
+            "tranbi": sum(1 for d in all_deals if d["source"] == "tranbi"),
+            "batonz": sum(1 for d in all_deals if d["source"] == "batonz"),
+            "rakkoma": sum(1 for d in all_deals if d["source"] == "rakkoma"),
+        },
+        "errors": errors,
+    }
 
 
 def sweep_hl_whale_consensus(store: _fa_store.VaultStore) -> dict[str, Any]:

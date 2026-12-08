@@ -66,6 +66,11 @@ def _http_json(url: str, *, data: Any = None, headers: dict[str, str] | None = N
     return json.loads(raw.decode("utf-8", errors="replace"))
 
 
+def _hl_post(payload: dict[str, Any], *, timeout: float = 12.0) -> Any:
+    """POST a JSON payload to the public Hyperliquid Info API."""
+    return _http_json("https://api.hyperliquid.xyz/info", data=payload, timeout=timeout)
+
+
 def _cached_download(url: str, cache_path: Path, *, max_age_sec: int = _CACHE_TTL_7D, timeout: float = 45.0) -> Path:
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     now = time.time()
@@ -143,23 +148,35 @@ def fetch_live_apify_actor_xray(actor_slug: str, *, timeout: float = 15.0) -> di
     pmodel = str(last_pr.get("pricingModel") or "FREE")
     evs = ((last_pr.get("pricingPerEvent") or {}).get("actorChargeEvents") or {})
     ev_parts = []
-    min_unit = 0.002
-    for ek, ev in list(evs.items())[:3]:
+    parsed_event_prices: list[float] = []
+    for ek, ev in list(evs.items())[:5]:
         desc = str(ev.get("eventDescription") or "")
         ev_parts.append(f"{ek}:{desc}")
-        if ev.get("eventPriceUsd"):
+        if ev.get("eventPriceUsd") is not None:
             try:
-                min_unit = max(min_unit, float(ev["eventPriceUsd"]))
+                p_val = float(ev["eventPriceUsd"])
+                if p_val > 0:
+                    parsed_event_prices.append(p_val)
             except (TypeError, ValueError):
                 pass
     pricing_summary = f"{pmodel} " + ("; ".join(ev_parts) if ev_parts else str(last_pr.get("pricePerUnitUsd") or ""))
-    # Conservative monthly floor: assume >= $0.004/run or paid event floor * 80% creator cut when PAY_PER_EVENT
+    # Strictly derive monthly floor from actual parsed API pricing (zero hardcoded $0.004 or $10 fallbacks)
     est_floor = 0.0
+    parsed_unit_usd: float | None = None
     if pmodel == "PAY_PER_EVENT":
-        est_floor = round(runs30 * 0.004 * 0.8, 2)
+        if parsed_event_prices:
+            parsed_unit_usd = min(parsed_event_prices)
+            est_floor = round(runs30 * parsed_unit_usd * 0.8, 2)
     elif pmodel in ("PRICE_PER_DATASET_ITEM", "FLAT_PRICE_PER_MONTH"):
-        unit = float(last_pr.get("pricePerUnitUsd") or 10.0)
-        est_floor = round(u30 * unit * 0.8, 2)
+        raw_unit = last_pr.get("pricePerUnitUsd")
+        if raw_unit is not None:
+            try:
+                unit = float(raw_unit)
+                if unit > 0:
+                    parsed_unit_usd = unit
+                    est_floor = round(u30 * unit * 0.8, 2)
+            except (TypeError, ValueError):
+                pass
     return {
         "actor_slug": canonical,
         "username": str(det.get("username") or user),
@@ -169,6 +186,7 @@ def fetch_live_apify_actor_xray(actor_slug: str, *, timeout: float = 15.0) -> di
         "total_runs": total_runs,
         "pricing_model": pmodel,
         "pricing_summary": pricing_summary[:220],
+        "pricing_unit_usd": parsed_unit_usd,
         "est_monthly_floor_usd": est_floor,
         "probed_at_utc": _fa_security.utc_now_iso(),
     }
@@ -208,7 +226,7 @@ def sweep_hyperliquid(store: _fa_store.VaultStore) -> dict[str, Any]:
                 "pnl_all_time": atpnl,
                 "vol_30d": mvlm,
             }
-            if mpnl >= 1_000_000 and mroi >= 0.40:
+            if av >= 50_000 and mpnl >= 1_000_000 and mroi >= 0.40:
                 mega.append((mpnl, item))
             if 50_000 <= av <= 3_000_000 and mpnl >= 400_000 and mroi >= 1.50:
                 small.append((mroi, item))
