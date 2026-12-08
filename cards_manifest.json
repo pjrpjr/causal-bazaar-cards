@@ -1,14 +1,14 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 97,
+  "cards_total": 99,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 59,
+    "L1_meta_routed": 61,
     "L2_sovereign_organism": 32
   },
   "counts_by_tier": {
-    "curated": 91,
+    "curated": 93,
     "lab": 6
   },
   "counts_by_mother": {
@@ -17,12 +17,12 @@
     "ambition-wilder": 10,
     "bazaar-meta": 28,
     "infra-ainaive": 4,
-    "singularity-cmd": 17
+    "singularity-cmd": 19
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 95
+    "stateless_inline": 97
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -35,6 +35,8 @@
     "h_atom6_graph_ot_v1": "atom6_graph_ot_core",
     "h_atom7_causal_bandit_v1": "atom7_causal_bandit_core",
     "h_atom8_streaming_spectral_v1": "atom8_streaming_spectral_core",
+    "h_bank_hosted_ffmpeg_pipeline_compiler_v1": "bank_hosted_ffmpeg_pipeline_compiler_v1",
+    "h_bank_hosted_grid_signal_oracle_v1": "bank_hosted_grid_signal_oracle_v1",
     "h_bazaar_antientropy_amp_v1": "bazaar_antientropy_tool_amplifier_v1",
     "h_bazaar_intel_l1_v1": "bazaar_intel_ad_social_waterfall_live",
     "h_bazaar_intel_poacher_v1": "bazaar_intel_competitor_poacher_live",
@@ -123,7 +125,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "41e06e4df1380a7ad286343a791354a08c403093ce65181b0bad253989926a08",
+  "manifest_sha256": "775a50c1da986cdfaa00f92d54a32854cf8f8f04e3905be39614e0e95b1c188e",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -3635,6 +3637,101 @@
       "handler_sha256": "05f2826098356203bec0724a2231e4760947052fcf2589d191a32204e18e49c8"
     },
     {
+      "card_id": "bank_hosted_ffmpeg_pipeline_compiler_v1",
+      "mother": "singularity-cmd",
+      "hand_id": "h_bank_hosted_ffmpeg_pipeline_compiler_v1",
+      "title": "Deterministic FFmpeg Filtergraph, Reframe, HLS & Loudnorm Compiler (Bank Escrow 70/30)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/bank_hosted_ffmpeg_pipeline_compiler_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 15,
+      "max_memory_mb": 64,
+      "price_micros": 50000,
+      "archive_cache_ttl_sec": 600,
+      "external_egress": false,
+      "used_cards": [],
+      "owner_session_id": "2b6e2083-618a-4f15-aa23-f0c526d5fcc6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "upstream_attribution",
+        "geometry",
+        "filtergraph",
+        "argv",
+        "shell_command",
+        "ffprobe_command",
+        "estimated_output",
+        "bank_escrow_split",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Compiles shell-safe FFmpeg filtergraphs, exact-Fraction aspect-ratio reframing (9:16/1:1/4:5/16:9), EBU R128 loudnorm, burn-in subtitles, and 3-rung adaptive HLS ladders attributing kajisho5/ffmpeg-skill (MIT) with 70% creator escrow routing.",
+      "inputs_example": {
+        "workflow": "tiktok_9x16",
+        "input_file": "podcast_1080p.mp4",
+        "source_width": 1920,
+        "source_height": 1080,
+        "duration_sec": 45,
+        "start_sec": 5,
+        "end_sec": 35,
+        "loudnorm_lufs": -14.0,
+        "subtitle_file": "captions.srt"
+      },
+      "card_yaml_sha256": "463f61b3e3fefe1008d2b1af08f9e923571d0d9fb95fccee6b8ee49523db3f90",
+      "handler_sha256": "36c827112fb45c5e103d26ed447a598f8aeee493bd4886aa57076a82bca7ca42"
+    },
+    {
+      "card_id": "bank_hosted_grid_signal_oracle_v1",
+      "mother": "singularity-cmd",
+      "hand_id": "h_bank_hosted_grid_signal_oracle_v1",
+      "title": "Live Binance/Hyperliquid Grid Strategy, RSI/EMA Signal & Backtest Oracle (Bank Escrow 70/30)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/bank_hosted_grid_signal_oracle_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 96,
+      "price_micros": 100000,
+      "archive_cache_ttl_sec": 120,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "2b6e2083-618a-4f15-aa23-f0c526d5fcc6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "upstream_attribution",
+        "market_snapshot",
+        "indicators",
+        "grid_strategy",
+        "historical_grid_backtest",
+        "bank_escrow_split",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Fetches live Hyperliquid/Binance.US/Coinbase OHLCV candles, computes Wilder RSI-14, EMA-9/21/50, Bollinger(20,2), ATR-14, exact-Fraction grid ladder, and candle-walk grid backtest attributing chrisleekr/binance-trading-bot (Apache-2.0) with 70% creator escrow allocation.",
+      "inputs_example": {
+        "symbol": "BTCUSDT",
+        "interval": "1h",
+        "limit": 48,
+        "grid_levels": 8,
+        "grid_mode": "geometric",
+        "capital_usd": "1000"
+      },
+      "card_yaml_sha256": "992147c5ff19164a4f70a6909ae34211b2ff71afa8e0052f66bdcecbdeedea8c",
+      "handler_sha256": "66862387303f1c12ad5e636eff3ca102bde0459855b86fd57de51e2e0219011f"
+    },
+    {
       "card_id": "bazaar_intel_ad_social_waterfall_live",
       "mother": "singularity-cmd",
       "hand_id": "h_bazaar_intel_l1_v1",
@@ -3762,8 +3859,8 @@
       "card_id": "dark_matter_residual_and_redteam_radar_live",
       "mother": "singularity-cmd",
       "hand_id": "h_dark_matter_redteam_radar_v1",
-      "title": "SEC IEEPA/Item4.02, Cross-Lang Japan M&A <=4x, Aggregated PBM & Red-Team Verifier",
-      "version": "3.0.0",
+      "title": "SEC IEEPA/Item4.02, Japan M&A <=4x, Aggregated PBM, OEM Graph, Polymarket, Verified Hikes & Red-Team Verifier",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3788,12 +3885,12 @@
         "billing",
         "witness"
       ],
-      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (zero-dirty ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | gravity_anomalies | supply_chain_oem | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
+      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (zero-dirty ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | gravity_anomalies | supply_chain_oem | polymarket_anomalies | verified_price_hikes | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
       "inputs_example": {
         "mode": "ieepa_clawback",
         "limit": 5
       },
-      "card_yaml_sha256": "12e243f42f6d59f4ab01931415c4c437e2bf49f142f6f33951d4ab3bff6d640a",
+      "card_yaml_sha256": "6bc87f89815095805c350c2c90919d8c6b29458253e3f7321476d49c0de6e6af",
       "handler_sha256": "95311c21e6b511aea909dddb32be5cb9f11551d7452a8a347f8b15bdefe81c21"
     },
     {
@@ -3854,7 +3951,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_ghost_tollbooth_xray_v1",
       "title": "Ghost SaaS/Apify/On-Chain Net Revenue X-Ray & Smart-Money Gaze Heatmap",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3884,7 +3981,7 @@
         "mode": "apify_ghost_xray",
         "limit": 5
       },
-      "card_yaml_sha256": "f23bff92279df6a9fdef130036e5dc2d52bbbe44aaafe51ca1632ca557d382b1",
+      "card_yaml_sha256": "296e92757a15ef5694036a9f8d39b5f8d66c52d71876d67243c620877f8cac1b",
       "handler_sha256": "c30b3315a5e344b8c8b21c1b2c46e79c9835f651a6bb37ed25ab0d51c655b6db"
     },
     {
@@ -3892,7 +3989,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_hl_apex_wallet_dna_v1",
       "title": "Hyperliquid Anonymous Whale DNA, Small-Cap Gods & Quant Vault X-Ray",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3923,15 +4020,15 @@
         "tier": "small_cap",
         "limit": 5
       },
-      "card_yaml_sha256": "43348b177634c5deab84fff1332badd1f716d0903e101e52f4e8bb01c514ad73",
+      "card_yaml_sha256": "4e8da92c01559a89d1fc5e7b5e0b5cd8c9cd333b22a2d9e491175c571312c300",
       "handler_sha256": "437c7a582b726a64d12e7f3f7a4db54bf5f78ee87bb5f1e67545ab4077871eaf"
     },
     {
       "card_id": "live_saas_js_api_autopsy_live",
       "mother": "singularity-cmd",
       "hand_id": "h_live_saas_js_api_autopsy_v1",
-      "title": "Live Public JS Bundle, Hidden /api/* Route, Outsourced Stack & Wayback Pricing Autopsy",
-      "version": "3.0.0",
+      "title": "Live Public JS/WASM Bundle, Hidden /api/* Route, Outsourced Stack & Verified Named-Tier Wayback Pricing Autopsy",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3956,12 +4053,12 @@
         "billing",
         "witness"
       ],
-      "outputs_spec": "Verified public JS/API/Stack/Wayback autopsy output: {ok, card_id, hand_id, mode, data (api_routes, routes_classified, feature_flags, public_configs, outsourced_stack, unit_econ_constants, wayback_pricing, clone_blueprint), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
+      "outputs_spec": "Verified public JS/WASM/API/Stack/Wayback autopsy output: {ok, card_id, hand_id, mode, data (api_routes, routes_classified, wasm_exports, feature_flags, public_configs, outsourced_stack, unit_econ_constants, matched_tier_diffs, wayback_pricing, 3-tier clone_blueprint), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
       "inputs_example": {
         "mode": "routes_and_stack",
         "url": "https://gacha.collectorcrypt.com"
       },
-      "card_yaml_sha256": "2b3d1ccfb72774ad209bd02e8470ac84c4edc8a6467c36ce206b3da55463130e",
+      "card_yaml_sha256": "bae06e53d6549d1d24a3277f2d6e3d438b8351daf00565fb37528a01442289d1",
       "handler_sha256": "6323fb3db2a7dac4108f016e9d5d62fdcfb89fc5cb71ca6942d24a52b2880f12"
     },
     {
@@ -4148,7 +4245,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_us_reg_grid_radar_v1",
       "title": "US Regulatory Cliff, Retiring EIA-860 Substations, DOL PBM & IEEPA Radar",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -4180,7 +4277,7 @@
         "min_mw": 100,
         "limit": 10
       },
-      "card_yaml_sha256": "c2d3d49940f2717c0e8db969410c430698be6fb16c7c0632c570ddb407a7604c",
+      "card_yaml_sha256": "06be60afe37e44122ad48cfa0320a02868e8c1d67018fd32124aada105319fd7",
       "handler_sha256": "3afebd387fdf0dc59a35066ed2d112bd94185ff8bf83260a9df1afb3ec6fa5fa"
     },
     {

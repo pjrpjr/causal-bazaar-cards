@@ -1,8 +1,9 @@
-"""Three desensitized Reverse-Trap Spy Telescopes with ArchiveCache 100%/10% and $0 void."""
+"""Five desensitized Reverse-Trap Spy Telescopes with ArchiveCache 100%/10% and $0 void."""
 
 from __future__ import annotations
 
 import json
+import sqlite3
 from pathlib import Path
 from typing import Any, Callable
 
@@ -81,7 +82,7 @@ def _execute_telescope(
     with _fa_store.VaultStore(vault_path, read_only=True) as vstore, _fa_store.TelemetryStore(tel_path) as tstore:
         last_sweep = vstore.get_meta("last_sweep_utc", "")
         cache_key = _fa_security.sha256_obj({
-            "v": "1.0",
+            "v": "3.1",
             "card_id": card_id,
             "mode": mode_clean,
             "params": params,
@@ -421,6 +422,13 @@ def run_ghost_tollbooth_xray(
     )
 
 
+def _table_has_col(vstore: _fa_store.VaultStore, table: str, col: str) -> bool:
+    try:
+        return col in {str(r["name"]) for r in vstore.conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    except sqlite3.OperationalError:
+        return False
+
+
 def run_live_saas_js_api_autopsy(
     inputs: dict[str, Any],
     *,
@@ -429,18 +437,22 @@ def run_live_saas_js_api_autopsy(
     price_micros: int = AUTOPSY_LIST_PRICE_MICROS,
     autopsy_fn: AutopsyProbeFn | None = None,
 ) -> dict[str, Any]:
-    """Telescope 4: Live first-party JS bundle, hidden /api/* routes, stack & Wayback pricing autopsy ($0.10)."""
+    """Telescope 4: Live first-party JS/WASM bundle, hidden /api/* routes, stack & verified Wayback pricing autopsy ($0.10)."""
     req = dict(inputs or {})
     mode = str(req.get("mode") or "routes_and_stack").strip()
     valid = ("full_autopsy", "routes_and_stack", "wayback_price_history", "cached_catalog")
 
     def _compute(vstore: _fa_store.VaultStore, _tstore: _fa_store.TelemetryStore) -> tuple[dict[str, Any], bool, str]:
         limit = _fa_security.clamp_limit(req.get("limit"), default=10, maximum=30)
+        has_wasm_col = _table_has_col(vstore, "autopsy_reports", "wasm_analysis_json")
+        sel_wasm = ", wasm_analysis_json" if has_wasm_col else ""
+
         if mode == "cached_catalog":
             try:
                 rows = vstore.conn.execute(
-                    "SELECT target_host, target_url, js_files_scanned, api_routes_json, outsourced_stack_json, unit_econ_constants_json, wayback_pricing_json, clone_blueprint_json, updated_at "
-                    "FROM autopsy_reports ORDER BY updated_at DESC LIMIT ?",
+                    f"SELECT target_host, target_url, js_files_scanned, api_routes_json, outsourced_stack_json, "
+                    f"unit_econ_constants_json, wayback_pricing_json, clone_blueprint_json, updated_at{sel_wasm} "
+                    f"FROM autopsy_reports ORDER BY updated_at DESC LIMIT ?",
                     (limit,),
                 ).fetchall()
             except Exception:
@@ -452,6 +464,10 @@ def run_live_saas_js_api_autopsy(
                 uconst = json.loads(r["unit_econ_constants_json"] or "{}")
                 wb = json.loads(r["wayback_pricing_json"] or "{}")
                 bp = json.loads(r["clone_blueprint_json"] or "{}")
+                wasm_raw = json.loads(r["wasm_analysis_json"] or "[]") if has_wasm_col else []
+                wasm_exports = _fa_security.extract_wasm_exports(wasm_raw)
+                hike_ok, hike_pct, matched_diffs = _fa_security.extract_verified_matched_tier_diffs(wb)
+                pdiff = wb.get("price_diff") if isinstance(wb.get("price_diff"), dict) else {}
                 items.append({
                     "target_host": r["target_host"],
                     "target_url": r["target_url"],
@@ -460,9 +476,20 @@ def run_live_saas_js_api_autopsy(
                     "sample_routes": routes[:10],
                     "outsourced_stack": stack,
                     "unit_econ_constants": uconst,
+                    "wasm_modules_count": len(wasm_raw) if isinstance(wasm_raw, list) else 0,
+                    "wasm_exports": wasm_exports[:20],
                     "wayback_snapshot_count": int(wb.get("snapshot_count") or 0),
-                    "wayback_price_hike": bool(wb.get("price_hike_detected")),
+                    "wayback_price_hike": hike_ok,
+                    "wayback_price_hike_ge_25pct": hike_ok,
+                    "wayback_price_hike_pct": hike_pct,
+                    "matched_tier_diffs": matched_diffs,
+                    "wayback_chosen_path": wb.get("chosen_path") or pdiff.get("probed_path") or "",
+                    "wayback_oldest_month": pdiff.get("oldest_month"),
+                    "wayback_newest_month": pdiff.get("newest_month"),
+                    "wayback_oldest_archive_url": wb.get("oldest_archive_url") or pdiff.get("oldest_archive_url") or "",
+                    "wayback_newest_archive_url": wb.get("newest_archive_url") or pdiff.get("newest_archive_url") or "",
                     "moat_assessment": bp.get("moat_assessment", ""),
+                    "clone_blueprint": bp,
                     "updated_at": r["updated_at"],
                 })
             if not items:
@@ -481,10 +508,57 @@ def run_live_saas_js_api_autopsy(
             return rep, True, ""
 
         if mode == "wayback_price_history":
-            wb = _fa_autopsy.fetch_wayback_pricing_history(validated_url, timeout=8.0)
-            if not wb.get("ok") and not wb.get("snapshots"):
+            import urllib.parse as _up
+
+            host = (_up.urlparse(validated_url).hostname or "").lower()
+            vault_wasm_exports: list[str] = []
+            vault_blueprint: dict[str, Any] = {}
+            cached_wb: dict[str, Any] = {}
+            if host:
+                try:
+                    arow = vstore.conn.execute(
+                        f"SELECT wayback_pricing_json, clone_blueprint_json{sel_wasm} FROM autopsy_reports WHERE target_host=?",
+                        (host,),
+                    ).fetchone()
+                    if arow:
+                        cached_wb = json.loads(arow["wayback_pricing_json"] or "{}")
+                        vault_blueprint = json.loads(arow["clone_blueprint_json"] or "{}")
+                        if has_wasm_col:
+                            vault_wasm_exports = _fa_security.extract_wasm_exports(json.loads(arow["wasm_analysis_json"] or "[]"))
+                except Exception:
+                    pass
+
+            try:
+                wb = _fa_autopsy.fetch_wayback_pricing_history(validated_url, timeout=12.0)
+            except Exception as exc:
+                wb = {"ok": False, "snapshots": [], "error": str(exc)}
+            if not wb.get("snapshots") and cached_wb.get("snapshots"):
+                wb = {**cached_wb, "ok": True, "source": "vault_autopsy_fallback"}
+            if not wb.get("ok") or not wb.get("snapshots"):
                 return wb, False, str(wb.get("error") or "no_wayback_snapshots")
-            return wb, True, ""
+
+            pdiff = wb.get("price_diff") if isinstance(wb.get("price_diff"), dict) else {}
+            hike_ok, hike_pct, matched_diffs = _fa_security.extract_verified_matched_tier_diffs(wb)
+            top_diff = matched_diffs[0] if matched_diffs else {}
+            enriched_wb = {
+                **wb,
+                "price_hike_detected": hike_ok,
+                "price_hike_ge_25pct": hike_ok,
+                "price_hike_threshold_pct": 25.0,
+                "price_hike_pct": hike_pct,
+                "matched_tier_diffs": matched_diffs,
+                "oldest_month": pdiff.get("oldest_month"),
+                "newest_month": pdiff.get("newest_month"),
+                "oldest_prices_usd": pdiff.get("oldest_prices_usd") or [],
+                "newest_prices_usd": pdiff.get("newest_prices_usd") or [],
+                "oldest_archive_url": wb.get("oldest_archive_url") or pdiff.get("oldest_archive_url") or top_diff.get("oldest_archive_url") or "",
+                "newest_archive_url": wb.get("newest_archive_url") or pdiff.get("newest_archive_url") or top_diff.get("newest_archive_url") or "",
+                "old_snippet": wb.get("old_snippet") or pdiff.get("old_snippet") or top_diff.get("old_snippet") or "",
+                "new_snippet": wb.get("new_snippet") or pdiff.get("new_snippet") or top_diff.get("new_snippet") or "",
+                "wasm_exports": vault_wasm_exports[:30],
+                "clone_blueprint": vault_blueprint,
+            }
+            return enriched_wb, True, ""
 
         rep = _fa_autopsy.run_live_autopsy(
             validated_url,
@@ -493,9 +567,20 @@ def run_live_saas_js_api_autopsy(
             max_js_files=int(req.get("max_js_files") or 80),
             timeout_sec=10.0,
         )
-        if int(rep.get("js_files_scanned") or 0) == 0 and len(rep.get("api_routes") or []) == 0:
+        wasm_raw = rep.get("wasm_analysis") or []
+        wasm_exports = _fa_security.extract_wasm_exports(wasm_raw)
+        if int(rep.get("js_files_scanned") or 0) == 0 and len(rep.get("api_routes") or []) == 0 and not wasm_raw:
             return {}, False, "empty_static_bundle_probe"
-        return rep, True, ""
+        wb_rep = rep.get("wayback_pricing") if isinstance(rep.get("wayback_pricing"), dict) else {}
+        hike_ok, hike_pct, matched_diffs = _fa_security.extract_verified_matched_tier_diffs(wb_rep)
+        rep_out = {
+            **rep,
+            "wasm_exports": wasm_exports,
+            "matched_tier_diffs": matched_diffs,
+            "verified_price_hike_ge_25pct": hike_ok,
+            "verified_price_hike_pct": hike_pct,
+        }
+        return rep_out, True, ""
 
     return _execute_telescope(
         card_id="live_saas_js_api_autopsy_live",
@@ -511,6 +596,106 @@ def run_live_saas_js_api_autopsy(
     )
 
 
+def _enrich_ticker_context_from_vault(
+    vstore: _fa_store.VaultStore,
+    tkr: str,
+    req: dict[str, Any],
+) -> dict[str, Any]:
+    """Hydrate missing SEC/IEEPA/FDA/Item4.02 Vault metadata for ticker redteam verification."""
+    ctx = dict(req)
+    try:
+        ir = vstore.conn.execute(
+            "SELECT * FROM ieepa_residuals WHERE ticker=? ORDER BY has_factory_clause DESC, COALESCE(refund_claimed_usd, 0) DESC LIMIT 1",
+            (tkr,),
+        ).fetchone()
+    except Exception:
+        ir = None
+    if ir:
+        ctx.setdefault("channel", "ieepa_residuals")
+        if ir["entity_name"] and not ctx.get("entity_name"):
+            ctx["entity_name"] = ir["entity_name"]
+        if ir["market_cap_usd"] and not ctx.get("market_cap_usd"):
+            ctx["market_cap_usd"] = float(ir["market_cap_usd"])
+        if ir["refund_claimed_usd"] is not None and ctx.get("refund_claimed_usd") is None:
+            ctx["refund_claimed_usd"] = float(ir["refund_claimed_usd"])
+        if ir["refund_to_mcap_ratio"] is not None and ctx.get("refund_to_mcap_ratio") is None:
+            ctx["refund_to_mcap_ratio"] = float(ir["refund_to_mcap_ratio"])
+        if ir["has_factory_clause"] and not ctx.get("has_factory_clause"):
+            ctx["has_factory_clause"] = int(ir["has_factory_clause"])
+        if ir["ieepa_sentence"] and not ctx.get("ieepa_sentence"):
+            ctx["ieepa_sentence"] = ir["ieepa_sentence"]
+        if ir["filing_url"] and not ctx.get("filing_url"):
+            ctx["filing_url"] = ir["filing_url"]
+
+    try:
+        fr = vstore.conn.execute(
+            "SELECT * FROM fda_prv_residuals WHERE ticker=? LIMIT 1",
+            (tkr,),
+        ).fetchone()
+    except Exception:
+        fr = None
+    if fr:
+        ctx.setdefault("channel", "fda_prv_residuals")
+        if fr["entity_name"] and not ctx.get("entity_name"):
+            ctx["entity_name"] = fr["entity_name"]
+        if fr["market_cap_usd"] and not ctx.get("market_cap_usd"):
+            ctx["market_cap_usd"] = float(fr["market_cap_usd"])
+        if fr["est_prv_usd"] and not ctx.get("est_prv_usd"):
+            ctx["est_prv_usd"] = float(fr["est_prv_usd"])
+
+    try:
+        b402 = vstore.conn.execute(
+            "SELECT * FROM sec_item402_blowups WHERE ticker=? ORDER BY file_date DESC LIMIT 1",
+            (tkr,),
+        ).fetchone()
+    except Exception:
+        b402 = None
+    if b402:
+        ctx.setdefault("channel", "sec_item402_blowups")
+        if b402["entity_name"] and not ctx.get("entity_name"):
+            ctx["entity_name"] = b402["entity_name"]
+        if b402["market_cap_usd"] and not ctx.get("market_cap_usd"):
+            ctx["market_cap_usd"] = float(b402["market_cap_usd"])
+        if b402["item_code"] and not ctx.get("item_code"):
+            ctx["item_code"] = b402["item_code"]
+        if b402["filing_url"] and not ctx.get("filing_url"):
+            ctx["filing_url"] = b402["filing_url"]
+    return ctx
+
+
+def _vault_redteam_kill_fallback(
+    vstore: _fa_store.VaultStore,
+    tkr: str,
+    live_verdict: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Fallback to persisted primary-source SEC redteam_kills if live SEC EFTS is temporarily unreachable."""
+    try:
+        rk = vstore.conn.execute(
+            "SELECT * FROM redteam_kills WHERE target_key=? ORDER BY killed_at DESC LIMIT 1",
+            (tkr,),
+        ).fetchone()
+    except Exception:
+        rk = None
+    if not rk:
+        return None
+    knife = str(rk["killed_by_knife"] or "")
+    if not knife.startswith(("K1_", "K2_", "K4_")):
+        return None
+    return {
+        "status": "EXECUTED_BY_REDTEAM",
+        "target": tkr,
+        "target_type": "ticker",
+        "channel": str(rk["channel"] or "vault_redteam_kills"),
+        "killed_by_knife": knife,
+        "kill_reason": f"{rk['kill_reason']} [vault_sec_fallback]",
+        "primary_source_evidence": str(rk["primary_source_evidence"] or ""),
+        "blood_score": 0,
+        "fallback_source": "vault_redteam_kills",
+        "live_check_status": str(live_verdict.get("status") or ""),
+        "knives": [{"knife": knife, "passed": False, "detail": str(rk["kill_reason"] or "")}],
+    }
+
+
 def run_dark_matter_redteam_radar(
     inputs: dict[str, Any],
     *,
@@ -519,7 +704,7 @@ def run_dark_matter_redteam_radar(
     price_micros: int = DARKMATTER_LIST_PRICE_MICROS,
     redteam_fn: RedteamProbeFn | None = None,
 ) -> dict[str, Any]:
-    """Telescope 5: SEC IEEPA/Item4.02, Japan <=4x M&A, zero-PII PBM benchmarks & Red-Team 5-knife verifier ($0.12)."""
+    """Telescope 5: SEC IEEPA/Item4.02, Japan <=4x M&A, zero-PII PBM benchmarks, OEMs, Gravity, Polymarket, Verified Hikes & Red-Team 5-knife verifier ($0.12)."""
     req = dict(inputs or {})
     mode = str(req.get("mode") or "ieepa_clawback").strip()
     valid = (
@@ -529,6 +714,8 @@ def run_dark_matter_redteam_radar(
         "pbm_industry_benchmarks",
         "gravity_anomalies",
         "supply_chain_oem",
+        "polymarket_anomalies",
+        "verified_price_hikes",
         "redteam_verify",
         "redteam_kill_log",
     )
@@ -569,7 +756,7 @@ def run_dark_matter_redteam_radar(
                     dict(r)
                     for r in vstore.conn.execute(
                         "SELECT adsh, ticker, entity_name, form, file_date, item_code, market_cap_usd, snippet, filing_url, updated_at "
-                        "FROM sec_item402_blowups ORDER BY file_date DESC, market_cap_usd DESC LIMIT ?",
+                        "FROM sec_item402_blowups ORDER BY file_date DESC, COALESCE(market_cap_usd, 0) DESC LIMIT ?",
                         (limit,),
                     ).fetchall()
                 ]
@@ -582,12 +769,14 @@ def run_dark_matter_redteam_radar(
         if mode == "japan_ma_undervalued":
             max_mult = float(req.get("max_multiple") or 4.0)
             src_filter = str(req.get("source") or "all").strip().lower()
-            if src_filter not in ("all", "tranbi", "batonz"):
+            if src_filter not in ("all", "tranbi", "batonz", "rakkoma"):
                 return {}, False, f"invalid_source:{src_filter}"
+            has_ps = _table_has_col(vstore, "japan_ma_deals", "profit_status")
+            sel_ps = ", profit_status" if has_ps else ""
             sql = (
-                "SELECT deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd, "
-                "revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at "
-                "FROM japan_ma_deals WHERE profit_jpy_low > 0 AND profit_multiple <= ?"
+                f"SELECT deal_id, source, title_ja, category, region, ask_price_jpy, ask_price_usd, "
+                f"revenue_jpy_low, profit_jpy_low, profit_multiple, employees_text, reason_ja, url, updated_at{sel_ps} "
+                f"FROM japan_ma_deals WHERE profit_jpy_low > 0 AND profit_multiple IS NOT NULL AND profit_multiple <= ? AND ask_price_jpy >= 10000"
             )
             args_j: list[Any] = [max_mult]
             if src_filter != "all":
@@ -611,10 +800,21 @@ def run_dark_matter_redteam_radar(
                     for r in vstore.conn.execute(
                         "SELECT pbm_vendor, state, COUNT(*) AS employer_count, SUM(participants) AS total_participants, "
                         "ROUND(SUM(direct_comp_usd), 2) AS total_direct_comp_usd, ROUND(MAX(direct_comp_usd), 2) AS max_single_contract_usd "
-                        "FROM pbm_sponsors GROUP BY pbm_vendor, state ORDER BY total_direct_comp_usd DESC LIMIT ?",
+                        "FROM pbm_sponsors WHERE UPPER(pbm_vendor) NOT LIKE '%CIGNA HEALTH%' AND participants > 0 "
+                        "GROUP BY pbm_vendor, state ORDER BY total_direct_comp_usd DESC LIMIT ?",
                         (limit,),
                     ).fetchall()
                 ]
+                if not rows:
+                    rows = [
+                        dict(r)
+                        for r in vstore.conn.execute(
+                            "SELECT pbm_vendor, state, COUNT(*) AS employer_count, SUM(participants) AS total_participants, "
+                            "ROUND(SUM(direct_comp_usd), 2) AS total_direct_comp_usd, ROUND(MAX(direct_comp_usd), 2) AS max_single_contract_usd "
+                            "FROM pbm_sponsors GROUP BY pbm_vendor, state ORDER BY total_direct_comp_usd DESC LIMIT ?",
+                            (limit,),
+                        ).fetchall()
+                    ]
             except Exception:
                 rows = []
             if not rows:
@@ -659,12 +859,78 @@ def run_dark_matter_redteam_radar(
             sql += " ORDER BY COALESCE(total_shipments, 0) DESC LIMIT ?"
             args_sc.append(limit)
             try:
-                rows = [dict(r) for r in vstore.conn.execute(sql, tuple(args_sc)).fetchall()]
+                rows = []
+                for r in vstore.conn.execute(sql, tuple(args_sc)).fetchall():
+                    d = dict(r)
+                    try:
+                        d["hs_codes"] = json.loads(d.get("hs_codes_json") or "[]")
+                    except json.JSONDecodeError:
+                        d["hs_codes"] = []
+                    rows.append(d)
             except Exception:
                 rows = []
             if not rows:
                 return {}, False, "no_supply_chain_links_available"
             return {"count": len(rows), "links": rows}, True, ""
+
+        if mode == "polymarket_anomalies":
+            ak_filter = str(req.get("anomaly_kind") or "").strip().lower()
+            min_vol = float(req.get("min_volume_usd") or 0.0)
+            sql = (
+                "SELECT market_id, question, slug, volume_usd, liquidity_usd, yes_price, spread_bps, "
+                "end_date, anomaly_kind, url, updated_at FROM polymarket_anomalies WHERE COALESCE(volume_usd, 0) >= ?"
+            )
+            args_pm: list[Any] = [min_vol]
+            if ak_filter and ak_filter != "all":
+                sql += " AND LOWER(anomaly_kind) LIKE ?"
+                args_pm.append(f"%{ak_filter}%")
+            sql += " ORDER BY COALESCE(volume_usd, 0) DESC, COALESCE(spread_bps, 0) DESC LIMIT ?"
+            args_pm.append(limit)
+            try:
+                rows = [dict(r) for r in vstore.conn.execute(sql, tuple(args_pm)).fetchall()]
+            except Exception:
+                rows = []
+            if not rows:
+                return {}, False, "no_polymarket_anomalies_available"
+            return {"count": len(rows), "anomalies": rows}, True, ""
+
+        if mode == "verified_price_hikes":
+            min_hike = float(req.get("min_hike_pct") or 25.0)
+            has_wasm_col = _table_has_col(vstore, "autopsy_reports", "wasm_analysis_json")
+            sel_wasm = ", wasm_analysis_json" if has_wasm_col else ""
+            try:
+                raw_rows = vstore.conn.execute(
+                    f"SELECT target_host, target_url, outsourced_stack_json, wayback_pricing_json, clone_blueprint_json, updated_at{sel_wasm} "
+                    f"FROM autopsy_reports ORDER BY updated_at DESC",
+                ).fetchall()
+            except Exception:
+                raw_rows = []
+            hikes: list[dict[str, Any]] = []
+            for r in raw_rows:
+                wb = json.loads(r["wayback_pricing_json"] or "{}")
+                hike_ok, hike_pct, matched_diffs = _fa_security.extract_verified_matched_tier_diffs(wb)
+                if not (hike_ok and hike_pct is not None and hike_pct >= min_hike):
+                    continue
+                pdiff = wb.get("price_diff") if isinstance(wb.get("price_diff"), dict) else {}
+                wasm_exports = _fa_security.extract_wasm_exports(json.loads(r["wasm_analysis_json"] or "[]")) if has_wasm_col else []
+                hikes.append({
+                    "target_host": r["target_host"],
+                    "target_url": r["target_url"],
+                    "chosen_path": wb.get("chosen_path") or pdiff.get("probed_path") or "",
+                    "price_hike_pct": hike_pct,
+                    "matched_tier_diffs": matched_diffs,
+                    "oldest_archive_url": wb.get("oldest_archive_url") or pdiff.get("oldest_archive_url") or "",
+                    "newest_archive_url": wb.get("newest_archive_url") or pdiff.get("newest_archive_url") or "",
+                    "outsourced_stack": json.loads(r["outsourced_stack_json"] or "[]"),
+                    "wasm_exports": wasm_exports[:20],
+                    "clone_blueprint": json.loads(r["clone_blueprint_json"] or "{}"),
+                    "updated_at": r["updated_at"],
+                })
+            hikes.sort(key=lambda x: float(x["price_hike_pct"]), reverse=True)
+            hikes = hikes[:limit]
+            if not hikes:
+                return {}, False, "no_verified_price_hikes_available"
+            return {"count": len(hikes), "min_hike_pct": min_hike, "hikes": hikes}, True, ""
 
         if mode == "redteam_verify":
             tkr = str(req.get("ticker") or "").strip()
@@ -673,11 +939,16 @@ def run_dark_matter_redteam_radar(
                 return {}, False, "missing_ticker_or_url"
             if tkr:
                 tkr = _fa_security.validate_ticker(tkr)
+                enriched_ctx = _enrich_ticker_context_from_vault(vstore, tkr, req)
                 verdict = (
-                    redteam_fn("ticker", tkr, req)
+                    redteam_fn("ticker", tkr, enriched_ctx)
                     if redteam_fn is not None
-                    else _fa_redteam.verify_single_target(target_type="ticker", identifier=tkr, context=req, store=vstore)
+                    else _fa_redteam.verify_single_target(target_type="ticker", identifier=tkr, context=enriched_ctx, store=vstore)
                 )
+                if redteam_fn is None and verdict.get("status") != "EXECUTED_BY_REDTEAM":
+                    fb_kill = _vault_redteam_kill_fallback(vstore, tkr, verdict)
+                    if fb_kill is not None:
+                        verdict = fb_kill
             else:
                 validated_u = _fa_security.safe_public_https_url(target_url, resolve_dns=True)
                 verdict = (
