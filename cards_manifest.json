@@ -125,7 +125,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "3536c6c920ea02a05eada6b6bcf7b140c2cefad149ea4786152f827d38d2358f",
+  "manifest_sha256": "4f6efe9e115cb46a41be33b48eb77cc743ad1e19759892548e94a83c7bbcabb6",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -3859,8 +3859,8 @@
       "card_id": "dark_matter_residual_and_redteam_radar_live",
       "mother": "singularity-cmd",
       "hand_id": "h_dark_matter_redteam_radar_v1",
-      "title": "SEC IEEPA/Item4.02, Cross-Lang Japan M&A <=4x, Aggregated PBM & Red-Team Verifier",
-      "version": "3.0.0",
+      "title": "SEC IEEPA/Item4.02, Japan M&A <=4x, Aggregated PBM, OEM Graph, Polymarket, Verified Hikes & Red-Team Verifier",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3885,12 +3885,12 @@
         "billing",
         "witness"
       ],
-      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (zero-dirty ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | gravity_anomalies | supply_chain_oem | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
+      "outputs_spec": "Verified dark-matter residual or 5-knife Red-Team verdict: {ok, card_id, hand_id, mode, data (zero-dirty ieepa_clawback | item402_blowups | japan_ma_undervalued | strictly aggregated pbm_industry_benchmarks | gravity_anomalies | supply_chain_oem | polymarket_anomalies | verified_price_hikes | redteam_verify | redteam_kill_log), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
       "inputs_example": {
         "mode": "ieepa_clawback",
         "limit": 5
       },
-      "card_yaml_sha256": "12e243f42f6d59f4ab01931415c4c437e2bf49f142f6f33951d4ab3bff6d640a",
+      "card_yaml_sha256": "6bc87f89815095805c350c2c90919d8c6b29458253e3f7321476d49c0de6e6af",
       "handler_sha256": "95311c21e6b511aea909dddb32be5cb9f11551d7452a8a347f8b15bdefe81c21"
     },
     {
@@ -3951,7 +3951,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_ghost_tollbooth_xray_v1",
       "title": "Ghost SaaS/Apify/On-Chain Net Revenue X-Ray & Smart-Money Gaze Heatmap",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -3981,7 +3981,7 @@
         "mode": "apify_ghost_xray",
         "limit": 5
       },
-      "card_yaml_sha256": "f23bff92279df6a9fdef130036e5dc2d52bbbe44aaafe51ca1632ca557d382b1",
+      "card_yaml_sha256": "296e92757a15ef5694036a9f8d39b5f8d66c52d71876d67243c620877f8cac1b",
       "handler_sha256": "c30b3315a5e344b8c8b21c1b2c46e79c9835f651a6bb37ed25ab0d51c655b6db"
     },
     {
@@ -3989,7 +3989,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_hl_apex_wallet_dna_v1",
       "title": "Hyperliquid Anonymous Whale DNA, Small-Cap Gods & Quant Vault X-Ray",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -4020,15 +4020,15 @@
         "tier": "small_cap",
         "limit": 5
       },
-      "card_yaml_sha256": "43348b177634c5deab84fff1332badd1f716d0903e101e52f4e8bb01c514ad73",
+      "card_yaml_sha256": "4e8da92c01559a89d1fc5e7b5e0b5cd8c9cd333b22a2d9e491175c571312c300",
       "handler_sha256": "437c7a582b726a64d12e7f3f7a4db54bf5f78ee87bb5f1e67545ab4077871eaf"
     },
     {
       "card_id": "live_saas_js_api_autopsy_live",
       "mother": "singularity-cmd",
       "hand_id": "h_live_saas_js_api_autopsy_v1",
-      "title": "Live Public JS Bundle, Hidden /api/* Route, Outsourced Stack & Wayback Pricing Autopsy",
-      "version": "3.0.0",
+      "title": "Live Public JS/WASM Bundle, Hidden /api/* Route, Outsourced Stack & Verified Named-Tier Wayback Pricing Autopsy",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -4053,12 +4053,12 @@
         "billing",
         "witness"
       ],
-      "outputs_spec": "Verified public JS/API/Stack/Wayback autopsy output: {ok, card_id, hand_id, mode, data (api_routes, routes_classified, feature_flags, public_configs, outsourced_stack, unit_econ_constants, wayback_pricing, clone_blueprint), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
+      "outputs_spec": "Verified public JS/WASM/API/Stack/Wayback autopsy output: {ok, card_id, hand_id, mode, data (api_routes, routes_classified, wasm_exports, feature_flags, public_configs, outsourced_stack, unit_econ_constants, matched_tier_diffs, wayback_pricing, 3-tier clone_blueprint), billing (verified/ArchiveCache 10%/SSRF-empty $0 void), witness (snapshot_at, cache_hit, telemetry_bucket, sha256)}.",
       "inputs_example": {
         "mode": "routes_and_stack",
         "url": "https://gacha.collectorcrypt.com"
       },
-      "card_yaml_sha256": "2b3d1ccfb72774ad209bd02e8470ac84c4edc8a6467c36ce206b3da55463130e",
+      "card_yaml_sha256": "bae06e53d6549d1d24a3277f2d6e3d438b8351daf00565fb37528a01442289d1",
       "handler_sha256": "6323fb3db2a7dac4108f016e9d5d62fdcfb89fc5cb71ca6942d24a52b2880f12"
     },
     {
@@ -4245,7 +4245,7 @@
       "mother": "singularity-cmd",
       "hand_id": "h_us_reg_grid_radar_v1",
       "title": "US Regulatory Cliff, Retiring EIA-860 Substations, DOL PBM & IEEPA Radar",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -4277,7 +4277,7 @@
         "min_mw": 100,
         "limit": 10
       },
-      "card_yaml_sha256": "c2d3d49940f2717c0e8db969410c430698be6fb16c7c0632c570ddb407a7604c",
+      "card_yaml_sha256": "06be60afe37e44122ad48cfa0320a02868e8c1d67018fd32124aada105319fd7",
       "handler_sha256": "3afebd387fdf0dc59a35066ed2d112bd94185ff8bf83260a9df1afb3ec6fa5fa"
     },
     {

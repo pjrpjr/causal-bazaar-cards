@@ -28,6 +28,199 @@ _BLOCKED_HOST_LITERALS = frozenset({
 
 _SUSPICIOUS_URL_TOKENS = ("http://", "https://", "file://", "127.0.0.1", "169.254.", "10.", "192.168.", "::1", "localhost")
 
+_SYNTHETIC_CALLER_PREFIXES = (
+    "test",
+    "deployer-verifier",
+    "deployer",
+    "audit",
+    "ruthless-auditor",
+    "verifier",
+    "pytest",
+    "unittest",
+    "smoke",
+    "ci-",
+    "ci_",
+    "eval",
+    "sanity",
+    "benchmark",
+    "mock",
+    "dummy",
+    "synthetic",
+)
+
+
+def is_synthetic_caller_session(caller: Any) -> bool:
+    """Return True for test/audit/verifier synthetic caller slugs that must never pollute live hypergraph logs."""
+    raw = str(caller or "").strip().lower()
+    if not raw:
+        return False
+    norm = re.sub(r"^session:", "", raw).strip()
+    if not norm:
+        return True
+    for pref in _SYNTHETIC_CALLER_PREFIXES:
+        if norm == pref or norm.startswith(pref):
+            return True
+    if any(tok in norm for tok in ("deployer-verifier", "ruthless-auditor", "smoke-test", "unit-test", "dry-run")):
+        return True
+    return False
+
+
+_BANNED_GENERIC_HUB_MARKERS: tuple[str, ...] = (
+    "extreme cash/employee",
+    "media silence",
+    "high idiot-index",
+    "sec form adv/d micro-team",
+    "contractual oem ddp factory payable",
+    "concept_hub",
+    "generic_hub",
+)
+
+
+def is_polluted_collision(
+    *,
+    title: str = "",
+    summary: str = "",
+    path_nodes: list[Any] | None = None,
+    causal_chain: list[Any] | None = None,
+    evidence: dict[str, Any] | None = None,
+) -> bool:
+    """Reject legacy/polluted collisions containing synthetic test sessions, generic concept hubs, or self-loops."""
+    nodes = list(path_nodes or [])
+    ev = evidence if isinstance(evidence, dict) else {}
+    blob_parts = [str(title or ""), str(summary or "")]
+    for n in nodes:
+        if isinstance(n, dict):
+            blob_parts.append(str(n.get("label") or n.get("node_id") or ""))
+        else:
+            blob_parts.append(str(n or ""))
+    for hop in list(causal_chain or []):
+        if isinstance(hop, dict):
+            blob_parts.append(str(hop.get("explanation") or hop.get("bridge") or hop.get("rel_type") or ""))
+        else:
+            blob_parts.append(str(hop or ""))
+    blob = " | ".join(blob_parts).lower()
+
+    # 1. Synthetic test/audit/deployer session pollution
+    for m in re.finditer(r"session:([a-z0-9_.-]+)", blob):
+        if is_synthetic_caller_session(m.group(1)):
+            return True
+    if any(tok in blob for tok in ("deployer-verifier", "ruthless-auditor", "session:test", "session:audit")):
+        return True
+
+    # 2. Banned generic concept-hub bridges
+    for marker in _BANNED_GENERIC_HUB_MARKERS:
+        if marker in blob:
+            return True
+
+    # 3. Self-loops or repeated canonical labels on the path
+    seen_labels: set[str] = set()
+    prev_norm = ""
+    for n in nodes:
+        raw_lbl = str(n.get("label") or n.get("node_id") or "") if isinstance(n, dict) else str(n or "")
+        norm_lbl = re.sub(r"\s+", " ", raw_lbl.strip().lower())
+        if not norm_lbl:
+            continue
+        if norm_lbl == prev_norm or norm_lbl in seen_labels:
+            return True
+        seen_labels.add(norm_lbl)
+        prev_norm = norm_lbl
+
+    # Check explicit flag if hypergraph annotated pollution
+    if ev.get("polluted") or ev.get("has_self_loop") or ev.get("has_generic_hub"):
+        return True
+    return False
+
+
+def extract_verified_matched_tier_diffs(wayback: dict[str, Any] | None) -> tuple[bool, float | None, list[dict[str, Any]]]:
+    """Extract verified named-tier Wayback price diffs, rejecting unmatched absurd hikes."""
+    wb = wayback if isinstance(wayback, dict) else {}
+    pdiff = wb.get("price_diff") if isinstance(wb.get("price_diff"), dict) else {}
+
+    has_matched_key = ("matched_tier_diffs" in wb) or ("matched_tier_diffs" in pdiff)
+    raw_diffs = wb.get("matched_tier_diffs")
+    if raw_diffs is None:
+        raw_diffs = pdiff.get("matched_tier_diffs")
+
+    normalized: list[dict[str, Any]] = []
+    if isinstance(raw_diffs, list):
+        for item in raw_diffs:
+            if not isinstance(item, dict):
+                continue
+            tier = str(item.get("tier_name") or item.get("tier") or "").strip().lower()
+            cadence = str(item.get("billing_period") or item.get("cadence") or "monthly").strip().lower()
+            old_p = item.get("old_price_usd", item.get("old_usd", item.get("old_price")))
+            new_p = item.get("new_price_usd", item.get("new_usd", item.get("new_price")))
+            pct = item.get("pct_change", item.get("hike_pct", item.get("price_hike_pct")))
+            try:
+                old_f = float(old_p) if old_p is not None else None
+                new_f = float(new_p) if new_p is not None else None
+            except (TypeError, ValueError):
+                continue
+            if old_f is None or new_f is None or old_f <= 0:
+                continue
+            if pct is None:
+                pct_f = round((new_f - old_f) / old_f * 100.0, 2)
+            else:
+                try:
+                    pct_f = round(float(pct), 2)
+                except (TypeError, ValueError):
+                    pct_f = round((new_f - old_f) / old_f * 100.0, 2)
+            # Reject anonymous/generic pseudo-tiers and absurd >300% mismatches unless verbatim named tier
+            if not tier or tier in ("entry", "median", "unknown") or tier.startswith("tier_"):
+                continue
+            if pct_f > 300.0 and not bool(item.get("verbatim_tier_match") or item.get("verbatim_match")):
+                continue
+            normalized.append({
+                "tier_name": tier,
+                "billing_period": cadence,
+                "old_price_usd": old_f,
+                "new_price_usd": new_f,
+                "pct_change": pct_f,
+                "old_snippet": str(item.get("old_snippet") or wb.get("old_snippet") or pdiff.get("old_snippet") or "")[:240],
+                "new_snippet": str(item.get("new_snippet") or wb.get("new_snippet") or pdiff.get("new_snippet") or "")[:240],
+                "oldest_archive_url": str(item.get("oldest_archive_url") or wb.get("oldest_archive_url") or pdiff.get("oldest_archive_url") or ""),
+                "newest_archive_url": str(item.get("newest_archive_url") or wb.get("newest_archive_url") or pdiff.get("newest_archive_url") or ""),
+            })
+
+    if has_matched_key:
+        hikes = [d for d in normalized if float(d["pct_change"]) >= 25.0]
+        if not hikes:
+            max_any = max((float(d["pct_change"]) for d in normalized), default=None)
+            return False, max_any, normalized
+        best_pct = max(float(d["pct_change"]) for d in hikes)
+        return True, round(best_pct, 2), normalized
+
+    # Legacy snapshot record without matched_tier_diffs: strictly cap absurd >300% mismatches
+    hpct_raw = wb.get("price_hike_pct")
+    try:
+        hpct = round(float(hpct_raw), 2) if hpct_raw is not None else None
+    except (TypeError, ValueError):
+        hpct = None
+    if bool(wb.get("price_hike_detected")) and hpct is not None and 25.0 <= hpct <= 300.0:
+        return True, hpct, []
+    return False, (hpct if (hpct is not None and hpct <= 300.0) else None), []
+
+
+def extract_wasm_exports(wasm_analysis: Any) -> list[str]:
+    """Flatten deduplicated exported symbol names from parsed WASM binary metadata."""
+    if not isinstance(wasm_analysis, list):
+        return []
+    exports: list[str] = []
+    seen: set[str] = set()
+    for mod in wasm_analysis:
+        if not isinstance(mod, dict):
+            continue
+        raw_exps = mod.get("exports") or []
+        if not isinstance(raw_exps, list):
+            continue
+        for item in raw_exps:
+            name = str(item.get("name") or "") if isinstance(item, dict) else str(item or "")
+            name = name.strip()
+            if name and name not in seen:
+                seen.add(name)
+                exports.append(name)
+    return exports[:120]
+
 
 class ValidationInputError(ValueError):
     """Raised when an input fails schema, SSRF, or address safety rules."""
@@ -263,6 +456,15 @@ def sanitize_telemetry_bucket(card_id: str, mode: str, params: dict[str, Any]) -
             if mx > 2.5:
                 return "darkmatter:japan_ma:le_4x"
             return "darkmatter:japan_ma:all"
+        if safe_mode == "polymarket_anomalies":
+            ak = re.sub(r"[^a-z0-9_-]", "", str(params.get("anomaly_kind") or "all").lower())[:24] or "all"
+            return f"darkmatter:polymarket:{ak}"
+        if safe_mode == "verified_price_hikes":
+            try:
+                mp = max(0, min(500, int(float(params.get("min_hike_pct") or 25))))
+            except (TypeError, ValueError):
+                mp = 25
+            return f"darkmatter:verified_price_hikes:ge_{mp}pct"
         return f"darkmatter:{safe_mode}"
 
     coin = str(params.get("coin") or "").strip()

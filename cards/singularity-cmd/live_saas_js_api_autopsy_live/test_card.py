@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,6 +27,45 @@ class TestCard(unittest.TestCase):
             mod._fa_store.ensure_seed_fallback(vdb)
             ctx = {"vault_db_path": str(vdb), "telemetry_db_path": str(tdb)}
 
+            now = mod._fa_telescopes._fa_security.utc_now_iso()
+            with mod._fa_store.VaultStore(vdb) as st:
+                st.conn.execute(
+                    """
+                    INSERT OR REPLACE INTO autopsy_reports(
+                        target_host, target_url, js_files_scanned, api_routes_json, feature_flags_json,
+                        public_configs_json, outsourced_stack_json, unit_econ_constants_json,
+                        wayback_pricing_json, clone_blueprint_json, updated_at, wasm_analysis_json
+                    ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+                    """,
+                    (
+                        "hike.example.com",
+                        "https://hike.example.com",
+                        24,
+                        '["/api/pricing"]',
+                        "{}",
+                        "[]",
+                        '["stripe"]',
+                        "{}",
+                        json.dumps({
+                            "ok": True,
+                            "chosen_path": "https://hike.example.com/pricing",
+                            "snapshot_count": 2,
+                            "price_hike_detected": True,
+                            "price_hike_pct": 50.0,
+                            "oldest_archive_url": "https://web.archive.org/web/20250101id_/https://hike.example.com/pricing",
+                            "newest_archive_url": "https://web.archive.org/web/20261101id_/https://hike.example.com/pricing",
+                            "matched_tier_diffs": [
+                                {"tier_name": "pro", "billing_period": "monthly", "old_price_usd": 20.0, "new_price_usd": 30.0, "pct_change": 50.0}
+                            ],
+                            "snapshots": [{"month": "2025-01"}, {"month": "2026-11"}],
+                        }),
+                        json.dumps({"tier1_72h_poach": "Poach Pro tier", "tier2_14d_devour": "Clone flow", "tier3_100x_transplant": "Expand"}),
+                        now,
+                        json.dumps([{"source_url": "https://hike.example.com/app.wasm", "exports": ["eval_price"]}]),
+                    ),
+                )
+                st.conn.commit()
+
             r1 = mod.handle({"mode": "cached_catalog", "limit": 5}, ctx)
             self.assertTrue(r1["ok"])
             self.assertEqual(r1["billing"]["price_micros_effective"], 100_000)
@@ -45,6 +85,12 @@ class TestCard(unittest.TestCase):
                 r_wb_void = mod.handle({"mode": "wayback_price_history", "url": "https://empty-wb.example.com/pricing"}, ctx)
                 self.assertFalse(r_wb_void["ok"])
                 self.assertEqual(r_wb_void["billing"]["price_micros_effective"], 0)
+
+                r_wb_ok = mod.handle({"mode": "wayback_price_history", "url": "https://hike.example.com/pricing"}, ctx)
+                self.assertTrue(r_wb_ok["ok"])
+                self.assertEqual(r_wb_ok["data"]["matched_tier_diffs"][0]["tier_name"], "pro")
+                self.assertIn("eval_price", r_wb_ok["data"]["wasm_exports"])
+                self.assertIn("tier1_72h_poach", r_wb_ok["data"]["clone_blueprint"])
             finally:
                 mod._fa_telescopes._fa_autopsy.fetch_wayback_pricing_history = orig_wb
 
