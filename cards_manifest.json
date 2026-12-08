@@ -1,14 +1,14 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 97,
+  "cards_total": 99,
   "counts_by_layer": {
     "L0_leaf": 6,
-    "L1_meta_routed": 59,
+    "L1_meta_routed": 61,
     "L2_sovereign_organism": 32
   },
   "counts_by_tier": {
-    "curated": 91,
+    "curated": 93,
     "lab": 6
   },
   "counts_by_mother": {
@@ -17,12 +17,12 @@
     "ambition-wilder": 10,
     "bazaar-meta": 28,
     "infra-ainaive": 4,
-    "singularity-cmd": 17
+    "singularity-cmd": 19
   },
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 95
+    "stateless_inline": 97
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -35,6 +35,8 @@
     "h_atom6_graph_ot_v1": "atom6_graph_ot_core",
     "h_atom7_causal_bandit_v1": "atom7_causal_bandit_core",
     "h_atom8_streaming_spectral_v1": "atom8_streaming_spectral_core",
+    "h_bank_hosted_ffmpeg_pipeline_compiler_v1": "bank_hosted_ffmpeg_pipeline_compiler_v1",
+    "h_bank_hosted_grid_signal_oracle_v1": "bank_hosted_grid_signal_oracle_v1",
     "h_bazaar_antientropy_amp_v1": "bazaar_antientropy_tool_amplifier_v1",
     "h_bazaar_intel_l1_v1": "bazaar_intel_ad_social_waterfall_live",
     "h_bazaar_intel_poacher_v1": "bazaar_intel_competitor_poacher_live",
@@ -123,7 +125,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "e01c4408b51417b8cecc80811002b0ad5075182cf3394e391b92db18ad1c1d09",
+  "manifest_sha256": "3536c6c920ea02a05eada6b6bcf7b140c2cefad149ea4786152f827d38d2358f",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -3633,6 +3635,101 @@
       },
       "card_yaml_sha256": "4ba1ff0c00386462411f7410b68e6a9707a90411b13db9abc92f582c779c0cae",
       "handler_sha256": "05f2826098356203bec0724a2231e4760947052fcf2589d191a32204e18e49c8"
+    },
+    {
+      "card_id": "bank_hosted_ffmpeg_pipeline_compiler_v1",
+      "mother": "singularity-cmd",
+      "hand_id": "h_bank_hosted_ffmpeg_pipeline_compiler_v1",
+      "title": "Deterministic FFmpeg Filtergraph, Reframe, HLS & Loudnorm Compiler (Bank Escrow 70/30)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/bank_hosted_ffmpeg_pipeline_compiler_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 15,
+      "max_memory_mb": 64,
+      "price_micros": 50000,
+      "archive_cache_ttl_sec": 600,
+      "external_egress": false,
+      "used_cards": [],
+      "owner_session_id": "2b6e2083-618a-4f15-aa23-f0c526d5fcc6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "upstream_attribution",
+        "geometry",
+        "filtergraph",
+        "argv",
+        "shell_command",
+        "ffprobe_command",
+        "estimated_output",
+        "bank_escrow_split",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Compiles shell-safe FFmpeg filtergraphs, exact-Fraction aspect-ratio reframing (9:16/1:1/4:5/16:9), EBU R128 loudnorm, burn-in subtitles, and 3-rung adaptive HLS ladders attributing kajisho5/ffmpeg-skill (MIT) with 70% creator escrow routing.",
+      "inputs_example": {
+        "workflow": "tiktok_9x16",
+        "input_file": "podcast_1080p.mp4",
+        "source_width": 1920,
+        "source_height": 1080,
+        "duration_sec": 45,
+        "start_sec": 5,
+        "end_sec": 35,
+        "loudnorm_lufs": -14.0,
+        "subtitle_file": "captions.srt"
+      },
+      "card_yaml_sha256": "463f61b3e3fefe1008d2b1af08f9e923571d0d9fb95fccee6b8ee49523db3f90",
+      "handler_sha256": "36c827112fb45c5e103d26ed447a598f8aeee493bd4886aa57076a82bca7ca42"
+    },
+    {
+      "card_id": "bank_hosted_grid_signal_oracle_v1",
+      "mother": "singularity-cmd",
+      "hand_id": "h_bank_hosted_grid_signal_oracle_v1",
+      "title": "Live Binance/Hyperliquid Grid Strategy, RSI/EMA Signal & Backtest Oracle (Bank Escrow 70/30)",
+      "version": "1.0.0",
+      "layer": "L1_meta_routed",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "molecule",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/singularity-cmd/bank_hosted_grid_signal_oracle_v1",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 25,
+      "max_memory_mb": 96,
+      "price_micros": 100000,
+      "archive_cache_ttl_sec": 120,
+      "external_egress": true,
+      "used_cards": [],
+      "owner_session_id": "2b6e2083-618a-4f15-aa23-f0c526d5fcc6",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "upstream_attribution",
+        "market_snapshot",
+        "indicators",
+        "grid_strategy",
+        "historical_grid_backtest",
+        "bank_escrow_split",
+        "billing",
+        "evidence_sha256"
+      ],
+      "outputs_spec": "Fetches live Hyperliquid/Binance.US/Coinbase OHLCV candles, computes Wilder RSI-14, EMA-9/21/50, Bollinger(20,2), ATR-14, exact-Fraction grid ladder, and candle-walk grid backtest attributing chrisleekr/binance-trading-bot (Apache-2.0) with 70% creator escrow allocation.",
+      "inputs_example": {
+        "symbol": "BTCUSDT",
+        "interval": "1h",
+        "limit": 48,
+        "grid_levels": 8,
+        "grid_mode": "geometric",
+        "capital_usd": "1000"
+      },
+      "card_yaml_sha256": "992147c5ff19164a4f70a6909ae34211b2ff71afa8e0052f66bdcecbdeedea8c",
+      "handler_sha256": "66862387303f1c12ad5e636eff3ca102bde0459855b86fd57de51e2e0219011f"
     },
     {
       "card_id": "bazaar_intel_ad_social_waterfall_live",
