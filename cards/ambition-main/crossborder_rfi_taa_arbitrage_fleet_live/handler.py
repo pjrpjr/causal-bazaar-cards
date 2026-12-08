@@ -1,4 +1,4 @@
-"""Stateless Causal Hand (`L2_sovereign_organism` v2.1.0): crossborder_rfi_taa_arbitrage_fleet_live ($0.50)."""
+"""Stateless Causal Hand (`L2_sovereign_organism` v2.1.1): crossborder_rfi_taa_arbitrage_fleet_live ($0.50)."""
 
 from __future__ import annotations
 
@@ -85,7 +85,8 @@ def handle(inputs: dict[str, Any], ctx: dict[str, Any] | None = None) -> dict[st
     if hts_raw:
         if len(normalize_hts(hts_raw)) < 6:
             return _fail(f"invalid_hts_code:{hts_raw}")
-        usitc = fetch_usitc(hts_raw)
+        hubs_arg = tuple(dict.fromkeys([origin, "CN", "MX", "CA", "SG", "KR", "PL", "VN", "GB", "JP", "TW"]))
+        usitc = fetch_usitc(hts_raw, candidate_hubs=hubs_arg)
         if not usitc.get("ok"):
             return _fail(f"usitc_unavailable:{usitc.get('error')}")
         frontier = solve_hts_rate_frontier(usitc)
@@ -97,14 +98,22 @@ def handle(inputs: dict[str, Any], ctx: dict[str, Any] | None = None) -> dict[st
             mfn_pct = primary.get("general_mfn_pct")
             mfn = Fraction(str(mfn_pct)) / 100 if mfn_pct is not None else Fraction(0)
             special_set = set(primary.get("special_fta_iso2") or [])
-            base_hub = Fraction(0) if (mfn == 0 or (origin in FTA_ZERO_RATES and origin in special_set)) else mfn
+            if mfn == 0:
+                base_hub = Fraction(0)
+                prog_lbl = FTA_ZERO_RATES.get(origin, "MFN_FREE")
+            elif origin in FTA_ZERO_RATES and origin in special_set:
+                base_hub = Fraction(0)
+                prog_lbl = FTA_ZERO_RATES[origin]
+            else:
+                base_hub = mfn
+                prog_lbl = f"{FTA_ZERO_RATES[origin]}_NOT_LISTED_FREE_IN_USITC_SPECIAL" if origin in FTA_ZERO_RATES else "MFN_DEFAULT"
             hub_ch99, tags = compute_ch99_rate_for_hub(usitc.get("ch99_rows") or [], base_hub, origin)
             eff = base_hub + hub_ch99
             cn_eff_pct = cn_route.get("effective_rate_pct") if cn_route else float(round((mfn + hub_ch99) * 100, 4))
             cn_eff = Fraction(str(cn_eff_pct)) / 100
             origin_eval = {
                 "assembly_hub": origin,
-                "program": FTA_ZERO_RATES.get(origin, "MFN_DEFAULT") if base_hub == 0 else "MFN_DEFAULT",
+                "program": prog_lbl,
                 "effective_rate_pct": float(round(eff * 100, 4)),
                 "applied_ch99_rate_pct": float(round(hub_ch99 * 100, 4)),
                 "applied_ch99_headings": tags,

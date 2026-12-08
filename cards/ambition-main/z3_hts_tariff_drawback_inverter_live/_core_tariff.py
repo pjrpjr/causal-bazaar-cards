@@ -47,7 +47,10 @@ TAA_DESIGNATED_ISO2: frozenset[str] = frozenset(
 NON_TAA_RISK_ISO2: frozenset[str] = frozenset({"CN", "HK", "VN", "MY", "IN", "TH", "ID", "BR", "TR", "RU", "BY"})
 FTA_ZERO_RATES: dict[str, str] = {
     "MX": "USMCA", "CA": "USMCA", "KR": "KORUS", "SG": "USSFTA",
-    "AU": "AUSFTA", "JO": "US_JORDAN", "MA": "US_MOROCCO",
+    "AU": "AUSFTA", "BH": "US_BAHRAIN", "CL": "US_CHILE", "CO": "US_COLOMBIA",
+    "IL": "US_ISRAEL", "JO": "US_JORDAN", "MA": "US_MOROCCO", "OM": "US_OMAN",
+    "PA": "US_PANAMA", "PE": "US_PERU", "CR": "CAFTA_DR", "DO": "CAFTA_DR",
+    "SV": "CAFTA_DR", "GT": "CAFTA_DR", "HN": "CAFTA_DR", "NI": "CAFTA_DR",
 }
 FTA_TERRITORIES: dict[str, frozenset[str]] = {
     "MX": frozenset({"US", "MX", "CA"}),
@@ -55,8 +58,16 @@ FTA_TERRITORIES: dict[str, frozenset[str]] = {
     "KR": frozenset({"US", "KR"}),
     "SG": frozenset({"US", "SG"}),
     "AU": frozenset({"US", "AU"}),
+    "BH": frozenset({"US", "BH"}),
+    "CL": frozenset({"US", "CL"}),
+    "CO": frozenset({"US", "CO"}),
+    "IL": frozenset({"US", "IL"}),
     "JO": frozenset({"US", "JO"}),
     "MA": frozenset({"US", "MA"}),
+    "OM": frozenset({"US", "OM"}),
+    "PA": frozenset({"US", "PA"}),
+    "PE": frozenset({"US", "PE"}),
+    **{c: frozenset({"US", "CR", "DO", "SV", "GT", "HN", "NI"}) for c in ("CR", "DO", "SV", "GT", "HN", "NI")},
 }
 _CH99_COUNTRY_PATTERNS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
     (re.compile(r"\bhong\s+kong\b", re.I), frozenset({"HK"})),
@@ -86,6 +97,38 @@ _CH99_COUNTRY_PATTERNS: tuple[tuple[re.Pattern[str], frozenset[str]], ...] = (
     (re.compile(r"\bindia\b", re.I), frozenset({"IN"})),
     (re.compile(r"\bbrazil\b", re.I), frozenset({"BR"})),
     (re.compile(r"\baustralia\b", re.I), frozenset({"AU"})),
+    (re.compile(r"\bnicaragua\b", re.I), frozenset({"NI"})),
+    (re.compile(r"\bargentina\b", re.I), frozenset({"AR"})),
+    (re.compile(r"\bcolombia\b", re.I), frozenset({"CO"})),
+    (re.compile(r"\bchile\b", re.I), frozenset({"CL"})),
+    (re.compile(r"\bperu\b", re.I), frozenset({"PE"})),
+    (re.compile(r"\bisrael\b", re.I), frozenset({"IL"})),
+    (re.compile(r"\bjordan\b", re.I), frozenset({"JO"})),
+    (re.compile(r"\bmorocco\b", re.I), frozenset({"MA"})),
+    (re.compile(r"\boman\b", re.I), frozenset({"OM"})),
+    (re.compile(r"\bpanama\b", re.I), frozenset({"PA"})),
+    (re.compile(r"\bbahrain\b", re.I), frozenset({"BH"})),
+    (re.compile(r"\bcosta\s+rica\b", re.I), frozenset({"CR"})),
+    (re.compile(r"\bdominican\s+republic\b", re.I), frozenset({"DO"})),
+    (re.compile(r"\bel\s+salvador\b", re.I), frozenset({"SV"})),
+    (re.compile(r"\bguatemala\b", re.I), frozenset({"GT"})),
+    (re.compile(r"\bhonduras\b", re.I), frozenset({"HN"})),
+    (re.compile(r"\bnorway\b", re.I), frozenset({"NO"})),
+    (re.compile(r"\bnew\s+zealand\b", re.I), frozenset({"NZ"})),
+    (re.compile(r"\bturkey\b|\bt[uü]rkiye\b", re.I), frozenset({"TR"})),
+    (re.compile(r"\bphilippines\b", re.I), frozenset({"PH"})),
+    (re.compile(r"\bukraine\b", re.I), frozenset({"UA"})),
+    (re.compile(r"\bsouth\s+africa\b", re.I), frozenset({"ZA"})),
+    (re.compile(r"\bcambodia\b", re.I), frozenset({"KH"})),
+    (re.compile(r"\becuador\b", re.I), frozenset({"EC"})),
+    (re.compile(r"\bbangladesh\b", re.I), frozenset({"BD"})),
+    (re.compile(r"\bpakistan\b", re.I), frozenset({"PK"})),
+    (re.compile(r"\bsri\s+lanka\b", re.I), frozenset({"LK"})),
+    (re.compile(r"\begypt\b", re.I), frozenset({"EG"})),
+    (re.compile(r"\balgeria\b", re.I), frozenset({"DZ"})),
+    (re.compile(r"\bangola\b", re.I), frozenset({"AO"})),
+    (re.compile(r"\bsaudi\s+arabia\b", re.I), frozenset({"SA"})),
+    (re.compile(r"\bunited\s+arab\s+emirates\b", re.I), frozenset({"AE"})),
 )
 USITC_SPECIAL_SYMBOL_TO_ISO2: dict[str, frozenset[str]] = {
     "S": frozenset({"MX", "CA"}),
@@ -238,11 +281,20 @@ def classify_ch99_entry(
     is_301_91 = digits.startswith(("990391", "990392"))
     is_301_note52 = digits.startswith("990305") and len(digits) >= 8 and 20 <= int(digits[6:8]) <= 84
     is_301_br50 = digits.startswith("990305") and len(digits) >= 8 and 1 <= int(digits[6:8]) <= 9
-    is_232 = digits.startswith(("990380", "990381", "990382", "990385", "990394", "990374", "990376", "990379"))
-    is_201 = digits.startswith("990345")
+    is_232_note42 = digits.startswith("990345") and len(digits) >= 8 and 40 <= int(digits[6:8]) <= 53
+    is_232_note40 = digits.startswith("990304") and len(digits) >= 8 and 60 <= int(digits[6:8]) <= 70
+    is_232_note43 = digits.startswith("990308") and len(digits) >= 8 and 20 <= int(digits[6:8]) <= 26
+    is_232 = (
+        digits.startswith(("990380", "990381", "990382", "990385", "990394", "990374", "990376", "990379"))
+        or is_232_note42
+        or is_232_note40
+        or is_232_note43
+    )
+    is_201 = digits.startswith("990345") and not is_232_note42
     is_jp5 = digits.startswith("990341")
     is_ru30 = digits.startswith("990390")
-    is_ieepa = digits.startswith(("990301", "990302", "990303"))
+    is_ca51 = digits.startswith("990303") and len(digits) >= 8 and 12 <= int(digits[6:8]) <= 16
+    is_ieepa = digits.startswith(("990301", "990302", "990303")) and not is_ca51
     has_duty = bool((rate_frac is not None and rate_frac > 0) or gen_det["specific_duty_text"])
     is_active = effective_status == "active"
 
@@ -277,9 +329,14 @@ def classify_ch99_entry(
             "RUSSIA_COLUMN2_NOTE30", "COUNTRY_SANCTION", "COUNTRY_SPECIFIC",
             tuple(sorted(named_iso2)) if named_iso2 else ("RU",), False, True, has_duty and is_active,
         )
+    elif is_ca51:
+        pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
+            "SECTION_338_CANADA_NOTE51", "COUNTRY_SANCTION", "COUNTRY_SPECIFIC",
+            tuple(sorted(named_iso2)) if named_iso2 else ("CA",), False, True, has_duty and is_active,
+        )
     elif is_201:
         pclass, sgroup, scope, scoped, db_elig, ftz_pf, is_surch = (
-            "SECTION_201_OR_NOTE42_SAFEGUARD", "SECTION_201_NOTE42",
+            "SECTION_201_SAFEGUARD", "SECTION_201",
             "COUNTRY_SPECIFIC" if named_iso2 else "GLOBAL",
             tuple(sorted(named_iso2)), True, True, has_duty and is_active,
         )
@@ -320,7 +377,7 @@ def classify_ch99_entry(
         "note_ref": note_ref,
         "effective_status": effective_status,
         "conditional_end_use": bool(conditional_end_use),
-        "conditional_note": conditional_note[:220] if conditional_note else "",
+        "conditional_note": conditional_note[:360] if conditional_note else "",
     }
 
 
@@ -335,9 +392,9 @@ def _infer_stacking_group(entry: Mapping[str, Any]) -> str:
         return "SECTION_301_NOTE52"
     if pc == "SECTION_232_NATIONAL_SECURITY":
         return "SECTION_232"
-    if pc == "SECTION_201_OR_NOTE42_SAFEGUARD":
-        return "SECTION_201_NOTE42"
-    if pc in ("SUBCHAPTER_III_NOTE5_JAPAN", "RUSSIA_COLUMN2_NOTE30"):
+    if pc in ("SECTION_201_SAFEGUARD", "SECTION_201_OR_NOTE42_SAFEGUARD"):
+        return "SECTION_201"
+    if pc in ("SUBCHAPTER_III_NOTE5_JAPAN", "RUSSIA_COLUMN2_NOTE30", "SECTION_338_CANADA_NOTE51"):
         return "COUNTRY_SANCTION"
     if pc == "IEEPA_OR_RECIPROCAL_PROCLAMATION":
         return "IEEPA_RECIPROCAL"
@@ -380,29 +437,40 @@ def compute_ch99_rate_for_hub(
         scoped = set(c.get("scoped_countries") or ())
         exempt = {str(x).strip().upper() for x in (c.get("exempt_countries") or ())}
         sgroup = _infer_stacking_group(c)
+        digits_c = normalize_hts(str(c.get("htsno") or c.get("hts_digits") or ""))
         tag = f"{c.get('htsno') or c.get('hts_digits')}:{c.get('program_class', 'CH99')}"
-        if sgroup in ("SECTION_232", "SECTION_201_NOTE42"):
-            active_non_note52.add(sgroup)
         if is_ftz_domestic:
             if c.get("ftz_pf_mandatory", True) and (scope == "GLOBAL" or "CN" in scoped):
                 if scope in ("CN_ONLY", "COUNTRY_SPECIFIC") and "CN" in scoped:
                     group_country.setdefault(sgroup, []).append((eff_add, tag))
                 else:
                     group_global.setdefault(sgroup, []).append((eff_add, tag))
+                if sgroup == "SECTION_232":
+                    active_non_note52.add(sgroup)
             continue
         if h in exempt:
+            if sgroup == "SECTION_232" and digits_c.startswith(("990394", "990374")):
+                active_non_note52.add(sgroup)
             continue
+        matched_hub = False
         if scope in ("CN_ONLY", "COUNTRY_SPECIFIC"):
             if h in scoped:
                 group_country.setdefault(sgroup, []).append((eff_add, tag))
+                matched_hub = True
         elif scope == "GLOBAL":
             if h == "CN" or c.get("applies_to_special_fta", True):
                 group_global.setdefault(sgroup, []).append((eff_add, tag))
+                matched_hub = True
         elif scope == "PROCLAMATION_SCOPED" and h == "CN":
             group_global.setdefault(sgroup, []).append((eff_add, tag))
+            matched_hub = True
+        if matched_hub and sgroup == "SECTION_232":
+            active_non_note52.add(sgroup)
     if active_non_note52:
         group_country.pop("SECTION_301_NOTE52", None)
         group_global.pop("SECTION_301_NOTE52", None)
+        group_country.pop("SECTION_301_COUNTRY", None)
+        group_global.pop("SECTION_301_COUNTRY", None)
     total_rate = Fraction(0)
     applied_tags: list[str] = []
     for sg in sorted(set(group_country.keys()) | set(group_global.keys())):
@@ -424,21 +492,28 @@ def compute_drawback_eligible_ch99_rate(
 ) -> Fraction:
     if not ch99_rows:
         return Fraction(0)
-    has_sec232_or_note42 = any(
-        isinstance(c, Mapping)
-        and c.get("is_surcharge", not c.get("is_suspension_9902", False))
-        and c.get("effective_status", "active") == "active"
-        and not c.get("conditional_end_use", False)
-        and c.get("matches_primary_hts", True)
-        and _infer_stacking_group(c) in ("SECTION_232", "SECTION_201_NOTE42")
-        for c in ch99_rows
-    )
+
+    def _applies_sec232_cn(c: Any) -> bool:
+        if not isinstance(c, Mapping):
+            return False
+        if not c.get("is_surcharge", not c.get("is_suspension_9902", False)):
+            return False
+        if c.get("effective_status", "active") != "active" or c.get("conditional_end_use", False):
+            return False
+        if not c.get("matches_primary_hts", True) or _infer_stacking_group(c) != "SECTION_232":
+            return False
+        if "CN" in {str(x).strip().upper() for x in (c.get("exempt_countries") or ())}:
+            return False
+        scope = str(c.get("country_scope") or "GLOBAL")
+        return scope in ("GLOBAL", "PROCLAMATION_SCOPED") or "CN" in set(c.get("scoped_countries") or ())
+
+    has_cn_sec232 = any(_applies_sec232_cn(c) for c in ch99_rows)
     elig_rows = [
         c
         for c in ch99_rows
         if isinstance(c, Mapping)
         and c.get("drawback_eligible", False)
-        and not (has_sec232_or_note42 and _infer_stacking_group(c) == "SECTION_301_NOTE52")
+        and not (has_cn_sec232 and _infer_stacking_group(c) in ("SECTION_301_NOTE52", "SECTION_301_COUNTRY"))
     ]
     if not elig_rows:
         return Fraction(0)
@@ -548,7 +623,12 @@ def http_fetch_bytes(url: str, *, timeout: float = 28.0) -> dict[str, Any]:
     return {"ok": 200 <= st < 300, "bytes": raw, "sha256": hashlib.sha256(raw).hexdigest()}
 
 
-def fetch_usitc(keyword_or_hts: str, *, include_ch99_notes: bool = True) -> dict[str, Any]:
+def fetch_usitc(
+    keyword_or_hts: str,
+    *,
+    include_ch99_notes: bool = True,
+    candidate_hubs: Sequence[str] | None = None,
+) -> dict[str, Any]:
     url = f"https://hts.usitc.gov/reststop/search?{urlencode({'keyword': keyword_or_hts})}"
     res = http_fetch(url)
     if not res.get("ok"):
@@ -604,7 +684,6 @@ def fetch_usitc(keyword_or_hts: str, *, include_ch99_notes: bool = True) -> dict
                 break
 
     p_hts8 = primary["hts_digits"][:8] if primary else ""
-    search_ch99 = [classify_ch99_entry(h, d, g, sp, primary_hts8=p_hts8) for h, d, g, sp in raw_ch99]
 
     notes_ch99: list[dict[str, Any]] = []
     exclusion_notices: list[str] = []
@@ -612,6 +691,7 @@ def fetch_usitc(keyword_or_hts: str, *, include_ch99_notes: bool = True) -> dict
     release_name = ""
     release_date = ""
     notes_status: dict[str, Any] = {"ok": False, "status": "skipped"}
+    idx_headings: Mapping[str, Any] = {}
 
     if include_ch99_notes and p_hts8:
         try:
@@ -624,9 +704,13 @@ def fetch_usitc(keyword_or_hts: str, *, include_ch99_notes: bool = True) -> dict
             )
             if idx_res.get("ok") and isinstance(idx_res.get("index"), dict):
                 idx_obj = idx_res["index"]
+                idx_headings = idx_obj.get("headings") or {}
                 release_name = str(idx_obj.get("release_name") or "")
                 release_date = str(idx_obj.get("release_date") or "")
-                looked = lookup_ch99_from_index(idx_obj, p_hts8)
+                if candidate_hubs is not None:
+                    looked = lookup_ch99_from_index(idx_obj, p_hts8, candidate_hubs=candidate_hubs)
+                else:
+                    looked = lookup_ch99_from_index(idx_obj, p_hts8)
                 notes_ch99 = looked.get("ch99_rows") or []
                 exclusion_notices = looked.get("exclusion_notices") or []
                 conditional_notices = looked.get("conditional_notices") or []
@@ -641,6 +725,15 @@ def fetch_usitc(keyword_or_hts: str, *, include_ch99_notes: bool = True) -> dict
                 notes_status = {"ok": False, "error": idx_res.get("error", "ch99_notes_unavailable")}
         except Exception as exc:
             notes_status = {"ok": False, "error": f"ch99_notes_exception:{exc}"}
+
+    search_ch99: list[dict[str, Any]] = []
+    for h, d, g, sp in raw_ch99:
+        meta = idx_headings.get(h) if isinstance(idx_headings, Mapping) else None
+        eff_st = str(meta.get("status") or "active") if isinstance(meta, Mapping) else "active"
+        if eff_st in ("suspended", "expired"):
+            continue
+        eff_d = str(meta.get("description") or d) if isinstance(meta, Mapping) else d
+        search_ch99.append(classify_ch99_entry(h, eff_d, g, sp, primary_hts8=p_hts8, effective_status=eff_st))
 
     ch99_rows: list[dict[str, Any]] = []
     seen_ch99: set[tuple[str, bool]] = set()
@@ -672,7 +765,7 @@ def fetch_usitc(keyword_or_hts: str, *, include_ch99_notes: bool = True) -> dict
         "resolved_hts8": p_hts8 or None,
         "primary_row": primary,
         "rows": rows,
-        "ch99_rows": ch99_rows[:24],
+        "ch99_rows": ch99_rows[:48],
         "max_observed_ch99_add_pct": float(round(cn_ch99 * 100, 4)),
         "drawback_eligible_ch99_pct": float(round(db_ch99 * 100, 4)),
         "ch99_specific_duty_notes": spec_notes[:8],

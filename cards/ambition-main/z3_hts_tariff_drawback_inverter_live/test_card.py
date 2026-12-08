@@ -92,16 +92,19 @@ class TestTariffInverterCard(unittest.TestCase):
             0.0,
         )
 
-        # 9903.45.40/.41 Global Solar Safeguard applies to KR/PL/US_FTZ too (not 0%!)
-        c_40 = classify_ch99_entry("9903.45.40", "Photovoltaic modules (8541.43.00)", "Subheading + 15%", "Subheading + 15%", "85414300")
-        c_41 = classify_ch99_entry("9903.45.41", "Photovoltaic modules (8541.43.00), that are the product of South Korea or of a member nation of the European Union", "15%", "15%", "85414300")
+        # 9903.45.40/.41 Note 42 Sec.232 Polysilicon/Solar applies to KR/PL/US_FTZ & BARS 1313(j)(2) drawback!
+        c_40 = classify_ch99_entry("9903.45.40", "Photovoltaic modules (8541.43.00), U.S. note 42", "Subheading + 15%", "Subheading + 15%", "85414300")
+        c_41 = classify_ch99_entry("9903.45.41", "Photovoltaic modules (8541.43.00), that are the product of South Korea or of a member nation of the European Union, U.S. note 42", "15%", "15%", "85414300")
+        self.assertEqual(c_40["program_class"], "SECTION_232_NATIONAL_SECURITY")
+        self.assertFalse(c_40["drawback_eligible"])
         usitc_sol = {
             "resolved_hts8": "85414300",
             "primary_row": {"general_mfn_pct": 0.0, "special_fta_iso2": []},
             "ch99_rows": [c_40, c_41],
             "max_observed_ch99_add_pct": 15.0,
-            "drawback_eligible_ch99_pct": 15.0,
+            "drawback_eligible_ch99_pct": 0.0,
         }
+        self.assertEqual(solve_hts_drawback_frontier(usitc_sol)["statutory_combined_drawback_recovery_bps_of_value"], 0.0)
         by_hub = {r["assembly_hub"]: r for r in solve_hts_rate_frontier(usitc_sol)["all_routes"]}
         self.assertEqual(by_hub["KR"]["effective_rate_pct"], 15.0)
         self.assertEqual(by_hub["PL"]["effective_rate_pct"], 15.0)
@@ -181,12 +184,14 @@ class TestTariffInverterCard(unittest.TestCase):
 """
         idx = build_ch99_notes_index(export_items, notes_text, release_name="2026HTSRev24", as_of=ref_day)
 
-        # Solar 8541.43.00: 50% Sec.301 + 15% Note 42 = 65% CN (Note 52 exempt); MX 15% (saves 5000 bps)
+        # Solar 8541.43.00: 50% Sec.301 + 15% Note 42 Sec.232 = 65% CN (Note 52 exempt); DB 50% (Sec.232 barred!); MX 15%
         lk_sol = lookup_ch99_from_index(idx, "85414300")
         cn_sol, _ = compute_ch99_rate_for_hub(lk_sol["ch99_rows"], Fraction(0), "CN")
         mx_sol, _ = compute_ch99_rate_for_hub(lk_sol["ch99_rows"], Fraction(0), "MX")
+        db_sol = compute_drawback_eligible_ch99_rate(lk_sol["ch99_rows"], Fraction(0))
         self.assertEqual(cn_sol, Fraction(65, 100))
         self.assertEqual(mx_sol, Fraction(15, 100))
+        self.assertEqual(db_sol, Fraction(50, 100))
 
         # Auto body parts 8708.29.15: 25% Sec.301 + 25% Sec.232 = 50% CN Ch.99; MX USMCA 0%; PL 15% total cap; drawback 25% (Sec.232 barred)
         lk_auto = lookup_ch99_from_index(idx, "87082915")
@@ -210,6 +215,12 @@ class TestTariffInverterCard(unittest.TestCase):
         # Inverters 8504.40.95: active 9903.88.69 exclusion notice surfaced
         lk_inv = lookup_ch99_from_index(idx, "85044095")
         self.assertTrue(any("9903.88.69" in e and "8504409580" in e for e in lk_inv["exclusion_notices"]))
+
+        # Adversarial /ObjStm with unsupported filter must degrade cleanly without ValueError crash
+        from _usitc_ch99_notes import extract_subchapter_iii_us_notes_text
+
+        bad_pdf = b"%PDF-1.6\n1 0 obj\n<< /Type /ObjStm /N 2 /First 10 /Filter /ASCII85Decode >>\nstream\n~bad!~>\nendstream\nendobj\n%%EOF"
+        self.assertEqual(extract_subchapter_iii_us_notes_text(bad_pdf), "")
 
 
 if __name__ == "__main__":

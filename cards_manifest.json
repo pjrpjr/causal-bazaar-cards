@@ -123,7 +123,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "8320237461ce0b37093443cf8e48e1199ad722e278bbf18f2d867a7e6e155bde",
+  "manifest_sha256": "41e06e4df1380a7ad286343a791354a08c403093ce65181b0bad253989926a08",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1408,7 +1408,7 @@
       "mother": "ambition-main",
       "hand_id": "h_crossborder_rfi_taa_arbitrage_v1",
       "title": "Cross-Border TAA Procurement, Pre-Solicitation SAM.gov RFI Capture & EU TED Bid-Cliff Engine",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -1443,8 +1443,8 @@
         "query": "inverter OR sensor OR router",
         "proposed_origin_iso2": "MX"
       },
-      "card_yaml_sha256": "744ba1d3a38c5b1147b4ef62f8b6d2d1a00cc265c3a2f6102aa69d16944e2bfe",
-      "handler_sha256": "cb7b51ef62dcc3a40ba7aa8ba5769f24cb1e698e79748ee5d1f3eb3fba0d619c"
+      "card_yaml_sha256": "aba0219caed93d257499a55603d9138e132bb2c28c1c91f7be39acd49358c1cd",
+      "handler_sha256": "e13420eb4210de2cce9bff8508d6ca2d0c27a8b1697c3f4de72677c051478640"
     },
     {
       "card_id": "gleif_iso17442_lei_graph_quark_live",
@@ -1839,7 +1839,7 @@
       "mother": "ambition-main",
       "hand_id": "h_z3_hts_tariff_drawback_inverter_v1",
       "title": "Z3 Customs Tariff-Tree Inverter, 19 U.S.C. 1313(j)(2) Drawback Matcher & FTZ/WTO-Art8 Decoupler",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -1875,8 +1875,8 @@
         "mode": "xray",
         "hts_or_keyword": "8504.40"
       },
-      "card_yaml_sha256": "553d409da74a98733354821c06c8ab349fd6675bc91693dcceb1f4be3de51fad",
-      "handler_sha256": "565874ed52fdfaca01d56000a815cfeddc8a589ddff0e31cdd2043eedfa90e3e"
+      "card_yaml_sha256": "30ee8c94dff50b3c217f02b8fce665cefa5bfe29a76433f54c97164595ce1bc1",
+      "handler_sha256": "c62bf7aa0a7d4b197e5dede1adcc17ef8505e19ad9e7175102df7ce14789069e"
     },
     {
       "card_id": "bazaar_seo_geo_dominator_live",

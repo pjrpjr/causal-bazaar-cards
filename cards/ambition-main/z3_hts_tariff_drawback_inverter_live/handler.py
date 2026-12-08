@@ -1,4 +1,4 @@
-"""Stateless Causal Hand (`L2_sovereign_organism` v2.1.0): z3_hts_tariff_drawback_inverter_live ($0.25)."""
+"""Stateless Causal Hand (`L2_sovereign_organism` v2.1.1): z3_hts_tariff_drawback_inverter_live ($0.25)."""
 
 from __future__ import annotations
 
