@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "bank_hosted_grid_signal_oracle_v1"
+mother: "singularity-cmd"
+hand_id: "h_bank_hosted_grid_signal_oracle_v1"
+title: "Live Binance/Hyperliquid Grid Strategy, RSI/EMA Signal & Backtest Oracle (Bank Escrow 70/30)"
+version: "1.0.0"
+layer: "L1_meta_routed"
+tier: "curated"
+parent_meta: ""
+scale: "molecule"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 25
+max_memory_mb: 96
+price_micros: 100000
+archive_cache_ttl_sec: 120
+external_egress: true
+owner_session_id: "2b6e2083-618a-4f15-aa23-f0c526d5fcc6"
+used_cards: []
+required_output_keys: ["ok", "card_id", "upstream_attribution", "market_snapshot", "indicators", "grid_strategy", "historical_grid_backtest", "bank_escrow_split", "billing", "evidence_sha256"]
+outputs_spec: "Fetches live Hyperliquid/Binance.US/Coinbase OHLCV candles, computes Wilder RSI-14, EMA-9/21/50, Bollinger(20,2), ATR-14, exact-Fraction grid ladder, and candle-walk grid backtest attributing chrisleekr/binance-trading-bot (Apache-2.0) with 70% creator escrow allocation."
+inputs_example: {"symbol": "BTCUSDT", "interval": "1h", "limit": 48, "grid_levels": 8, "grid_mode": "geometric", "capital_usd": "1000"}
