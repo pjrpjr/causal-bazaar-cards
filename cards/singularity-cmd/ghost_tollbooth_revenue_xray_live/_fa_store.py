@@ -347,6 +347,8 @@ CREATE TABLE IF NOT EXISTS eu_es_tenders (
     est_value_eur REAL,
     est_value_usd REAL,
     cpv_code TEXT NOT NULL,
+    buyer_name TEXT NOT NULL DEFAULT '',
+    buyer_city TEXT NOT NULL DEFAULT '',
     notice_url TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
@@ -605,6 +607,12 @@ def _migrate_vault_schema(conn: sqlite3.Connection) -> None:
             ALTER TABLE japan_ma_deals_v3 RENAME TO japan_ma_deals;
             """
         )
+    eu_cols = {str(c["name"]) for c in conn.execute("PRAGMA table_info(eu_es_tenders)").fetchall()}
+    if eu_cols:
+        if "buyer_name" not in eu_cols:
+            conn.execute("ALTER TABLE eu_es_tenders ADD COLUMN buyer_name TEXT NOT NULL DEFAULT ''")
+        if "buyer_city" not in eu_cols:
+            conn.execute("ALTER TABLE eu_es_tenders ADD COLUMN buyer_city TEXT NOT NULL DEFAULT ''")
 
 
 class VaultStore:

@@ -53,7 +53,18 @@ def _http_get_bytes(url: str, *, headers: dict[str, str] | None = None, timeout:
     if headers:
         hdrs.update(headers)
     req = urllib.request.Request(url, headers=hdrs)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    try:
+        resp_ctx = urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError:
+        raise
+    except urllib.error.URLError as err:
+        reason_txt = str(err).lower()
+        if any(k in reason_txt for k in ("proxy", "connection refused", "tunnel")):
+            direct_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            resp_ctx = direct_opener.open(req, timeout=timeout)
+        else:
+            raise
+    with resp_ctx as resp:
         raw = resp.read(max_bytes)
         if (resp.headers.get("Content-Encoding") or "").lower() == "gzip" or raw[:2] == b"\x1f\x8b":
             try:
@@ -132,8 +143,15 @@ def _parse_usd_match(num_str: str, unit: str | None) -> float:
     return base
 
 
+_BLOCK_BREAK_RE = re.compile(
+    r"</(?:tr|p|div|li|h[1-6]|table|blockquote|section)\b[^>]*>|<br\s*/?>",
+    re.I,
+)
+_INLINE_SPLIT_NUM_RE = re.compile(r"\b(mil|bil)\s+(lion)\b", re.I)
+
+
 def _extract_sec_text_from_hit(hit: dict[str, Any], *, max_chars: int = 240_000) -> tuple[str, str]:
-    """Fetch primary document text from SEC EFTS hit (_id = 'adsh:filename')."""
+    """Fetch primary document text from SEC EFTS hit (_id = 'adsh:filename'), preserving row/paragraph breaks."""
     hid = str(hit.get("_id") or "")
     src = hit.get("_source") or {}
     ciks = src.get("ciks") or [""]
@@ -144,9 +162,13 @@ def _extract_sec_text_from_hit(hit: dict[str, Any], *, max_chars: int = 240_000)
         return "", ""
     filing_url = f"https://www.sec.gov/Archives/edgar/data/{cik_raw}/{adsh.replace('-', '')}/{fname}"
     try:
-        raw = _http_get_bytes(filing_url, headers={"User-Agent": _SEC_UA}, timeout=14.0, max_bytes=1_200_000)
-        txt = html.unescape(_TAG_RE.sub(" ", raw.decode("utf-8", errors="replace")))
-        txt = re.sub(r"\s+", " ", txt)
+        raw = _http_get_bytes(filing_url, headers={"User-Agent": _SEC_UA}, timeout=14.0, max_bytes=1_500_000)
+        decoded = raw.decode("utf-8", errors="replace")
+        with_breaks = _BLOCK_BREAK_RE.sub("\n", decoded)
+        txt = html.unescape(_TAG_RE.sub(" ", with_breaks))
+        txt = _INLINE_SPLIT_NUM_RE.sub(r"\1\2", txt)
+        txt = re.sub(r"[ \t\r\f\v]+", " ", txt)
+        txt = re.sub(r" *\n+ *", "\n", txt).strip()
         return filing_url, txt[:max_chars]
     except Exception:
         return filing_url, ""
@@ -162,30 +184,54 @@ _IEEPA_SENTENCE_ANCHOR_RE = re.compile(
     r"refund\s+claims?\s+for\s+(?:ieepa\s+)?duties)",
     re.I,
 )
-_IEEPA_BACKREF_RE = re.compile(r"\b(?:of this amount|of such refund|of these refunds|thereof)\b", re.I)
+_IEEPA_BACKREF_RE = re.compile(
+    r"\b(?:of this amount|of this (?:expected )?recovery|of such (?:refund|recovery|benefit)|of these (?:refunds|recoveries|repayments)|thereof)\b",
+    re.I,
+)
 _CUSTOMER_REFUND_RE = re.compile(
-    r"(?:customer\s+(?:tariff\s+)?refund|tariff\s+customer\s+repayment|refunds?\s+to\s+customers)",
+    r"(?:customer\s+(?:tariff\s+)?(?:refunds?|repayments?)|"
+    r"(?:tariff|ieepa)\s+customer\s+repayments?|"
+    r"(?:refunds?|repayments?)\s+to\s+customers)",
     re.I,
 )
-_NON_REFUND_METRIC_RE = re.compile(
-    r"(?:net\s+sales|pro\s+forma|working\s+capital|cash\s+and\s+cash\s+equivalents|"
-    r"share\s+repurchases|gross\s+profit\s+increased|interest\s+income|interest\s+earned|"
-    r"related\s+interest|free\s+cash\s+flow\s+of|cash\s+provided\s+by\s+operating\s+activities\s+of)",
+_FIN_STATEMENT_BLOCK_RE = re.compile(
+    r"(?:consolidated\s+statements?\s+of\s+(?:income|operations|cash\s+flows|financial\s+position)|"
+    r"reconciliation\s+of\s+gaap\b|"
+    r"\(in\s+thousands(?:,\s*except|\s*,\s*unaudited|\))|"
+    r"excluded\s+from\s+non-gaap\s*:)",
     re.I,
 )
+_FIN_TABLE_ROW_METRIC_RE = re.compile(
+    r"\b(?:net\s+sales|cost\s+of\s+goods\s+sold|cost\s+of\s+sales|(?:gaap|non-gaap)\s+gross\s+profit|"
+    r"gross\s+profit|operating\s+income|net\s+income|selling,\s*general\s+and\s+administrative|"
+    r"depreciation\s+and\s+amortization|adjusted\s+ebitda|income\s+tax\s+(?:expense|benefit))\b",
+    re.I,
+)
+_MULTI_NUM_COLUMNS_RE = re.compile(r"(?:\$?\s*\(?[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?\)?\s*){2,}")
 
 
 def _split_prose_sentences(text: str) -> list[str]:
-    """Split SEC HTML-stripped prose on bullet glyphs, tildes, footnote headers, and sentence boundaries."""
-    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
-    if not cleaned:
-        return []
-    masked = _ABBREV_DOT_RE.sub(lambda m: m.group(1) + "<DOT>", cleaned)
-    parts = re.split(
-        r"\s*[•◦●▪■·]\s+|\s*~\s+|(?<=[.!?])\s+(?=[A-Z0-9*\"“(\[\$])|\s+(?=\d{1,2}\.\s+[A-Z])",
-        masked,
-    )
-    return [p.replace("<DOT>", ".").strip() for p in parts if p.strip()]
+    """Split SEC HTML-stripped prose on row breaks, bullets, tildes, closing quotes, and sentence boundaries."""
+    raw_lines = re.split(r"\n+", str(text or ""))
+    out: list[str] = []
+    for raw_ln in raw_lines:
+        cleaned = re.sub(r"\s+", " ", raw_ln).strip()
+        if not cleaned:
+            continue
+        masked = _ABBREV_DOT_RE.sub(lambda m: m.group(1) + "<DOT>", cleaned)
+        parts = re.split(
+            r"\s*[•◦●▪■·]\s+|\s*~\s+|"
+            r"(?:(?<=[.!?])|(?<=[.!?:][”\"’'\)\]]))\s+(?=[A-Z0-9*\"“(\[\$])|"
+            r"\s+(?=\d{1,2}\.\s+[A-Z])|"
+            r"\s+(?=CONSOLIDATED\s+STATEMENTS?\s+OF\b)|"
+            r"\s+(?=RECONCILIATION\s+OF\s+GAAP\b)",
+            masked,
+        )
+        for p in parts:
+            s = p.replace("<DOT>", ".").strip()
+            if s:
+                out.append(s)
+    return out
 
 
 _DIRECT_REFUND_BEFORE_RE = re.compile(
@@ -197,18 +243,38 @@ _DIRECT_REFUND_BEFORE_RE = re.compile(
     re.I,
 )
 _DIRECT_REFUND_AFTER_RE = re.compile(
-    r"^\s*(?:of|in|for|related\s+to)?\s*(?:net\s+|estimated\s+|total\s+)?"
+    r"^\s*(?:of|in|for|related\s+to)?\s*(?:net\s+|estimated\s+|total\s+|gross\s+|pre-tax\s+|after-tax\s+)?"
     r"(?:international\s+emergency\s+economic\s+powers\s+act|ieepa|tariff\s+refund|tariff\s+duty|"
-    r"duty\s+refund|duties\s+previously|related\s+to\s+refund\s+claims?)",
+    r"duty\s+refund|duties\s+previously|related\s+to\s+refund\s+claims?|"
+    r"(?:benefit|recovery|refund|repayment|receivable)s?\s+(?:related\s+to|of|for)\s+(?:the\s+)?(?:expected\s+)?(?:recovery|refund|repayment|ieepa|tariff|dut))",
     re.I,
 )
 _METRIC_TOTAL_BEFORE_RE = re.compile(
-    r"(?:net\s+sales|operating\s+income|adjusted\s+operating\s+income|gross\s+profit|net\s+income|"
-    r"adjusted\s+ebitda[¹1]?|ebitda|working\s+capital|cash\s+provided\s+by|free\s+cash\s+flow|"
+    r"(?:net\s+sales|operating\s+income|adjusted\s+operating\s+income|gross\s+profit|gaap\s+gross\s+profit|"
+    r"non-gaap\s+gross\s+profit|net\s+income|adjusted\s+ebitda[¹1]?|ebitda|working\s+capital|"
+    r"cash\s+provided\s+by|free\s+cash\s+flow|cost\s+of\s+goods\s+sold|"
     r"operating\s+expenses|share\s+repurchases|compared\s+to)\s*"
     r"(?:increased|decreased|grew|rose|fell|was|were|remained|of|to)?\s*(?:[0-9.]+%\s+to\s+)?$",
     re.I,
 )
+
+
+def _is_tabular_financial_context(sent: str, before: str, after: str) -> bool:
+    """Reject financial-statement table lines / multi-column GAAP totals so revenue/gross profit never leaks."""
+    if _FIN_STATEMENT_BLOCK_RE.search(sent) and not re.search(
+        r"\b(?:recognized|pursuing|received|expected\s+recovery|Supreme\s+Court|ruling)\b", sent, re.I
+    ):
+        return True
+    if _FIN_TABLE_ROW_METRIC_RE.search(before[-140:]) and _MULTI_NUM_COLUMNS_RE.search(f"{before[-80:]} {after[:80]}"):
+        return True
+    if _FIN_TABLE_ROW_METRIC_RE.search(before[-140:]) and not re.search(
+        r"\b(?:ieepa|tariff\s+refund|duty\s+refund|refund\s+claim|expected\s+recovery|favorably\s+impacted)\b",
+        before[-120:],
+        re.I,
+    ):
+        if "excluded from non-gaap" in after[:90].lower() or _MULTI_NUM_COLUMNS_RE.search(before[-100:]):
+            return True
+    return False
 
 
 def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
@@ -235,7 +301,7 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
         if is_ieepa:
             matched_sentences.append(sent)
             prev_was_ieepa = True
-        elif prev_was_ieepa and _IEEPA_BACKREF_RE.search(sent):
+        elif prev_was_ieepa and (_IEEPA_BACKREF_RE.search(sent) or _CUSTOMER_REFUND_RE.search(sent)):
             matched_sentences.append(sent)
             prev_was_ieepa = True
         else:
@@ -261,7 +327,7 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
     customer_refund_usd: float | None = None
     has_factory = 0
     customer_flag = 0
-    best_sentence = matched_sentences[0]
+    best_sentence = ""
 
     for sent in matched_sentences:
         slow = sent.lower()
@@ -275,22 +341,24 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
             if val < 100_000.0 or val > 50_000_000_000.0:
                 continue
 
-            before_raw = sent[max(0, m.start() - 105): m.start()]
-            after_raw = sent[m.end(): min(len(sent), m.end() + 105)]
+            before_raw = sent[max(0, m.start() - 140): m.start()]
+            after_raw = sent[m.end(): min(len(sent), m.end() + 140)]
             before = before_raw.lower()
             after = after_raw.lower()
             clause_before = re.split(r"[,;]", before)[-1]
             clause_after = re.split(r"[,;]", after)[0]
             local_clause = f"{clause_before} {clause_after}"
 
-            # Exclude interest-only, cash balance, or non-IEEPA baseline / metric totals
+            # Exclude financial-statement table columns, interest-only, cash balance, or non-IEEPA baseline / metric totals
+            if _is_tabular_financial_context(sent, before, after):
+                continue
             if re.search(r"^(?:\s+(?:of|in))?\s*(?:related\s+)?interest\b", after[:45]):
                 continue
             if re.search(r"^\s+in\s+(?:cash|working\s+capital|debt|inventory)\b", after[:35]):
                 continue
             if "excluding" in clause_before and "tariff" not in clause_after and "ieepa" not in clause_after:
                 continue
-            if _METRIC_TOTAL_BEFORE_RE.search(before[-65:]) and not _DIRECT_REFUND_AFTER_RE.search(after[:75]):
+            if _METRIC_TOTAL_BEFORE_RE.search(before[-65:]) and not _DIRECT_REFUND_AFTER_RE.search(after[:95]):
                 continue
             # Also exclude "paid approximately $X in tariffs under the IEEPA" when classifying refund vs paid tariffs
             is_tariffs_paid = bool(re.search(r"paid\s+(?:approximately\s+)?$", before[-30:]) and re.search(r"^\s+in\s+tariffs\b", after[:25]))
@@ -308,11 +376,12 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
                     customer_refund_usd = val
             elif not is_tariffs_paid and (
                 _DIRECT_REFUND_BEFORE_RE.search(before[-95:])
-                or _DIRECT_REFUND_AFTER_RE.search(after[:95])
+                or _DIRECT_REFUND_AFTER_RE.search(after[:115])
                 or (
                     "tariff refund" in local_clause
                     or "ieepa" in local_clause
                     or "duty refund" in local_clause
+                    or ("recovery" in local_clause and ("tariff" in local_clause or "duties" in local_clause))
                 )
             ):
                 # Extra guard against "Operating Income of $15.1 million, which include $3.2 million"
@@ -323,7 +392,10 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
                     refund_claimed = val
                     best_sentence = sent
 
-    joined_snippet = " | ".join(matched_sentences)
+    non_table_sents = [s for s in matched_sentences if not _FIN_STATEMENT_BLOCK_RE.search(s)]
+    if not best_sentence:
+        best_sentence = max(non_table_sents, key=len) if non_table_sents else matched_sentences[0]
+    joined_snippet = re.sub(r"\s+", " ", " | ".join(non_table_sents) or " | ".join(matched_sentences))
     return {
         "refund_claimed_usd": refund_claimed,
         "factory_payable_usd": factory_payable,
@@ -333,7 +405,7 @@ def extract_ieepa_amounts_from_text(text: str) -> dict[str, Any]:
         "factory_usd": factory_payable,
         "has_factory": has_factory,
         "customer_refund_program_flag": customer_flag,
-        "ieepa_sentence": best_sentence[:500],
+        "ieepa_sentence": re.sub(r"\s+", " ", best_sentence).strip()[:500],
         "snippet": joined_snippet[:420],
     }
 

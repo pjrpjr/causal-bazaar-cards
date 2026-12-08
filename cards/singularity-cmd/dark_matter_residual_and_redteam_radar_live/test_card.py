@@ -58,6 +58,25 @@ class TestCard(unittest.TestCase):
             self.assertFalse(r_bad["ok"])
             self.assertEqual(r_bad["billing"]["price_micros_effective"], 0)
 
+            with mod._fa_store.VaultStore(vdb) as st:
+                now = mod._fa_telescopes._fa_security.utc_now_iso()
+                st.conn.execute(
+                    "INSERT OR REPLACE INTO redteam_kills VALUES(?,?,?,?,?,?,?,?)",
+                    ("k_capr", "CAPR", "fda_prv_residuals", "CAPRICOR", "K1_STALE_OR_DISPROVED", "SEC 8-K CRL", "SEC 8-K CAPR", now),
+                )
+                st.conn.commit()
+            orig_disprove = mod._fa_telescopes._fa_redteam._default_sec_disprove_check
+            orig_mcap = mod._fa_telescopes._fa_redteam._default_mcap_probe
+            try:
+                mod._fa_telescopes._fa_redteam._default_sec_disprove_check = lambda *a, **kw: {"disproved": False, "evidence": ""}
+                mod._fa_telescopes._fa_redteam._default_mcap_probe = lambda t: 500_000_000.0
+                r_capr = mod.handle({"mode": "redteam_verify", "ticker": "CAPR"}, ctx)
+                self.assertTrue(r_capr["ok"])
+                self.assertEqual(r_capr["data"]["status"], "EXECUTED_BY_REDTEAM")
+            finally:
+                mod._fa_telescopes._fa_redteam._default_sec_disprove_check = orig_disprove
+                mod._fa_telescopes._fa_redteam._default_mcap_probe = orig_mcap
+
 
 if __name__ == "__main__":
     unittest.main()

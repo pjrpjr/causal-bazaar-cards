@@ -6,9 +6,12 @@ import concurrent.futures
 import gzip
 import json
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 try:
@@ -20,8 +23,13 @@ except ImportError:
 _UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 
 _SCRIPT_SRC_RE = re.compile(r'<script[^>]+src=["\']([^"\']+\.(?:js|mjs)(?:\?[^"\']*)?)["\']', re.I)
+_LINK_PRELOAD_JS_RE = re.compile(
+    r'<link[^>]+(?:as=["\']script["\']|rel=["\']modulepreload["\'])[^>]+href=["\']([^"\']+\.(?:js|mjs)(?:\?[^"\']*)?)["\']|'
+    r'<link[^>]+href=["\']([^"\']+\.(?:js|mjs)(?:\?[^"\']*)?)["\'][^>]+(?:as=["\']script["\']|rel=["\']modulepreload["\'])',
+    re.I,
+)
 _INLINE_NEXT_CHUNK_RE = re.compile(r'["\'](/_next/static/[^"\']+\.js(?:\?[^"\']*)?)["\']')
-_BUILD_MANIFEST_CHUNK_RE = re.compile(r'["\']((?:static/)?chunks/[^"\']+\.js(?:\?[^"\']*)?)["\']')
+_BUILD_MANIFEST_CHUNK_RE = re.compile(r'["\']((?:static/|/_next/static/)?chunks/[^"\']+\.js(?:\?[^"\']*)?)["\']')
 _WASM_SRC_RE = re.compile(r'["\']([^"\']+\.wasm(?:\?[^"\']*)?)["\']', re.I)
 _API_ROUTE_RE = re.compile(r'["\'](/api/[a-zA-Z0-9_./${}:-]{2,96})["\']')
 _GQL_TRPC_RE = re.compile(r'["\'](/(?:graphql|trpc/[a-zA-Z0-9_.-]{1,64}))["\']')
@@ -31,13 +39,57 @@ _ECON_CONST_RE = re.compile(
     r'([0-9]+(?:\.[0-9]+)?|true|false|"[0-9.$%]+")',
     re.I,
 )
-_DOLLAR_RE = re.compile(r'\$([0-9]{1,4}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(?:/\s*(?:mo|month|yr|year|seat|user|1k|spin))?', re.I)
 _PRICING_DOLLAR_RE = re.compile(
-    r'\$([0-9]{1,4}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*(/\s*(?:mo|month|yr|year|seat|user|1k|spin|credit|gb))?',
+    r'\$([0-9]{1,4}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*'
+    r'(\s*(?:million|billion|thousand|[kmb]\b))?\s*'
+    r'((?:/\s*(?:user\s*/\s*|seat\s*/\s*|member\s*/\s*|project\s*/\s*|block\s*/\s*|domain\s*/\s*)?'
+    r'(?:mo|month|yr|year|seat|user|1k|1m|spin|credit|gb|query|view|request)|'
+    r'per\s+(?:user\s*/\s*|seat\s*/\s*|member\s*/\s*)?(?:mo|month|yr|year|seat|user|1k|1,?000|1m|domain|block|gb)))?',
     re.I,
 )
-_TAG_STRIP_BLOCK_RE = re.compile(r'<(script|style|svg|noscript)\b[^>]*>.*?</\1>', re.I | re.S)
+_TAG_STRIP_BLOCK_RE = re.compile(r'<(script|style|svg|noscript|template)\b[^>]*>.*?</\1>', re.I | re.S)
 _HTML_TAG_RE = re.compile(r'<[^>]+>')
+_PROMO_OR_NONPRICE_BEFORE_RE = re.compile(
+    r'\b(?:save|saving|savings|up\s+to|worth|win|winning|prize|jackpot|valued\s+at|value\s+of|'
+    r'over|under|at\s+least|raise|raised|funding|invest(?:ed)?|spent|spend|get\s+back|'
+    r'benefit(?:s)?|discount|credit(?:s)?\s+worth|free\s+credits?|reimburse(?:ment)?|bonus)\s*$',
+    re.I,
+)
+_NON_SUB_TIER_AFTER_RE = re.compile(
+    r'^\s*(?:towards|credits?\b|in\s+credits?\b|in\s+benefits?\b|off\b|back\b|bonus\b|'
+    r'base\s+fee\b|one-time\b|'
+    r'per\s+(?:1k|1,?000|1m|25k|gb|credit|query|view|request|spin|call|domain|block|project)\b|'
+    r'/\s*(?:1k|1m|gb|credit|query|view|request|spin|call|project|domain|block)\b)',
+    re.I,
+)
+_TIER_NAME_BEFORE_RE = re.compile(
+    r'\b(starter|basic|standard|solo|plus|core|pro|professional|premium|team|teams|'
+    r'business|growth|scale|super|ultra|hacker|developer|individual|creator|enterprise|add-on)\b',
+    re.I,
+)
+_TIER_CANON_MAP: dict[str, str] = {
+    "teams": "team",
+    "professional": "pro",
+    "basic": "starter",
+    "standard": "starter",
+    "solo": "starter",
+    "hacker": "starter",
+    "core": "starter",
+    "premium": "pro",
+    "plus": "plus",
+    "starter": "starter",
+    "pro": "pro",
+    "team": "team",
+    "business": "business",
+    "growth": "growth",
+    "scale": "scale",
+    "super": "super",
+    "ultra": "ultra",
+    "developer": "developer",
+    "individual": "individual",
+    "creator": "creator",
+    "enterprise": "enterprise",
+}
 
 _STACK_SIGNATURES: dict[str, tuple[str, ...]] = {
     "privy": ("privy.io", "auth.privy.io", "usePrivy"),
@@ -69,6 +121,19 @@ _STACK_SIGNATURES: dict[str, tuple[str, ...]] = {
 _SAFE_PUBLIC_PROBE_HINTS = ("config", "all", "public", "plans", "pricing", "tiers", "status", "health", "machines", "catalog", "flags")
 
 
+def _open_url_with_proxy_fallback(req: urllib.request.Request, *, timeout: float) -> Any:
+    try:
+        return urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError:
+        raise
+    except urllib.error.URLError as err:
+        reason_txt = str(err).lower()
+        if any(k in reason_txt for k in ("proxy", "connection refused", "tunnel")):
+            direct_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            return direct_opener.open(req, timeout=timeout)
+        raise
+
+
 def _fetch_text(url: str, *, max_bytes: int = 1_200_000, timeout: float = 10.0) -> tuple[int, str, str]:
     """Fetch public HTTPS text safely with gzip decode and size bounds."""
     _fa_security.safe_public_https_url(url, resolve_dns=True)
@@ -77,10 +142,11 @@ def _fetch_text(url: str, *, max_bytes: int = 1_200_000, timeout: float = 10.0) 
         headers={
             "User-Agent": _UA,
             "Accept": "text/html,application/json,application/javascript,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
             "Accept-Encoding": "gzip",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with _open_url_with_proxy_fallback(req, timeout=timeout) as resp:
         status = int(getattr(resp, "status", 200) or 200)
         ctype = str(resp.headers.get("Content-Type") or "")
         raw = resp.read(max_bytes + 1)
@@ -90,27 +156,168 @@ def _fetch_text(url: str, *, max_bytes: int = 1_200_000, timeout: float = 10.0) 
             try:
                 raw = gzip.decompress(raw)
             except OSError:
-                pass
+                try:
+                    raw = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw)
+                except zlib.error:
+                    pass
         return status, ctype, raw.decode("utf-8", errors="replace")
 
 
-def _extract_visible_pricing_points(html_text: str) -> list[float]:
-    """Extract clean pricing dollar figures from visible HTML text, stripping JS/CSS/SVG noise."""
+def _extract_pricing_tiers(html_text: str) -> dict[str, Any]:
+    """Extract structured SaaS pricing tiers (monthly/annual/general) cleanly while rejecting promo/marketing figures."""
     no_blocks = _TAG_STRIP_BLOCK_RE.sub(" ", str(html_text or ""))
     visible = re.sub(r"\s+", " ", _HTML_TAG_RE.sub(" ", no_blocks))
-    points: set[float] = set()
+
+    monthly_items: list[dict[str, Any]] = []
+    annual_items: list[dict[str, Any]] = []
+    general_points: set[float] = set()
+
     for m in _PRICING_DOLLAR_RE.finditer(visible):
+        if m.group(2):
+            continue
         try:
             val = float(m.group(1).replace(",", ""))
         except ValueError:
             continue
         if not (1.0 <= val <= 50_000.0):
             continue
-        has_unit = bool(m.group(2))
-        ctx = visible[max(0, m.start() - 45): min(len(visible), m.end() + 45)].lower()
-        if has_unit or (val >= 5.0 and any(k in ctx for k in ("plan", "pricing", "tier", "month", "year", "annual", "pro", "team", "starter", "enterprise", "pack", "spin"))):
-            points.add(val)
-    return sorted(points)[:16]
+
+        pre = visible[max(0, m.start() - 48): m.start()]
+        post = visible[m.end(): min(len(visible), m.end() + 48)]
+        if _PROMO_OR_NONPRICE_BEFORE_RE.search(pre):
+            continue
+        if _NON_SUB_TIER_AFTER_RE.search(post):
+            continue
+        if re.search(r"\badd-?on\b|\bbase\s+fee\b", f"{pre[-36:]} {post[:36]}", re.I):
+            continue
+
+        unit_raw = str(m.group(3) or "").lower()
+        unit_tail = f"{unit_raw} {post[:32]}".lower()
+        near_ctx = f"{pre[-36:]} {post[:36]}".lower()
+        is_monthly = bool(
+            re.search(
+                r"(?:/\s*|\bper\s+)(?:user\s*/\s*|seat\s*/\s*|member\s*/\s*)?(?:mo|month)\b|billed\s+monthly",
+                unit_tail,
+                re.I,
+            )
+        )
+        is_annual = bool(
+            not is_monthly
+            and re.search(r"(?:/\s*|\bper\s+)(?:yr|year)\b|per\s+year\b|annually\b", unit_tail, re.I)
+        )
+        has_plan_kw = any(
+            k in near_ctx
+            for k in ("plan", "pricing", "tier", "month", "year", "annual", "pro", "team", "starter", "basic", "standard", "plus", "business", "enterprise", "core", "hacker")
+        )
+        if not (is_monthly or is_annual or (val >= 5.0 and has_plan_kw)):
+            continue
+
+        tier_matches = _TIER_NAME_BEFORE_RE.findall(pre[-42:])
+        raw_tier = tier_matches[-1].lower() if tier_matches else ""
+        if raw_tier == "add-on":
+            continue
+        canon_tier = _TIER_CANON_MAP.get(raw_tier, raw_tier)
+        if is_monthly:
+            monthly_items.append({"tier": canon_tier, "raw_tier": raw_tier, "price_usd": val})
+        elif is_annual:
+            annual_items.append({"tier": canon_tier, "raw_tier": raw_tier, "price_usd": val})
+        else:
+            general_points.add(val)
+
+    # Deduplicate per-tier keeping distinct prices (prefer non-discounted list or unique values)
+    monthly_prices = sorted({float(it["price_usd"]) for it in monthly_items})[:16]
+    annual_prices = sorted({float(it["price_usd"]) for it in annual_items})[:16]
+    all_points = sorted(set(monthly_prices) | set(annual_prices) | general_points)[:16]
+
+    tier_map: dict[str, float] = {}
+    for it in monthly_items:
+        t = str(it.get("tier") or "")
+        if t:
+            # When a card shows strikethrough or annual vs monthly, keep first/highest list monthly price for that named tier
+            prev = tier_map.get(t)
+            if prev is None or float(it["price_usd"]) > prev:
+                tier_map[t] = float(it["price_usd"])
+    if not monthly_items and annual_items:
+        for it in annual_items:
+            t = str(it.get("tier") or "")
+            m_eq = round(float(it["price_usd"]) / 12.0, 2)
+            if t and m_eq >= 1.0:
+                prev = tier_map.get(t)
+                if prev is None or m_eq > prev:
+                    tier_map[t] = m_eq
+
+    return {
+        "monthly_prices_usd": monthly_prices,
+        "annual_prices_usd": annual_prices,
+        "monthly_equiv_from_annual_usd": sorted({round(p / 12.0, 2) for p in annual_prices if p >= 12.0})[:16] if (not monthly_prices and annual_prices) else [],
+        "all_prices_usd": all_points,
+        "named_tiers_usd": tier_map,
+        "has_recurring_saas": bool(monthly_prices or annual_prices),
+    }
+
+
+def _extract_visible_pricing_points(html_text: str) -> list[float]:
+    """Extract clean pricing dollar figures from visible HTML text, stripping JS/CSS/SVG/promo noise."""
+    parsed = _extract_pricing_tiers(html_text)
+    if parsed["monthly_prices_usd"]:
+        return parsed["monthly_prices_usd"]
+    return parsed["all_prices_usd"]
+
+
+def _compare_pricing_snapshots(old_info: dict[str, Any], new_info: dict[str, Any]) -> tuple[bool, float | None, list[dict[str, Any]]]:
+    """Compare old vs new structured pricing tiers cleanly without naive min/max distortion."""
+    old_named = old_info.get("named_tiers_usd") or {}
+    new_named = new_info.get("named_tiers_usd") or {}
+    comparisons: list[dict[str, Any]] = []
+
+    # 1. Direct named-tier matches across recurring SaaS tiers (e.g. Pro $20 -> Pro $90/+350%)
+    for tname in sorted(set(old_named.keys()) & set(new_named.keys())):
+        op = float(old_named[tname])
+        np_val = float(new_named[tname])
+        if op > 0:
+            pct = round((np_val - op) / op * 100.0, 2)
+            comparisons.append({"match": "named_tier", "tier": tname, "old_usd": op, "new_usd": np_val, "pct_change": pct})
+
+    old_m = list(old_info.get("monthly_prices_usd") or old_info.get("monthly_equiv_from_annual_usd") or [])
+    new_m = list(new_info.get("monthly_prices_usd") or new_info.get("monthly_equiv_from_annual_usd") or [])
+
+    # 2. Aligned sorted monthly tier ladder (catches renamed tiers like Standard/Plus -> Basic/Business $8->$10 = +25%)
+    if old_m and new_m:
+        if len(old_m) == len(new_m):
+            for idx, (op, np_val) in enumerate(zip(old_m, new_m)):
+                if op > 0:
+                    pct = round((np_val - op) / op * 100.0, 2)
+                    comparisons.append({"match": f"ladder_idx_{idx}", "tier": f"tier_{idx}", "old_usd": op, "new_usd": np_val, "pct_change": pct})
+        elif not comparisons:
+            # Only compare entry/median paid tiers when no named tier matched (avoids false hikes when optional add-ons drop)
+            op_entry, np_entry = old_m[0], new_m[0]
+            if op_entry > 0:
+                comparisons.append({
+                    "match": "entry_paid_tier",
+                    "tier": "entry",
+                    "old_usd": op_entry,
+                    "new_usd": np_entry,
+                    "pct_change": round((np_entry - op_entry) / op_entry * 100.0, 2),
+                })
+            op_med = old_m[len(old_m) // 2]
+            np_med = new_m[len(new_m) // 2]
+            if op_med > 0:
+                comparisons.append({
+                    "match": "median_tier",
+                    "tier": "median",
+                    "old_usd": op_med,
+                    "new_usd": np_med,
+                    "pct_change": round((np_med - op_med) / op_med * 100.0, 2),
+                })
+
+    if not comparisons:
+        return False, None, []
+
+    max_hike = max(float(c["pct_change"]) for c in comparisons)
+    # Require >= 25% real tier hike across verified recurring SaaS snapshots
+    positive_hikes = [c for c in comparisons if float(c["pct_change"]) >= 25.0]
+    detected = bool(positive_hikes and old_info.get("has_recurring_saas") and new_info.get("has_recurring_saas"))
+    return detected, round(max_hike, 2), comparisons[:12]
 
 
 def extract_bundle_intelligence(base_url: str, html_text: str, bundle_texts: list[tuple[str, str]]) -> dict[str, Any]:
@@ -250,7 +457,7 @@ def _probe_public_configs(origin: str, routes: list[str], *, max_probes: int = 1
                 buyback_pcts: set[float] = set()
                 hidden_whales: list[dict[str, Any]] = []
                 sample_names: list[str] = []
-                for item in obj[:600]:
+                for item in obj[:2000]:
                     if isinstance(item, dict):
                         pv = _extract_nested_price(item)
                         if pv is not None and pv > max_price:
@@ -294,24 +501,65 @@ def _probe_public_configs(origin: str, routes: list[str], *, max_probes: int = 1
 
 
 def fetch_wayback_pricing_history(url: str, *, timeout: float = 12.0) -> dict[str, Any]:
-    """Inspect multi-path Wayback Machine CDX snapshots for pricing-page evolution & hikes."""
-    import time
-    from datetime import datetime, timedelta, timezone
-
+    """Inspect multi-path Wayback Machine CDX snapshots (36m head+tail) for SaaS pricing evolution & >=25% hikes."""
     validated = _fa_security.safe_public_https_url(url)
     parsed = urllib.parse.urlparse(validated)
     host = (parsed.hostname or "").lower()
     if not host:
         return {"ok": False, "snapshots": []}
 
-    from_ym = (datetime.now(timezone.utc) - timedelta(days=730)).strftime("%Y%m")
+    from_ym = (datetime.now(timezone.utc) - timedelta(days=1095)).strftime("%Y%m")
+    bare_host = host[4:] if host.startswith("www.") else host
     probe_urls = [
         f"https://{host}/pricing",
         f"https://{host}/plans",
-        f"https://{host}/",
     ]
-    if not host.startswith("www."):
-        probe_urls.append(f"https://www.{host}/pricing")
+    if host.startswith("www."):
+        probe_urls.append(f"https://{bare_host}/pricing")
+    else:
+        probe_urls.append(f"https://www.{bare_host}/pricing")
+    probe_urls.append(f"https://{host}/")
+
+    def _fetch_with_backoff(target_url: str, *, max_bytes: int) -> str:
+        for attempt in range(3):
+            try:
+                _, _, raw = _fetch_text(target_url, max_bytes=max_bytes, timeout=timeout)
+                return raw
+            except urllib.error.HTTPError as exc:
+                if exc.code in (429, 503, 504) and attempt < 2:
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    try:
+                        wait_s = min(8.0, max(1.5, float(retry_after))) if retry_after else (2.5 * (attempt + 1))
+                    except ValueError:
+                        wait_s = 2.5 * (attempt + 1)
+                    time.sleep(wait_s)
+                    continue
+                raise
+            except Exception:
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                raise
+        return ""
+
+    def _parse_cdx_rows(raw: str, target_u: str, *, prefix: bool) -> list[dict[str, str]]:
+        rows = json.loads(raw)
+        out: list[dict[str, str]] = []
+        if isinstance(rows, list) and len(rows) > 1:
+            for row in rows[1:]:
+                if isinstance(row, list) and len(row) >= 3:
+                    ts = str(row[1])
+                    orig = str(row[2])
+                    if prefix and not any(k in orig.lower() for k in ("pricing", "plans", "plan")):
+                        continue
+                    out.append({
+                        "timestamp": ts,
+                        "month": f"{ts[:4]}-{ts[4:6]}" if len(ts) >= 6 else ts,
+                        "original_url": orig,
+                        "archive_url": f"https://web.archive.org/web/{ts}id_/{orig}",
+                        "probed_path": target_u,
+                    })
+        return out
 
     def _cdx_query(target_u: str, *, prefix: bool = False) -> list[dict[str, str]]:
         qs_dict: dict[str, str] = {
@@ -320,41 +568,34 @@ def fetch_wayback_pricing_history(url: str, *, timeout: float = 12.0) -> dict[st
             "filter": "statuscode:200",
             "collapse": "timestamp:6",
             "from": from_ym,
-            "limit": "10",
+            "limit": "48",
         }
         if prefix:
             qs_dict["matchType"] = "prefix"
         cdx_url = "https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode(qs_dict)
-        for attempt in range(2):
-            try:
-                _, _, raw = _fetch_text(cdx_url, max_bytes=160_000, timeout=timeout)
-                rows = json.loads(raw)
-                out: list[dict[str, str]] = []
-                if isinstance(rows, list) and len(rows) > 1:
-                    for row in rows[1:]:
-                        if isinstance(row, list) and len(row) >= 3:
-                            ts = str(row[1])
-                            orig = str(row[2])
-                            if prefix and not any(k in orig.lower() for k in ("pricing", "plans", "plan")):
-                                continue
-                            out.append({
-                                "timestamp": ts,
-                                "month": f"{ts[:4]}-{ts[4:6]}" if len(ts) >= 6 else ts,
-                                "original_url": orig,
-                                "archive_url": f"https://web.archive.org/web/{ts}id_/{orig}",
-                                "probed_path": target_u,
-                            })
-                return out
-            except Exception:
-                if attempt == 0:
-                    time.sleep(1.5)
-        return []
+        try:
+            raw = _fetch_with_backoff(cdx_url, max_bytes=220_000)
+            out = _parse_cdx_rows(raw, target_u, prefix=prefix)
+            # If CDX hit the 48-row ceiling, also pull latest tail (-4) so newest month is never truncated
+            if len(out) >= 48 and not prefix:
+                qs_tail = dict(qs_dict)
+                qs_tail["limit"] = "-4"
+                time.sleep(1.0)
+                raw_tail = _fetch_with_backoff("https://web.archive.org/cdx/search/cdx?" + urllib.parse.urlencode(qs_tail), max_bytes=80_000)
+                seen_ts = {x["timestamp"] for x in out}
+                for item in _parse_cdx_rows(raw_tail, target_u, prefix=False):
+                    if item["timestamp"] not in seen_ts:
+                        seen_ts.add(item["timestamp"])
+                        out.append(item)
+                out.sort(key=lambda x: x["timestamp"])
+            return out
+        except Exception:
+            return []
 
-    # Polite sequential querying with early stop once a pricing/plans path hits >=2 snapshots (avoids Archive.org rate bans)
     path_snaps: dict[str, list[dict[str, str]]] = {}
     for idx_p, pu in enumerate(probe_urls):
         if idx_p > 0:
-            time.sleep(0.7)
+            time.sleep(1.0)
         res = _cdx_query(pu)
         if res:
             path_snaps[pu] = res
@@ -362,12 +603,11 @@ def fetch_wayback_pricing_history(url: str, *, timeout: float = 12.0) -> dict[st
                 break
 
     if not path_snaps:
-        time.sleep(0.8)
+        time.sleep(1.0)
         fb = _cdx_query(f"{host}/*", prefix=True)
         if fb:
             path_snaps[f"{host}/*"] = fb
 
-    # Prefer /pricing or /plans with >=2 snapshots, else richest snapshot path
     snaps: list[dict[str, str]] = []
     chosen_path = ""
     for pu in probe_urls + [f"{host}/*"]:
@@ -385,29 +625,25 @@ def fetch_wayback_pricing_history(url: str, *, timeout: float = 12.0) -> dict[st
     if len(snaps) >= 2:
         try:
             old_snap, new_snap = snaps[0], snaps[-1]
-            _, _, old_html = _fetch_text(old_snap["archive_url"], max_bytes=350_000, timeout=timeout)
-            time.sleep(0.7)
-            _, _, new_html = _fetch_text(new_snap["archive_url"], max_bytes=350_000, timeout=timeout)
-            old_prices = _extract_visible_pricing_points(old_html)
-            new_prices = _extract_visible_pricing_points(new_html)
-            if old_prices and new_prices:
-                old_max = max(old_prices)
-                new_max = max(new_prices)
-                old_min = min(old_prices)
-                new_min = min(new_prices)
-                max_pct = ((new_max - old_max) / old_max * 100.0) if old_max > 0 else 0.0
-                min_pct = ((new_min - old_min) / old_min * 100.0) if old_min > 0 else 0.0
-                price_hike_pct = round(max(max_pct, min_pct), 2)
-                if price_hike_pct >= 25.0:
-                    price_hike_detected = True
+            old_html = _fetch_with_backoff(old_snap["archive_url"], max_bytes=950_000)
+            time.sleep(1.1)
+            new_html = _fetch_with_backoff(new_snap["archive_url"], max_bytes=950_000)
+            old_info = _extract_pricing_tiers(old_html)
+            new_info = _extract_pricing_tiers(new_html)
+            old_prices = old_info["monthly_prices_usd"] or old_info["all_prices_usd"]
+            new_prices = new_info["monthly_prices_usd"] or new_info["all_prices_usd"]
+            price_hike_detected, price_hike_pct, comparisons = _compare_pricing_snapshots(old_info, new_info)
             price_diff = {
                 "probed_path": chosen_path,
                 "oldest_month": old_snap["month"],
                 "oldest_archive_url": old_snap["archive_url"],
-                "oldest_prices_usd": old_prices[:10],
+                "oldest_prices_usd": old_prices[:12],
+                "oldest_named_tiers": old_info.get("named_tiers_usd") or {},
                 "newest_month": new_snap["month"],
                 "newest_archive_url": new_snap["archive_url"],
-                "newest_prices_usd": new_prices[:10],
+                "newest_prices_usd": new_prices[:12],
+                "newest_named_tiers": new_info.get("named_tiers_usd") or {},
+                "tier_comparisons": comparisons,
                 "price_hike_pct": price_hike_pct,
             }
         except Exception:
@@ -473,13 +709,19 @@ def run_live_autopsy(
     if status >= 400 or len(html_text.strip()) < 40:
         raise ValueError(f"Empty or error HTML response status={status} from {origin}")
 
-    raw_srcs = _SCRIPT_SRC_RE.findall(html_text) + _INLINE_NEXT_CHUNK_RE.findall(html_text)
+    preload_srcs = [a or b for a, b in _LINK_PRELOAD_JS_RE.findall(html_text) if (a or b)]
+    raw_srcs = _SCRIPT_SRC_RE.findall(html_text) + preload_srcs + _INLINE_NEXT_CHUNK_RE.findall(html_text)
     js_urls: list[str] = []
     seen_u: set[str] = set()
     target_host = (parsed.hostname or "").lower()
 
     def _add_js_candidate(src: str) -> None:
-        abs_u = urllib.parse.urljoin(origin + "/", src)
+        norm_src = src.strip()
+        if norm_src.startswith("chunks/"):
+            norm_src = "/_next/static/" + norm_src
+        elif norm_src.startswith("static/"):
+            norm_src = "/_next/" + norm_src
+        abs_u = urllib.parse.urljoin(origin + "/", norm_src)
         p_js = urllib.parse.urlparse(abs_u)
         js_host = (p_js.hostname or "").lower()
         if js_host == target_host or "/_next/static/" in abs_u or js_host.endswith("." + target_host):
@@ -503,6 +745,7 @@ def run_live_autopsy(
 
     # Pull initial wave (including _buildManifest / webpack chunk registries) to discover full chunk tree
     initial_wave = js_urls[:max_js_files]
+    initial_set = set(initial_wave)
     if initial_wave:
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
             for item in ex.map(_pull_js, initial_wave):
@@ -511,10 +754,13 @@ def run_live_autopsy(
                     ju, txt_j = item
                     if "buildmanifest" in ju.lower() or "webpack" in ju.lower():
                         for extra_chunk in _BUILD_MANIFEST_CHUNK_RE.findall(txt_j):
-                            _add_js_candidate("/_next/" + extra_chunk.lstrip("/") if extra_chunk.startswith("static/") else extra_chunk)
+                            _add_js_candidate(extra_chunk)
+                        for extra_next in _INLINE_NEXT_CHUNK_RE.findall(txt_j):
+                            _add_js_candidate(extra_next)
 
     # Pull any newly discovered manifest chunks up to max_js_files cap
-    extra_wave = [u for u in js_urls[:max_js_files] if u not in initial_wave]
+    remaining_budget = max(0, max_js_files - len(initial_set))
+    extra_wave = [u for u in js_urls if u not in initial_set][:remaining_budget]
     if extra_wave:
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
             for item in ex.map(_pull_js, extra_wave):
@@ -523,6 +769,7 @@ def run_live_autopsy(
 
     intel = extract_bundle_intelligence(validated_url, html_text, bundles)
     public_configs = _probe_public_configs(origin, intel["api_routes"], max_probes=10, timeout=min(6.0, timeout_sec)) if probe_public_json else []
+    spearfish_machines: dict[str, Any] = {}
     for cfg in public_configs:
         if isinstance(cfg, dict):
             if cfg.get("buyback_percentages"):
@@ -531,13 +778,19 @@ def run_live_autopsy(
                 intel["unit_econ_constants"]["max_machine_price_usd"] = cfg["max_item_price"]
             if cfg.get("hidden_public_false_count"):
                 intel["unit_econ_constants"]["hidden_public_false_count"] = cfg["hidden_public_false_count"]
-            if "flag_on" in cfg and "spearfish" in str(cfg.get("endpoint") or ""):
-                intel["unit_econ_constants"]["spearfish_on"] = cfg["flag_on"]
+            if "spearfish" in str(cfg.get("endpoint") or ""):
+                if "flag_on" in cfg:
+                    intel["unit_econ_constants"]["spearfish_on"] = cfg["flag_on"]
+                sample_obj = cfg.get("sample")
+                if isinstance(sample_obj, dict) and isinstance(sample_obj.get("machines"), dict):
+                    spearfish_machines = dict(sample_obj["machines"])
 
-    feature_flags = {
+    feature_flags: dict[str, Any] = {
         "spearfish_or_flag_routes": intel["routes_classified"].get("config_or_flags", []),
         "constants": {k: v for k, v in intel["unit_econ_constants"].items() if isinstance(v, bool)},
     }
+    if spearfish_machines:
+        feature_flags["spearfish_machines"] = spearfish_machines
     wayback = fetch_wayback_pricing_history(validated_url, timeout=timeout_sec) if include_wayback else {"ok": False, "skipped": True, "snapshots": []}
     blueprint = build_cleanroom_clone_blueprint(intel, public_configs, wayback)
 
