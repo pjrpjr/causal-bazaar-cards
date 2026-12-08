@@ -125,7 +125,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "4f6efe9e115cb46a41be33b48eb77cc743ad1e19759892548e94a83c7bbcabb6",
+  "manifest_sha256": "775a50c1da986cdfaa00f92d54a32854cf8f8f04e3905be39614e0e95b1c188e",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1410,7 +1410,7 @@
       "mother": "ambition-main",
       "hand_id": "h_crossborder_rfi_taa_arbitrage_v1",
       "title": "Cross-Border TAA Procurement, Pre-Solicitation SAM.gov RFI Capture & EU TED Bid-Cliff Engine",
-      "version": "1.0.0",
+      "version": "2.1.1",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -1420,7 +1420,7 @@
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
       "timeout_sec": 35,
-      "max_memory_mb": 96,
+      "max_memory_mb": 128,
       "price_micros": 500000,
       "archive_cache_ttl_sec": 86400,
       "external_egress": true,
@@ -1440,13 +1440,13 @@
         "billing",
         "proof_sha256"
       ],
-      "outputs_spec": "Live SAM.gov RFI/Sources Sought + EU TED v3 procurement arbitrage dossier: {ok, card_id, hand_id, query, proposed_origin_iso2, taa_designated, taa_verified, taa_violations, opportunities_analyzed, rfi_spec_capture_count, ranked_opportunities, loper_bright_alerts, billing, proof_sha256}. Pricing: $0.50/call cold / 10% ArchiveCache repeat / $0 fail-closed on empty query or malformed ISO-2 origin.",
+      "outputs_spec": "Live SAM.gov RFI/Sources Sought + EU TED v3 procurement arbitrage dossier with optional live USITC Chapter 99 U.S. Notes (Sec.301/232/201/Note 52) origin duty profile: {ok, card_id, hand_id, query, proposed_origin_iso2, taa_designated, taa_verified, taa_violations, opportunities_analyzed, rfi_spec_capture_count, ranked_opportunities, hts_ch99_duty_profile, loper_bright_alerts, billing, proof_sha256}. Pricing: $0.50/call cold / 10% ArchiveCache repeat / $0 fail-closed on empty query or malformed ISO-2 origin.",
       "inputs_example": {
         "query": "inverter OR sensor OR router",
         "proposed_origin_iso2": "MX"
       },
-      "card_yaml_sha256": "162a53fb2315a41ba83f81bf4c311c84ff5732ef7c7f7939f4a7a6cdc5ef25a9",
-      "handler_sha256": "1272db0f59659a00eb71bbfd4987f6a8a30851971458f8e9d1e1b4678fbf0420"
+      "card_yaml_sha256": "aba0219caed93d257499a55603d9138e132bb2c28c1c91f7be39acd49358c1cd",
+      "handler_sha256": "e13420eb4210de2cce9bff8508d6ca2d0c27a8b1697c3f4de72677c051478640"
     },
     {
       "card_id": "gleif_iso17442_lei_graph_quark_live",
@@ -1841,7 +1841,7 @@
       "mother": "ambition-main",
       "hand_id": "h_z3_hts_tariff_drawback_inverter_v1",
       "title": "Z3 Customs Tariff-Tree Inverter, 19 U.S.C. 1313(j)(2) Drawback Matcher & FTZ/WTO-Art8 Decoupler",
-      "version": "1.0.0",
+      "version": "2.1.1",
       "layer": "L2_sovereign_organism",
       "tier": "curated",
       "parent_meta": "",
@@ -1851,7 +1851,7 @@
       "entrypoint": "handler.py:handle",
       "execution_class": "stateless_inline",
       "timeout_sec": 35,
-      "max_memory_mb": 96,
+      "max_memory_mb": 128,
       "price_micros": 250000,
       "archive_cache_ttl_sec": 86400,
       "external_egress": true,
@@ -1877,8 +1877,8 @@
         "mode": "xray",
         "hts_or_keyword": "8504.40"
       },
-      "card_yaml_sha256": "8868e213f8211055725119add5aa4cf03b21e63f9fd9b619b4e494372dbe04a1",
-      "handler_sha256": "d154a5883942eba5aed27c94274eff88291362a67d2ee655a6b1225824398a18"
+      "card_yaml_sha256": "30ee8c94dff50b3c217f02b8fce665cefa5bfe29a76433f54c97164595ce1bc1",
+      "handler_sha256": "c62bf7aa0a7d4b197e5dede1adcc17ef8505e19ad9e7175102df7ce14789069e"
     },
     {
       "card_id": "bazaar_seo_geo_dominator_live",

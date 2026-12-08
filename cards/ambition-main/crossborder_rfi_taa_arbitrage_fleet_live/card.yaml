@@ -3,7 +3,7 @@ card_id: "crossborder_rfi_taa_arbitrage_fleet_live"
 mother: "ambition-main"
 hand_id: "h_crossborder_rfi_taa_arbitrage_v1"
 title: "Cross-Border TAA Procurement, Pre-Solicitation SAM.gov RFI Capture & EU TED Bid-Cliff Engine"
-version: "1.0.0"
+version: "2.1.1"
 layer: "L2_sovereign_organism"
 tier: "curated"
 parent_meta: ""
@@ -12,12 +12,12 @@ runtime: "python3.12-stdlib"
 entrypoint: "handler.py:handle"
 execution_class: "stateless_inline"
 timeout_sec: 35
-max_memory_mb: 96
+max_memory_mb: 128
 price_micros: 500000
 archive_cache_ttl_sec: 86400
 external_egress: true
 owner_session_id: "7bb624d5-5183-44f2-b8e9-df8ff79bdbbf"
 used_cards: ["us_govcon_renewal_cliff_and_pricing_intel", "sg_un_comtrade_wits_hs_tariff_trade_flow", "gleif_iso17442_lei_graph_quark_live"]
 required_output_keys: ["ok", "card_id", "proposed_origin_iso2", "taa_verified", "opportunities_analyzed", "ranked_opportunities", "billing", "proof_sha256"]
-outputs_spec: "Live SAM.gov RFI/Sources Sought + EU TED v3 procurement arbitrage dossier: {ok, card_id, hand_id, query, proposed_origin_iso2, taa_designated, taa_verified, taa_violations, opportunities_analyzed, rfi_spec_capture_count, ranked_opportunities, loper_bright_alerts, billing, proof_sha256}. Pricing: $0.50/call cold / 10% ArchiveCache repeat / $0 fail-closed on empty query or malformed ISO-2 origin."
+outputs_spec: "Live SAM.gov RFI/Sources Sought + EU TED v3 procurement arbitrage dossier with optional live USITC Chapter 99 U.S. Notes (Sec.301/232/201/Note 52) origin duty profile: {ok, card_id, hand_id, query, proposed_origin_iso2, taa_designated, taa_verified, taa_violations, opportunities_analyzed, rfi_spec_capture_count, ranked_opportunities, hts_ch99_duty_profile, loper_bright_alerts, billing, proof_sha256}. Pricing: $0.50/call cold / 10% ArchiveCache repeat / $0 fail-closed on empty query or malformed ISO-2 origin."
 inputs_example: {"query": "inverter OR sensor OR router", "proposed_origin_iso2": "MX"}

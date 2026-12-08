@@ -3,7 +3,7 @@ card_id: "z3_hts_tariff_drawback_inverter_live"
 mother: "ambition-main"
 hand_id: "h_z3_hts_tariff_drawback_inverter_v1"
 title: "Z3 Customs Tariff-Tree Inverter, 19 U.S.C. 1313(j)(2) Drawback Matcher & FTZ/WTO-Art8 Decoupler"
-version: "1.0.0"
+version: "2.1.1"
 layer: "L2_sovereign_organism"
 tier: "curated"
 parent_meta: ""
@@ -12,7 +12,7 @@ runtime: "python3.12-stdlib"
 entrypoint: "handler.py:handle"
 execution_class: "stateless_inline"
 timeout_sec: 35
-max_memory_mb: 96
+max_memory_mb: 128
 price_micros: 250000
 archive_cache_ttl_sec: 86400
 external_egress: true

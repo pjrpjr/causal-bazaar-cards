@@ -1,8 +1,7 @@
-"""Stateless Causal Hand (`L2_sovereign_organism`): z3_hts_tariff_drawback_inverter_live ($0.25)."""
+"""Stateless Causal Hand (`L2_sovereign_organism` v2.1.1): z3_hts_tariff_drawback_inverter_live ($0.25)."""
 
 from __future__ import annotations
 
-from fractions import Fraction
 from pathlib import Path
 import sys
 from typing import Any
@@ -17,6 +16,8 @@ from _core_tariff import (  # noqa: E402
     invert_origin_and_ftz,
     normalize_hts,
     sha256_obj,
+    solve_hts_drawback_frontier,
+    solve_hts_rate_frontier,
     to_fraction,
     utc_now,
     verify_drawback_pairs,
@@ -117,7 +118,7 @@ def handle(inputs: dict[str, Any], ctx: dict[str, Any] | None = None) -> dict[st
         out["proof_sha256"] = sha256_obj(out)
         return out
 
-    # mode == "xray": live USITC + SEC EDGAR + Stage 1 + Stage 2
+    # mode == "xray": live USITC HTS/Ch.99 + SEC EDGAR XBRL + real statutory frontiers (ZERO synthetic lots/BOMs)
     q = str(req.get("hts_or_keyword") or "").strip()
     if len(q) < 2 or len(q) > 100 or q.lower() in ("invalid", "none", "null"):
         return _fail("invalid_hts_or_keyword")
@@ -126,51 +127,44 @@ def handle(inputs: dict[str, Any], ctx: dict[str, Any] | None = None) -> dict[st
     if not usitc.get("ok"):
         return _fail(f"usitc_unavailable:{usitc.get('error')}")
     rows = usitc["rows"]
-    resolved_hts = "85044095"
-    mfn_pct = 0.0
-    for r in rows:
-        d = r.get("hts_digits") or ""
-        if len(d) >= 8:
-            resolved_hts = d[:8]
-            if r.get("general_mfn_pct") is not None:
-                mfn_pct = float(r["general_mfn_pct"])
-            break
-    if not rows[0].get("hts_digits"):
-        resolved_hts = normalize_hts(q)[:8] or resolved_hts
+    resolved_hts = usitc.get("resolved_hts8")
+    if not resolved_hts:
+        for r in rows:
+            d = r.get("hts_digits") or ""
+            if len(d) >= 8:
+                resolved_hts = d[:8]
+                break
+    if not resolved_hts:
+        return _fail("no_8digit_hts_match")
 
     sec = fetch_sec_filers(str(req.get("sec_query") or '"Section 301" "tariff" "China"'), limit=4)
-    mfn_frac = Fraction(str(round(mfn_pct, 4))) / 100
-    s1 = verify_drawback_pairs(
-        [{
-            "lot_id": f"IMP-{resolved_hts}-01",
-            "hts_code": resolved_hts,
-            "import_date": "2025-02-15",
-            "qty_units": 10000,
-            "mfn_duty_paid_usd": str(1200000 * mfn_frac),
-            "sec301_duty_paid_usd": "300000",
-        }],
-        [{
-            "lot_id": f"EXP-{resolved_hts}-01",
-            "hts_code": resolved_hts,
-            "export_date": "2026-09-01",
-            "qty_units": 6500,
-            "hypothetical_import_duty_per_unit_usd": "30",
-            "unused_in_us": True,
-            "documented_possession_transfer_chain": True,
-            "waiver_19cfr_190_82_signed": True,
-        }],
-    )
-    s2 = invert_origin_and_ftz(
-        finished_hts=resolved_hts,
-        finished_mfn_rate=mfn_frac,
-        finished_sec301_rate=Fraction(25, 100),
-        total_price=Fraction(400),
-        components=[
-            {"part_id": "CN-CORE", "origin_iso2": "CN", "unit_cost_usd": 65, "base_mfn_rate": 0, "sec301_rate": "25%", "undergoes_tariff_shift": True},
-            {"part_id": "MX-CHASSIS", "origin_iso2": "MX", "unit_cost_usd": 95, "base_mfn_rate": 0, "sec301_rate": 0, "undergoes_tariff_shift": True},
-        ],
-        ai_value=Fraction(180),
-    )
+
+    # Use real caller lots/BOM if supplied; otherwise compute live USITC statutory frontiers with None USD
+    if req.get("imports") and req.get("exports"):
+        s1 = verify_drawback_pairs(req["imports"], req["exports"], int(req.get("contingency_fee_bps", 2500)))
+    else:
+        s1 = solve_hts_drawback_frontier(usitc)
+
+    if isinstance(req.get("origin_scenario"), dict) and req["origin_scenario"].get("components"):
+        sc = req["origin_scenario"]
+        primary = usitc.get("primary_row") or {}
+        s2 = invert_origin_and_ftz(
+            finished_hts=str(sc.get("finished_hts_code") or resolved_hts),
+            finished_mfn_rate=to_fraction(sc.get("finished_mfn_rate", f"{primary.get('general_mfn_pct') or 0}%")),
+            finished_sec301_rate=to_fraction(sc.get("finished_sec301_rate_if_cn", "25%")),
+            total_price=to_fraction(sc["total_retail_or_b2b_price_usd"]),
+            components=sc["components"],
+            local_kwh=int(sc.get("local_substance_kwh_monthly", 6000)),
+            local_ftes=int(sc.get("local_substance_ftes", 10)),
+            standalone_hw=bool(sc.get("hardware_standalone_base_utility", True)),
+            optional_ai=bool(sc.get("post_import_ai_optional", True)),
+            not_cond_sale=bool(sc.get("software_not_condition_of_sale", True)),
+            ai_value=to_fraction(sc.get("post_import_intelligence_value_usd", 0)),
+            usitc_special_fta_iso2=frozenset(primary.get("special_fta_iso2") or ()),
+        )
+    else:
+        s2 = solve_hts_rate_frontier(usitc)
+
     out = {
         "ok": True,
         "card_id": CARD_ID,
@@ -179,6 +173,8 @@ def handle(inputs: dict[str, Any], ctx: dict[str, Any] | None = None) -> dict[st
         "query": q,
         "resolved_hts8": resolved_hts,
         "usitc_hts_rows": rows[:4],
+        "usitc_ch99_rows": (usitc.get("ch99_rows") or [])[:8],
+        "usitc_ch99_notes_status": usitc.get("ch99_notes_status"),
         "usitc_raw_sha256": usitc.get("raw_sha256"),
         "sec_edgar_filers": sec.get("filers", []),
         "stage1_drawback": s1,
