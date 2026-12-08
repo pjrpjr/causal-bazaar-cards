@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "veritas_flash_arb_aave_liq_oracle_pro"
+mother: "ambition-main"
+hand_id: "h_veritas_flash_aave_oracle_v1"
+title: "Base/Arbitrum Multi-Venue Flash-Arb Spread & Aave V3 Health-Factor Live Oracle"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 128
+price_micros: 500000
+archive_cache_ttl_sec: 300
+external_egress: true
+owner_session_id: "231e3ef1-62a6-4325-9cd6-4f6d1192b110"
+used_cards: ["defi_amm_slippage_and_liquidation_cliff_oracle", "multi_tsa_rfc3161_failover_molecule"]
+required_output_keys: ["ok", "card_id", "hand_id", "scanned_at_utc", "pools", "spread_opportunities", "aave_v3_watchlist", "rfc3161_tsr", "evidence_sha256", "billing"]
+outputs_spec: "Live Multi-Venue On-Chain Multicall3 DEX Spread & Base Aave V3 Liquidation Oracle: {ok, card_id, hand_id, scanned_at_utc, chains_scanned, pools (Base UniV3 + Aerodrome CL/V2 + Arbitrum UniV3 live slot0/reserves/fees), spread_opportunities (exact rational gross/net bps), aave_v3_watchlist (live Base Aave V3 borrowers + getUserAccountData health factors), rfc3161_tsr, evidence_sha256, billing}. Pricing: $0.50/call cold / $0.05 ArchiveCache repeat / $0 fail-closed on invalid chains/borrowers or RPC failure."
+inputs_example: {"chains": ["base", "arbitrum"], "include_aave": true, "include_tsa": false}

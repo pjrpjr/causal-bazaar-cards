@@ -1,0 +1,23 @@
+schema_version: "causal-hand/1.0"
+card_id: "veritas_zk_groebner_circom_auditor_pro"
+mother: "ambition-main"
+hand_id: "h_veritas_zk_groebner_v1"
+title: "Circom ZK Underconstraint Static, Finite-Field Twin-Witness & RFC-3161 Formal Auditor"
+version: "1.0.0"
+layer: "L2_sovereign_organism"
+tier: "curated"
+parent_meta: ""
+scale: "organ"
+runtime: "python3.12-stdlib"
+entrypoint: "handler.py:handle"
+execution_class: "stateless_inline"
+timeout_sec: 35
+max_memory_mb: 128
+price_micros: 1000000
+archive_cache_ttl_sec: 21600
+external_egress: true
+owner_session_id: "231e3ef1-62a6-4325-9cd6-4f6d1192b110"
+used_cards: ["multi_tsa_rfc3161_failover_molecule", "notary_codex_merkle_verifier_live"]
+required_output_keys: ["ok", "card_id", "hand_id", "templates_audited", "findings", "twin_witness_verdicts", "defensive_recommendations", "rfc3161_tsr", "evidence_sha256", "billing"]
+outputs_spec: "Strictly Defensive Circom Formal Verification Blackbox: {ok, card_id, hand_id, source_origin, finite_field_prime, templates_audited, summary, findings (unconstrained <-- hints, witness-only signal assert(), unconstrained outputs, missing SafeLessEqThan range checks), twin_witness_verdicts (GF(p) polynomial twin-witness search + Jacobian rank), defensive_recommendations, rfc3161_tsr, evidence_sha256, billing}. Pricing: $1.00/call cold / $0.10 ArchiveCache repeat / $0 fail-closed on empty/invalid Circom, blocked SSRF URL, or upstream failure."
+inputs_example: {"circom_source": "template SqrtBad() { signal input x; signal output y; y <-- x; assert(y * y == x); }", "prime": 97, "include_tsa": false}

@@ -1,19 +1,19 @@
 {
   "schema_version": "causal-bazaar-cards-manifest/1.0",
   "spec_ref": "SPEC-004",
-  "cards_total": 97,
+  "cards_total": 99,
   "counts_by_layer": {
     "L0_leaf": 6,
     "L1_meta_routed": 59,
-    "L2_sovereign_organism": 32
+    "L2_sovereign_organism": 34
   },
   "counts_by_tier": {
-    "curated": 91,
+    "curated": 93,
     "lab": 6
   },
   "counts_by_mother": {
     "ambition-expansion": 25,
-    "ambition-main": 13,
+    "ambition-main": 15,
     "ambition-wilder": 10,
     "bazaar-meta": 28,
     "infra-ainaive": 4,
@@ -22,7 +22,7 @@
   "counts_by_execution_class": {
     "offload_codespace": 0,
     "offload_daytona": 2,
-    "stateless_inline": 95
+    "stateless_inline": 97
   },
   "hand_id_index": {
     "h_90c_cc_tranco_authority_v1": "commoncrawl_tranco_authority_quark",
@@ -110,8 +110,10 @@
     "h_us_reg_grid_radar_v1": "us_regulatory_cliff_and_grid_radar_live",
     "h_us_zero_ram_fetch_live_v1": "us_zero_ram_web_markdown_fetch_live",
     "h_uspto_ptab_ipr_invalidity_v1": "uspto_ptab_ipr_invalidity_quark",
+    "h_veritas_flash_aave_oracle_v1": "veritas_flash_arb_aave_liq_oracle_pro",
     "h_veritas_polytope_shield_v1": "veritas_polytope_oracle_arb_shield_pro",
     "h_veritas_sec_smt_pro_v1": "veritas_sec_gaap_smt_falsifier_pro",
+    "h_veritas_zk_groebner_v1": "veritas_zk_groebner_circom_auditor_pro",
     "h_z3_hts_tariff_drawback_inverter_v1": "z3_hts_tariff_drawback_inverter_live",
     "h_zero_box_precog_v1": "zero_box_precog_multi_registry_v1",
     "h_zero_box_royalty_bank_v1": "zero_box_agent_royalty_float_bank_v1",
@@ -123,7 +125,7 @@
     "hand_pd014_ai_visibility_v1": "ai_visibility_citation_gap_molecule",
     "hand_pd016_pain_to_dm_router_v1": "pain_signal_to_decision_maker_router_molecule"
   },
-  "manifest_sha256": "e01c4408b51417b8cecc80811002b0ad5075182cf3394e391b92db18ad1c1d09",
+  "manifest_sha256": "dad4751ef28436697d33f653f43a3c216b8ef09b59ad44130663a9889cb2f87b",
   "cards": [
     {
       "card_id": "ai_visibility_citation_gap_molecule",
@@ -1747,6 +1749,54 @@
       "handler_sha256": "2bbdb6f0fd16314d1b83f7e8e8a4ec2b5799b70c9d939855499d9bc764848332"
     },
     {
+      "card_id": "veritas_flash_arb_aave_liq_oracle_pro",
+      "mother": "ambition-main",
+      "hand_id": "h_veritas_flash_aave_oracle_v1",
+      "title": "Base/Arbitrum Multi-Venue Flash-Arb Spread & Aave V3 Health-Factor Live Oracle",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/veritas_flash_arb_aave_liq_oracle_pro",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 128,
+      "price_micros": 500000,
+      "archive_cache_ttl_sec": 300,
+      "external_egress": true,
+      "used_cards": [
+        "defi_amm_slippage_and_liquidation_cliff_oracle",
+        "multi_tsa_rfc3161_failover_molecule"
+      ],
+      "owner_session_id": "231e3ef1-62a6-4325-9cd6-4f6d1192b110",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "hand_id",
+        "scanned_at_utc",
+        "pools",
+        "spread_opportunities",
+        "aave_v3_watchlist",
+        "rfc3161_tsr",
+        "evidence_sha256",
+        "billing"
+      ],
+      "outputs_spec": "Live Multi-Venue On-Chain Multicall3 DEX Spread & Base Aave V3 Liquidation Oracle: {ok, card_id, hand_id, scanned_at_utc, chains_scanned, pools (Base UniV3 + Aerodrome CL/V2 + Arbitrum UniV3 live slot0/reserves/fees), spread_opportunities (exact rational gross/net bps), aave_v3_watchlist (live Base Aave V3 borrowers + getUserAccountData health factors), rfc3161_tsr, evidence_sha256, billing}. Pricing: $0.50/call cold / $0.05 ArchiveCache repeat / $0 fail-closed on invalid chains/borrowers or RPC failure.",
+      "inputs_example": {
+        "chains": [
+          "base",
+          "arbitrum"
+        ],
+        "include_aave": true,
+        "include_tsa": false
+      },
+      "card_yaml_sha256": "35ca8695939efedc45e0396aaa6fd68650f1ffeff4452d112f9a187e0938f8c1",
+      "handler_sha256": "e79cee94a8e84ac045d84e342edcb80c2b719a996ac0bbb9a9abf4ffa038a9dd"
+    },
+    {
       "card_id": "veritas_polytope_oracle_arb_shield_pro",
       "mother": "ambition-main",
       "hand_id": "h_veritas_polytope_shield_v1",
@@ -1833,6 +1883,51 @@
       },
       "card_yaml_sha256": "8a75227fd1a1930df688a9b8abed1382e5fd093b44ecd4777e24ce96916bba3b",
       "handler_sha256": "01050168032a23670d85983055a73b1951aaea156ba00896b6d1e67a65dfeb28"
+    },
+    {
+      "card_id": "veritas_zk_groebner_circom_auditor_pro",
+      "mother": "ambition-main",
+      "hand_id": "h_veritas_zk_groebner_v1",
+      "title": "Circom ZK Underconstraint Static, Finite-Field Twin-Witness & RFC-3161 Formal Auditor",
+      "version": "1.0.0",
+      "layer": "L2_sovereign_organism",
+      "tier": "curated",
+      "parent_meta": "",
+      "scale": "organ",
+      "runtime": "python3.12-stdlib",
+      "path": "cards/ambition-main/veritas_zk_groebner_circom_auditor_pro",
+      "entrypoint": "handler.py:handle",
+      "execution_class": "stateless_inline",
+      "timeout_sec": 35,
+      "max_memory_mb": 128,
+      "price_micros": 1000000,
+      "archive_cache_ttl_sec": 21600,
+      "external_egress": true,
+      "used_cards": [
+        "multi_tsa_rfc3161_failover_molecule",
+        "notary_codex_merkle_verifier_live"
+      ],
+      "owner_session_id": "231e3ef1-62a6-4325-9cd6-4f6d1192b110",
+      "required_output_keys": [
+        "ok",
+        "card_id",
+        "hand_id",
+        "templates_audited",
+        "findings",
+        "twin_witness_verdicts",
+        "defensive_recommendations",
+        "rfc3161_tsr",
+        "evidence_sha256",
+        "billing"
+      ],
+      "outputs_spec": "Strictly Defensive Circom Formal Verification Blackbox: {ok, card_id, hand_id, source_origin, finite_field_prime, templates_audited, summary, findings (unconstrained <-- hints, witness-only signal assert(), unconstrained outputs, missing SafeLessEqThan range checks), twin_witness_verdicts (GF(p) polynomial twin-witness search + Jacobian rank), defensive_recommendations, rfc3161_tsr, evidence_sha256, billing}. Pricing: $1.00/call cold / $0.10 ArchiveCache repeat / $0 fail-closed on empty/invalid Circom, blocked SSRF URL, or upstream failure.",
+      "inputs_example": {
+        "circom_source": "template SqrtBad() { signal input x; signal output y; y <-- x; assert(y * y == x); }",
+        "prime": 97,
+        "include_tsa": false
+      },
+      "card_yaml_sha256": "59e479006e91cc0f94701b645183f9e64b2c7526ea1ed8fe5f0f0897d189e508",
+      "handler_sha256": "217cf5d96a8790614d686acc6584f1795e931b4be6d00023ae902d23adae7123"
     },
     {
       "card_id": "z3_hts_tariff_drawback_inverter_live",
