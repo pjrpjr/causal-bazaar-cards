@@ -1107,18 +1107,23 @@ def parse_rakkoma_html(html_text: str, *, jpy_per_usd: float = 150.0) -> list[di
         flat = re.sub(r"\s+", " ", html.unescape(_TAG_RE.sub(" | ", block)))
         flat = re.sub(r"(?:\s*\|\s*)+", " | ", flat).strip()
 
-        # Asking price: either ':sitesell-value="630000"' or visible '¥ | 630,000' before '売上/月'
+        # Asking price STRICTLY from dedicated asking-price element or ':sitesell-value' or '¥ | <digits>' (NEVER title numbers!)
         ask_jpy = -1.0
-        val_attr = re.search(r':sitesell-value=["\'](\d+)["\']', block)
-        if val_attr:
-            ask_jpy = float(val_attr.group(1))
+        price_el = re.search(r'<span[^>]+class=["\'][^"\']*project_list_price_item[^"\']*["\'][^>]*>\s*([0-9,]+)\s*</span>', block, re.I)
+        if price_el:
+            ask_jpy = float(price_el.group(1).replace(",", ""))
+        if ask_jpy < 0:
+            val_attr = re.search(r':sitesell-value=["\'](\d+)["\']', block)
+            if val_attr:
+                ask_jpy = float(val_attr.group(1))
         if ask_jpy < 0:
             pre_rev = flat.split("売上/月", 1)[0]
-            ask_m = re.search(r"[¥￥]\s*\|\s*([0-9,]+)|([0-9,]+(?:億|万)?円)", pre_rev)
-            if ask_m:
-                raw_ask = ask_m.group(1) or ask_m.group(2) or ""
-                ask_jpy = float(raw_ask.replace(",", "")) if raw_ask.replace(",", "").isdigit() else parse_japanese_yen_low(raw_ask)
+            # Only accept explicit structured currency cell '¥ | 630,000' (NEVER match '127万円' embedded inside title prose!)
+            ask_matches = list(re.finditer(r"(?:^|\|\s*)[¥￥]\s*\|\s*([0-9,]+)(?:\s*\||$)", pre_rev))
+            if ask_matches:
+                ask_jpy = float(ask_matches[-1].group(1).replace(",", ""))
         if ask_jpy < 0:
+            # Negotiable / undisclosed asking price (希望価格なし / 応相談): never fabricate ask price from title text
             continue
 
         # Monthly revenue & monthly profit (e.g. '売上/月 | ¥ | 40,586' and '利益/月 | ¥ | 33,086')

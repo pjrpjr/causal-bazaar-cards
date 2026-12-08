@@ -112,17 +112,25 @@ def is_polluted_collision(
         if marker in blob:
             return True
 
-    # 3. Self-loops or repeated canonical labels on the path
+    # 3. Self-loops, repeated canonical labels, or intermediate Gaze:* transit hubs
     seen_labels: set[str] = set()
     prev_norm = ""
-    for n in nodes:
+    n_len = len(nodes)
+    for idx, n in enumerate(nodes):
         raw_lbl = str(n.get("label") or n.get("node_id") or "") if isinstance(n, dict) else str(n or "")
         norm_lbl = re.sub(r"\s+", " ", raw_lbl.strip().lower())
         if not norm_lbl:
             continue
-        if norm_lbl == prev_norm or norm_lbl in seen_labels:
+        # Gaze:* nodes may only be endpoints (leaf telemetry triggers), never cross-domain transit bridges
+        if 0 < idx < n_len - 1 and (norm_lbl.startswith("gaze:") or (isinstance(n, dict) and str(n.get("node_type") or "") == "gaze_bucket")):
+            return True
+        # Canonicalize domain suffix so 'polymarket.com' and 'polymarket' collide as duplicates
+        stem_lbl = re.sub(r"\.(?:com|io|app|ai|xyz|org|net|co|dev)$", "", norm_lbl)
+        if norm_lbl == prev_norm or norm_lbl in seen_labels or (stem_lbl and stem_lbl in seen_labels):
             return True
         seen_labels.add(norm_lbl)
+        if stem_lbl:
+            seen_labels.add(stem_lbl)
         prev_norm = norm_lbl
 
     # Check explicit flag if hypergraph annotated pollution
@@ -165,8 +173,11 @@ def extract_verified_matched_tier_diffs(wayback: dict[str, Any] | None) -> tuple
                     pct_f = round(float(pct), 2)
                 except (TypeError, ValueError):
                     pct_f = round((new_f - old_f) / old_f * 100.0, 2)
-            # Reject anonymous/generic pseudo-tiers and absurd >300% mismatches unless verbatim named tier
+            # Reject anonymous/generic pseudo-tiers, feature-matrix SSO add-on rows, and absurd >300% mismatches
             if not tier or tier in ("entry", "median", "unknown") or tier.startswith("tier_"):
+                continue
+            snip_blob = f"{item.get('old_snippet') or ''} {item.get('new_snippet') or ''}".lower()
+            if any(tok in snip_blob for tok in ("single sign-on", "saml", "scim", "audit logs", "directory sync", "— | —")):
                 continue
             if pct_f > 300.0 and not bool(item.get("verbatim_tier_match") or item.get("verbatim_match")):
                 continue
