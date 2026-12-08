@@ -602,10 +602,14 @@ def evaluate_five_knives(
                 "knives": knives,
             }
 
-        verified_hike = bool(wb.get("price_hike_detected")) and (
-            bool(wb.get("matched_tier_diffs"))
-            or (0.0 < float(wb.get("price_hike_pct") or 0.0) <= 300.0)
-        )
+        ext_fn = getattr(_fa_security, "extract_verified_matched_tier_diffs", None)
+        if callable(ext_fn):
+            verified_hike, _hpct, _mdiffs = ext_fn(wb)
+        else:
+            verified_hike = bool(wb.get("price_hike_detected")) and (
+                bool(wb.get("matched_tier_diffs"))
+                or (0.0 < float(wb.get("price_hike_pct") or 0.0) <= 300.0)
+            )
         score = _compute_dynamic_blood_score(
             cash_usd=cash_rev,
             idiot_index=idiot_idx + (5.0 if verified_hike else 0.0),
@@ -1170,11 +1174,16 @@ def run_redteam_gauntlet(
         autopsy_scores.append(int(res_u["blood_score"]))
         routes = json.loads(a["api_routes_json"] or "[]")
         stack = json.loads(a["outsourced_stack_json"] or "[]")
-        matched_diffs = wb.get("matched_tier_diffs") if isinstance(wb.get("matched_tier_diffs"), list) else []
-        hike_pct = float(wb.get("price_hike_pct") or 0.0)
-        is_verified_hike = bool(wb.get("price_hike_detected")) and (
-            len(matched_diffs) > 0 or (25.0 <= hike_pct <= 300.0)
-        )
+        ext_fn = getattr(_fa_security, "extract_verified_matched_tier_diffs", None)
+        if callable(ext_fn):
+            is_verified_hike, verified_pct, matched_diffs = ext_fn(wb)
+            hike_pct = float(verified_pct or 0.0)
+        else:
+            matched_diffs = wb.get("matched_tier_diffs") if isinstance(wb.get("matched_tier_diffs"), list) else []
+            hike_pct = float(wb.get("price_hike_pct") or 0.0)
+            is_verified_hike = bool(wb.get("price_hike_detected")) and (
+                len(matched_diffs) > 0 or (25.0 <= hike_pct <= 300.0)
+            )
         item_a = {
             "host": a["target_host"],
             "url": a["target_url"],

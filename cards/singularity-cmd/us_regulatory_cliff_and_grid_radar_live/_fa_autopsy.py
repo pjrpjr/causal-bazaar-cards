@@ -79,7 +79,14 @@ _ADDON_OR_USAGE_CTX_RE = re.compile(
     r'\b(?:add-?on|addon|credit\s+pack|extra\s+(?:seat|storage|bandwidth|egress|compute|credit|gb|ip)|'
     r'dedicated\s+ip|custom\s+domain|static\s+ip|overage|pay-as-you-go|usage-based\s+pack|'
     r'base\s+fee|spend\s+cap|compute\s+unit|pitr|point-in-time\s+recovery|hipaa\s+add-?on|soc2\s+add-?on|'
-    r'ipv4|egress|bandwidth\s+overage|storage\s+overage|tech\s+training|training\s+session|hourly\s+support)\b',
+    r'ipv4|egress|bandwidth\s+overage|storage\s+overage|tech\s+training|training\s+session|hourly\s+support|'
+    r'saml|sso|single\s+sign-?on|scim|directory\s+sync|audit\s+logs?|compliance\s+pack|'
+    r'enterprise\s+support|dedicated\s+support|team\s*&\s*project\s+level)\b',
+    re.I,
+)
+_FEATURE_MATRIX_MARKER_RE = re.compile(r'(?:[—–✓✔✗✕]|\|\s*(?:yes|no|included|-)\s*\|)', re.I)
+_NON_TIER_COMPOUND_AFTER_RE = re.compile(
+    r'^\s*(?:&|and\s+project\b|members?\b|level\b|features?\b|support\b|days?\b|hours?\b|trial\b|kit\b|tax\b|with\b)',
     re.I,
 )
 
@@ -585,8 +592,12 @@ def _extract_pricing_tiers(html_text: str) -> dict[str, Any]:
         raw_low = raw_lbl.lower()
         if raw_low in ("add-on", "addon"):
             continue
-        # Reject if an add-on keyword sits between the tier label and the price
+        # Reject compound non-tier phrases (e.g. 'Team Members', 'Team & project level') and feature-matrix rows
         between_lbl_and_price = pre_card[chosen_lbl.end():]
+        if _NON_TIER_COMPOUND_AFTER_RE.search(between_lbl_and_price):
+            continue
+        if between_lbl_and_price.count("|") > 3 or _FEATURE_MATRIX_MARKER_RE.search(between_lbl_and_price):
+            continue
         if _ADDON_OR_USAGE_CTX_RE.search(between_lbl_and_price):
             continue
         canon_tier = _TIER_CANON_MAP.get(raw_low, raw_low)
@@ -671,11 +682,18 @@ def _compare_pricing_snapshots(old_info: dict[str, Any], new_info: dict[str, Any
         old_snip = str(old_e.get("snippet") or "")
         new_snip = str(new_e.get("snippet") or "")
 
-        # Hard sanity guard: reject absurd >300% jumps unless verbatim identical tier label changed cleanly
+        # Hard sanity guard: reject absurd >300% jumps unless verbatim identical tier label changed cleanly in card header
         if pct > 300.0:
             if raw_old.strip().lower() != raw_new.strip().lower():
                 continue
-            if _ADDON_OR_USAGE_CTX_RE.search(old_snip) or _ADDON_OR_USAGE_CTX_RE.search(new_snip):
+            if (
+                _ADDON_OR_USAGE_CTX_RE.search(old_snip)
+                or _ADDON_OR_USAGE_CTX_RE.search(new_snip)
+                or _FEATURE_MATRIX_MARKER_RE.search(old_snip)
+                or _FEATURE_MATRIX_MARKER_RE.search(new_snip)
+                or old_snip.count("|") > 4
+                or new_snip.count("|") > 4
+            ):
                 continue
 
         matched_tier_diffs.append({
@@ -728,8 +746,16 @@ def extract_bundle_intelligence(base_url: str, html_text: str, bundle_texts: lis
             wm = (wm_pair[0] or wm_pair[1]).strip() if isinstance(wm_pair, tuple) else str(wm_pair).strip()
             if not wm or "${" in wm or len(wm) > 260:
                 continue
-            base_for_join = src_url if src_url.startswith("https://") else (origin + "/")
-            abs_w = urllib.parse.urljoin(base_for_join, wm)
+            # Resolve webpack/Next.js publicPath-relative 'static/media/*.wasm' & 'chunks/*.wasm' cleanly against /_next/ root
+            if wm.startswith("static/") and "/_next/" in src_url:
+                next_root = src_url.split("/_next/", 1)[0] + "/_next/"
+                abs_w = urllib.parse.urljoin(next_root, wm)
+            elif wm.startswith("chunks/") and "/_next/static/" in src_url:
+                next_static = src_url.split("/_next/static/", 1)[0] + "/_next/static/"
+                abs_w = urllib.parse.urljoin(next_static, wm)
+            else:
+                base_for_join = src_url if src_url.startswith("https://") else (origin + "/")
+                abs_w = urllib.parse.urljoin(base_for_join, wm)
             if abs_w.startswith("https://"):
                 wasm_refs.add(abs_w)
         low = text.lower()
@@ -780,12 +806,17 @@ def extract_bundle_intelligence(base_url: str, html_text: str, bundle_texts: lis
         else:
             classified["other"].append(r)
 
+    # Prioritize hashed/media WASM assets before generic fallback filenames so live binaries are always parsed first
+    wasm_sorted = sorted(
+        wasm_refs,
+        key=lambda u: (0 if ("/static/media/" in u or "/assets/" in u or re.search(r"\.[0-9a-f]{6,}\.wasm", u)) else 1, u),
+    )
     stack_list = [k for k, _ in sorted(stack_hits.items(), key=lambda kv: kv[1], reverse=True)]
     return {
         "target_host": host,
         "api_routes": sorted_routes[:160],
         "routes_classified": {k: v[:40] for k, v in classified.items() if v},
-        "wasm_modules": sorted(wasm_refs)[:20],
+        "wasm_modules": wasm_sorted[:20],
         "outsourced_stack": stack_list,
         "unit_econ_constants": unit_constants,
     }
@@ -1327,7 +1358,7 @@ def run_live_autopsy(
     include_wayback: bool = True,
     inspect_wasm: bool = True,
     max_js_files: int = 80,
-    max_wasm_files: int = 5,
+    max_wasm_files: int = 8,
     timeout_sec: float = 12.0,
 ) -> dict[str, Any]:
     """Execute full un-truncated static JS/WASM/API/Stack/Wayback autopsy on a public HTTPS URL."""
