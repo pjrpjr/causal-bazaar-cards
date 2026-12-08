@@ -92,27 +92,35 @@ def _extract_source_institution(raw: str) -> str:
             parts = host.split(".")
             return ".".join(parts[-2:]) if len(parts) >= 2 else host
     low = s.lower()
+    if low.startswith(("first_party_js:", "first_party_html:", "route_surface:", "public_config:", "first_party_probe:", "endpoint_surface:")):
+        host_part = low.split(":", 1)[1].split()[0].strip().lstrip("www.")
+        parts = host_part.split(".")
+        return ".".join(parts[-2:]) if len(parts) >= 2 else (host_part or "first_party_js")
     if "nasdaq" in low:
         return "nasdaq.com"
-    if "sec " in low or "sec.gov" in low or "edgar" in low or "form adv" in low or "form d" in low:
+    if "sec " in low or "sec.gov" in low or "edgar" in low or "form adv" in low or "form d" in low or low.startswith("sec_"):
         return "sec.gov"
     if "dol " in low or "f_5500" in low or "f_sch_c" in low or "federalregister" in low:
         return "dol_federalregister.gov"
-    if "importyeti" in low or "tendata" in low or "customs" in low:
+    if "importyeti" in low or "tendata" in low or "customs" in low or "1688" in low:
         return "customs_bol"
     if "wayback" in low or "archive.org" in low:
         return "archive.org"
-    if "js bundle" in low or "public config" in low or "first-party" in low:
-        return "first_party_js"
+    if "meta_ad" in low or "ad_burn" in low:
+        return "meta_ad_library"
+    if "defillama" in low:
+        return "defillama.com"
+    if "github" in low:
+        return "github.com"
     if "hyperliquid" in low:
         return "hyperliquid.xyz"
     if "treg" in low or "linkedin" in low:
         return "treg_enrichment"
-    if "hn.algolia" in low or "gdelt" in low or "news.google" in low:
+    if "hn.algolia" in low or "gdelt" in low or "news.google" in low or "media_index" in low:
         return "media_index"
-    if "tranbi" in low or "batonz" in low:
+    if "tranbi" in low or "batonz" in low or "jp_ma" in low:
         return "jp_ma_exchange"
-    if "eia" in low or "usaspending" in low:
+    if "eia" in low or "usaspending" in low or "gov_" in low:
         return "gov_open_data"
     tok = re.sub(r"[^a-z0-9._-]", "", low.split(":", 1)[0])
     return tok[:40]
@@ -172,6 +180,33 @@ def evaluate_five_knives(
 
     if ttype == "ticker":
         tkr = _fa_security.validate_ticker(identifier)
+        if store is not None:
+            try:
+                ir = store.conn.execute("SELECT * FROM ieepa_residuals WHERE UPPER(ticker)=? ORDER BY COALESCE(refund_claimed_usd, 0) DESC LIMIT 1", (tkr,)).fetchone()
+                if ir:
+                    ird = dict(ir)
+                    ctx.setdefault("entity_name", ird.get("entity_name"))
+                    ctx.setdefault("market_cap_usd", ird.get("market_cap_usd"))
+                    ctx.setdefault("refund_claimed_usd", ird.get("refund_claimed_usd"))
+                    ctx.setdefault("refund_to_mcap_ratio", ird.get("refund_to_mcap_ratio"))
+                    ctx.setdefault("has_factory_clause", ird.get("has_factory_clause"))
+                    ctx.setdefault("unbooked_usd", ird.get("unbooked_usd"))
+                    ctx.setdefault("customer_refund_program_flag", ird.get("customer_refund_program_flag"))
+                    ctx.setdefault("customer_refund_usd", ird.get("customer_refund_usd"))
+                    ctx.setdefault("ieepa_sentence", ird.get("ieepa_sentence"))
+                    ctx.setdefault("filing_url", ird.get("filing_url"))
+                    if channel == "ticker":
+                        channel = "ieepa_residuals"
+                fp = store.conn.execute("SELECT * FROM fda_prv_residuals WHERE UPPER(ticker)=? LIMIT 1", (tkr,)).fetchone()
+                if fp:
+                    fpd = dict(fp)
+                    ctx.setdefault("entity_name", fpd.get("entity_name"))
+                    ctx.setdefault("market_cap_usd", fpd.get("market_cap_usd"))
+                    ctx.setdefault("est_prv_usd", fpd.get("est_prv_usd"))
+                    if channel == "ticker":
+                        channel = "fda_prv_residuals"
+            except Exception:
+                pass
         ehint = str(ctx.get("entity_name") or "")
 
         # K1: SEC primary-source disproval + sentence-level IEEPA attribution integrity
@@ -204,20 +239,26 @@ def evaluate_five_knives(
                 "knives": knives,
             }
 
+        is_ieepa_chan = channel in ("ieepa_residuals", "ieepa_customs_strict", "ieepa_clawback")
         ieepa_sent = str(ctx.get("ieepa_sentence") or "").lower()
-        if channel == "ieepa_residuals" and ieepa_sent and not any(tok in ieepa_sent for tok in ("ieepa", "tariff", "dut", "customs")):
-            knives.append({"knife": "K1_STALE_OR_DISPROVED", "passed": False, "detail": "IEEPA sentence lacks customs/tariff attribution"})
-            return {
-                "status": "EXECUTED_BY_REDTEAM",
-                "target": tkr,
-                "target_type": "ticker",
-                "channel": channel,
-                "killed_by_knife": "K1_STALE_OR_DISPROVED",
-                "kill_reason": "Sentence-level IEEPA verification failed attribution check.",
-                "primary_source_evidence": str(ctx.get("filing_url") or ""),
-                "blood_score": 0,
-                "knives": knives,
-            }
+        if is_ieepa_chan and ieepa_sent:
+            has_attr = any(tok in ieepa_sent for tok in ("ieepa", "tariff", "dut", "customs"))
+            is_income_stmt = "consolidated statements of income" in ieepa_sent and not any(
+                tok in ieepa_sent for tok in ("refund", "repayment", "recovery", "receivable", "claim", "clawback")
+            )
+            if not has_attr or is_income_stmt:
+                knives.append({"knife": "K1_STALE_OR_DISPROVED", "passed": False, "detail": "IEEPA sentence lacks genuine tariff-refund attribution"})
+                return {
+                    "status": "EXECUTED_BY_REDTEAM",
+                    "target": tkr,
+                    "target_type": "ticker",
+                    "channel": channel,
+                    "killed_by_knife": "K1_STALE_OR_DISPROVED",
+                    "kill_reason": "Sentence-level IEEPA verification failed attribution check.",
+                    "primary_source_evidence": str(ctx.get("filing_url") or ""),
+                    "blood_score": 0,
+                    "knives": knives,
+                }
         knives.append({"knife": "K1_STALE_OR_DISPROVED", "passed": True, "detail": "No recent CRL, sold-PRV, or bankruptcy filing in SEC EFTS."})
 
         # K2: Real Nasdaq MCap & liquidity floor (>= $15M)
@@ -244,7 +285,7 @@ def evaluate_five_knives(
             anchors.append(f"Nasdaq MarketCap: ${mcap:,.0f}")
         knives.append({"knife": "K2_LIQUIDITY_OR_REDLINE", "passed": True, "detail": f"MCap=${mcap:,.0f}" if mcap > 0 else "Private/OTC/Unresolved MCap"})
 
-        # K3: Supply-chain OEM friction / clause wedge
+        # K3: Supply-chain OEM friction / clause wedge / asymmetry threshold
         has_factory = int(ctx.get("has_factory_clause") or 0)
         factory_cnt = int(ctx.get("factory_links_count") or 0)
         if store is not None and not factory_cnt:
@@ -257,18 +298,38 @@ def evaluate_five_knives(
                 factory_cnt = 0
         if factory_cnt > 0:
             anchors.append(f"importyeti:verified_oem_factories={factory_cnt}")
-        moat_ok = True if (has_factory or factory_cnt > 0 or channel != "ieepa_customs_strict") else False
-        knives.append({
-            "knife": "K3_MOAT_AND_FRICTION",
-            "passed": moat_ok,
-            "detail": f"factory_clause={has_factory}, customs_oem_links={factory_cnt}",
-        })
 
-        # K4: Unit economics magnitude & multiple
         claimed = float(ctx.get("refund_claimed_usd") or ctx.get("est_prv_usd") or ctx.get("cash_usd") or 0.0)
         ratio = (claimed / mcap) if (mcap > 0 and claimed > 0) else float(ctx.get("refund_to_mcap_ratio") or 0.0)
+        unbooked = float(ctx.get("unbooked_usd") or 0.0)
+        if is_ieepa_chan:
+            moat_ok = bool(has_factory or factory_cnt > 0 or unbooked > 0 or claimed >= 2_000_000.0 or ratio >= 0.01)
+            k3_detail = f"factory_clause={has_factory}, customs_oem_links={factory_cnt}, claim=${claimed:,.0f}"
+        elif channel in ("fda_prv_residuals", "fda_prv_residual"):
+            moat_ok = (mcap <= 0) or (ratio >= 0.10)
+            k3_detail = f"prv_to_mcap_ratio={ratio:.2%}"
+        else:
+            moat_ok = (mcap <= 0) or (mcap >= 15_000_000.0)
+            k3_detail = f"mcap=${mcap:,.0f}"
+        knives.append({"knife": "K3_MOAT_AND_FRICTION", "passed": moat_ok, "detail": k3_detail})
+        if not moat_ok:
+            return {
+                "status": "EXECUTED_BY_REDTEAM",
+                "target": tkr,
+                "target_type": "ticker",
+                "channel": channel,
+                "killed_by_knife": "K3_MOAT_AND_FRICTION",
+                "kill_reason": f"Insufficient structural friction or residual asymmetry ({k3_detail}).",
+                "primary_source_evidence": str(ctx.get("filing_url") or f"MCap=${mcap:,.0f}"),
+                "blood_score": 0,
+                "knives": knives,
+            }
+
+        # K4: Unit economics magnitude, net unencumbered residual & multiple
         item_code = str(ctx.get("item_code") or "")
-        if channel == "ieepa_residuals" and claimed < 1_000_000.0 and ratio < 0.015 and not has_factory:
+        cust_flag = int(ctx.get("customer_refund_program_flag") or 0)
+        cust_usd = float(ctx.get("customer_refund_usd") or 0.0)
+        if is_ieepa_chan and claimed < 1_000_000.0 and ratio < 0.015 and not has_factory:
             knives.append({"knife": "K4_UNIT_ECON_COLLAPSE", "passed": False, "detail": f"IEEPA claim ${claimed:,.0f} too small ({ratio:.2%} of MCap)"})
             return {
                 "status": "EXECUTED_BY_REDTEAM",
@@ -277,6 +338,19 @@ def evaluate_five_knives(
                 "channel": channel,
                 "killed_by_knife": "K4_UNIT_ECON_COLLAPSE",
                 "kill_reason": "IEEPA claim below $1M and <1.5% of Market Cap with no factory clause.",
+                "primary_source_evidence": str(ctx.get("filing_url") or ""),
+                "blood_score": 0,
+                "knives": knives,
+            }
+        if is_ieepa_chan and cust_flag == 1 and claimed > 0 and cust_usd >= claimed * 0.90 and not has_factory and unbooked <= 0:
+            knives.append({"knife": "K4_UNIT_ECON_COLLAPSE", "passed": False, "detail": f"Customer refund pass-through ${cust_usd:,.0f} >= 90% of claim"})
+            return {
+                "status": "EXECUTED_BY_REDTEAM",
+                "target": tkr,
+                "target_type": "ticker",
+                "channel": channel,
+                "killed_by_knife": "K4_UNIT_ECON_COLLAPSE",
+                "kill_reason": "IEEPA refund substantially returned to customers with zero factory/unbooked spread.",
                 "primary_source_evidence": str(ctx.get("filing_url") or ""),
                 "blood_score": 0,
                 "knives": knives,
@@ -355,38 +429,73 @@ def evaluate_five_knives(
         idiot_idx = float(ctx.get("idiot_index") or 0.0)
         cash_rev = float(ctx.get("cash_usd") or 0.0)
         host = str(rep.get("target_host") or urllib.parse.urlparse(validated).hostname or "")
-        if store is not None and idiot_idx <= 0:
+        base_dom = host[4:] if host.startswith("www.") else host
+        if store is not None:
             try:
                 g_row = store.conn.execute(
-                    "SELECT idiot_index, cash_usd, headcount FROM gravity_anomalies WHERE domain=? OR ticker_or_id=? ORDER BY COALESCE(idiot_index, 0) DESC LIMIT 1",
-                    (host, host),
+                    "SELECT idiot_index, cash_usd, headcount, headcount_source FROM gravity_anomalies WHERE domain=? OR domain=? OR ticker_or_id=? ORDER BY COALESCE(idiot_index, 0) DESC LIMIT 1",
+                    (host, base_dom, host),
                 ).fetchone()
                 if g_row:
-                    if g_row["idiot_index"]:
+                    if idiot_idx <= 0 and g_row["idiot_index"]:
                         idiot_idx = float(g_row["idiot_index"])
                     if g_row["cash_usd"] and not cash_rev:
                         cash_rev = float(g_row["cash_usd"])
+                    if g_row["headcount_source"] and str(g_row["headcount_source"]) != "unavailable":
+                        anchors.append(f"{g_row['headcount_source']}:headcount={g_row['headcount']}")
+                ad_row = store.conn.execute(
+                    "SELECT max_burn_days FROM ad_burn_targets WHERE landing_domain=? OR landing_domain=? LIMIT 1",
+                    (host, base_dom),
+                ).fetchone()
+                if ad_row:
+                    anchors.append(f"meta_ad_library:burn_days={ad_row['max_burn_days']}")
             except Exception:
                 pass
 
-        anchors.extend([f"first_party_js:{host} ({js_cnt} bundles)", f"route_surface:{len(routes)} endpoints"])
-        if int(wb.get("snapshot_count") or 0) > 0:
-            anchors.append(f"archive.org:wayback ({wb.get('snapshot_count')} snapshots)")
+        anchors.append(f"first_party_js:{host} ({js_cnt} bundles, {len(routes)} routes)")
+        wb_snaps = int(wb.get("snapshot_count") or wb.get("snapshots") or 0)
+        if wb_snaps > 0:
+            anchors.append(f"archive.org:wayback ({wb_snaps} snapshots)")
         if pub_cfgs:
             anchors.append(f"https://{host}/config ({len(pub_cfgs)} public JSON)")
-        if idiot_idx > 0:
+        if idiot_idx > 0 and not any("treg" in a or "gravity" in a for a in anchors):
             anchors.append(f"treg:gravity_idiot_index={idiot_idx:.2f}")
 
         distinct_insts = {x for x in (_extract_source_institution(a) for a in anchors) if x}
         passed_k3 = len(stack) >= 1 or len(routes) >= 2 or idiot_idx > 1.5
+        passed_k4 = not (0.0 < idiot_idx < 1.0)
         passed_k5 = len(distinct_insts) >= 2
         knives = [
             {"knife": "K1_STALE_OR_DISPROVED", "passed": True, "detail": f"Live first-party JS graph ({js_cnt} bundles)"},
             {"knife": "K2_LIQUIDITY_OR_REDLINE", "passed": True, "detail": "Public HTTPS static + Wayback verification"},
             {"knife": "K3_MOAT_AND_IDIOT_INDEX", "passed": passed_k3, "detail": f"stack={len(stack)}, routes={len(routes)}, idiot_index={idiot_idx or None}"},
-            {"knife": "K4_UNIT_ECON_COLLAPSE", "passed": True, "detail": str((rep.get("clone_blueprint") or {}).get("moat_assessment"))},
+            {"knife": "K4_UNIT_ECON_COLLAPSE", "passed": passed_k4, "detail": f"idiot_index={idiot_idx or None}, moat={(rep.get('clone_blueprint') or {}).get('moat_assessment')}"},
             {"knife": "K5_PRIMARY_SOURCE_STING", "passed": passed_k5, "detail": f"{len(distinct_insts)} independent institutions ({sorted(distinct_insts)})"},
         ]
+        if not passed_k3:
+            return {
+                "status": "EXECUTED_BY_REDTEAM",
+                "target": host,
+                "target_type": "url",
+                "channel": "autopsy_reports",
+                "killed_by_knife": "K3_MOAT_AND_IDIOT_INDEX",
+                "kill_reason": f"Zero outsourced stack fragility and minimal route/idiot surface (stack={len(stack)}, routes={len(routes)}, idiot_index={idiot_idx or None}).",
+                "primary_source_evidence": validated,
+                "blood_score": 0,
+                "knives": knives,
+            }
+        if not passed_k4:
+            return {
+                "status": "EXECUTED_BY_REDTEAM",
+                "target": host,
+                "target_type": "url",
+                "channel": "autopsy_reports",
+                "killed_by_knife": "K4_UNIT_ECON_COLLAPSE",
+                "kill_reason": f"Idiot-Index {idiot_idx:.2f}x < 1.0x (observed price below estimated outsourced stack cost).",
+                "primary_source_evidence": validated,
+                "blood_score": 0,
+                "knives": knives,
+            }
         if not passed_k5:
             return {
                 "status": "UNVERIFIED_LEAD",
@@ -432,6 +541,36 @@ def evaluate_five_knives(
         mult = ctx.get("profit_multiple")
         omega = float(ctx.get("omega_alpha") or 0.0)
         idiot = float(ctx.get("idiot_index") or 0.0)
+        src_tbl = str(ctx.get("source_table") or channel)
+
+        if cash_val <= 0 and src_tbl != "github_breakouts":
+            reason_k2 = "Zero verified cashflow / AUM / ask value."
+            return {
+                "status": "EXECUTED_BY_REDTEAM",
+                "target": identifier,
+                "target_type": "record",
+                "channel": channel,
+                "killed_by_knife": "K2_LIQUIDITY_OR_REDLINE",
+                "kill_reason": reason_k2,
+                "primary_source_evidence": str(ctx.get("url") or ctx.get("source_url") or ""),
+                "blood_score": 0,
+                "knives": [{"knife": "K2_LIQUIDITY_OR_REDLINE", "passed": False, "detail": reason_k2}],
+            }
+
+        if headcount is not None and int(headcount) > 500 and idiot <= 2.0 and omega < 50_000.0:
+            reason_k3 = f"Bloated headcount={headcount} with low OmegaAlpha={omega:,.1f} and no Idiot-Index wedge."
+            return {
+                "status": "EXECUTED_BY_REDTEAM",
+                "target": identifier,
+                "target_type": "record",
+                "channel": channel,
+                "killed_by_knife": "K3_MOAT_AND_IDIOT_INDEX",
+                "kill_reason": reason_k3,
+                "primary_source_evidence": str(ctx.get("url") or ctx.get("source_url") or ""),
+                "blood_score": 0,
+                "knives": [{"knife": "K3_MOAT_AND_IDIOT_INDEX", "passed": False, "detail": reason_k3}],
+            }
+
         k4_ok = True
         k4_reason = ""
         if mult is not None:
@@ -442,6 +581,9 @@ def evaluate_five_knives(
             elif channel == "japan_ma_deals" and mval > 4.0 and float(ctx.get("ask_price_jpy") or 0.0) > 100_000:
                 k4_ok = False
                 k4_reason = f"Multiple {mval:.2f}x > 4.0x threshold."
+        if k4_ok and 0.0 < idiot < 1.0:
+            k4_ok = False
+            k4_reason = f"Idiot-Index {idiot:.2f}x < 1.0x (observed price below outsourced stack cost)."
         if not k4_ok:
             return {
                 "status": "EXECUTED_BY_REDTEAM",
@@ -477,7 +619,7 @@ def evaluate_five_knives(
                 {"knife": "K1_STALE_OR_DISPROVED", "passed": True, "detail": "Live Vault record verified"},
                 {"knife": "K2_LIQUIDITY_OR_REDLINE", "passed": cash_val > 0, "detail": f"cash=${cash_val:,.0f}"},
                 {"knife": "K3_MOAT_AND_IDIOT_INDEX", "passed": True, "detail": f"headcount={headcount}, media_90d={media}, omega={omega}"},
-                {"knife": "K4_UNIT_ECON_COLLAPSE", "passed": True, "detail": f"multiple={mult}"},
+                {"knife": "K4_UNIT_ECON_COLLAPSE", "passed": True, "detail": f"multiple={mult}, idiot={idiot or None}"},
                 {"knife": "K5_PRIMARY_SOURCE_STING", "passed": len(distinct_insts) >= 2, "detail": f"{len(distinct_insts)} sources"},
             ],
         }
@@ -609,24 +751,31 @@ def run_redteam_gauntlet(
             killed += 1
 
     # 2. SEC IEEPA x ImportYeti Factory Clawback Kill-Packet
-    ieepa_rows = [dict(r) for r in store.conn.execute("SELECT * FROM ieepa_residuals ORDER BY has_factory_clause DESC, COALESCE(refund_claimed_usd, 0) DESC LIMIT 16").fetchall()]
+    ieepa_rows = [dict(r) for r in store.conn.execute("SELECT * FROM ieepa_residuals ORDER BY has_factory_clause DESC, COALESCE(refund_claimed_usd, 0) DESC LIMIT 20").fetchall()]
     ieepa_survivors: list[dict[str, Any]] = []
     ieepa_scores: list[int] = []
     for ir in ieepa_rows:
-        tkr = ir["ticker"]
+        tkr = str(ir.get("ticker") or "").strip()
         fc_row = store.conn.execute("SELECT COUNT(*) AS c FROM supply_chain_links WHERE ticker=?", (tkr,)).fetchone() if tkr else None
         fcnt = int(fc_row["c"] or 0) if fc_row else 0
-        if tkr and re.match(r"^[A-Z]{1,5}$", tkr):
+        try:
+            valid_tkr = _fa_security.validate_ticker(tkr) if tkr else ""
+        except _fa_security.ValidationInputError:
+            valid_tkr = ""
+        if valid_tkr:
             v = verify_single_target(
                 target_type="ticker",
-                identifier=tkr,
+                identifier=valid_tkr,
                 context={
                     "channel": "ieepa_residuals",
                     "entity_name": ir["entity_name"],
                     "market_cap_usd": float(ir["market_cap_usd"] or 0.0),
                     "refund_claimed_usd": float(ir["refund_claimed_usd"] or 0.0),
+                    "unbooked_usd": float(ir.get("unbooked_usd") or 0.0),
                     "refund_to_mcap_ratio": float(ir["refund_to_mcap_ratio"] or 0.0),
                     "has_factory_clause": ir["has_factory_clause"],
+                    "customer_refund_program_flag": ir.get("customer_refund_program_flag", 0),
+                    "customer_refund_usd": ir.get("customer_refund_usd"),
                     "factory_links_count": fcnt,
                     "ieepa_sentence": ir.get("ieepa_sentence", ""),
                     "filing_url": ir["filing_url"],
@@ -636,8 +785,10 @@ def run_redteam_gauntlet(
                 store=store,
             )
             if v["status"] == "EXECUTED_BY_REDTEAM":
-                _record_kill(store, tkr, "ieepa_residuals", ir["entity_name"], v["killed_by_knife"], v["kill_reason"], v["primary_source_evidence"])
+                _record_kill(store, valid_tkr, "ieepa_residuals", ir["entity_name"], v["killed_by_knife"], v["kill_reason"], v["primary_source_evidence"])
                 killed += 1
+                continue
+            if v["status"] != "SURVIVED_REDTEAM":
                 continue
             ieepa_scores.append(int(v["blood_score"]))
         if float(ir["refund_claimed_usd"] or 0.0) >= 1_000_000.0 or ir["has_factory_clause"] or fcnt > 0:
@@ -721,7 +872,7 @@ def run_redteam_gauntlet(
         survived += 1
 
     # 4. Live Autopsied Fragile Tollbooths + Idiot-Index
-    autopsies = [dict(r) for r in store.conn.execute("SELECT * FROM autopsy_reports ORDER BY js_files_scanned DESC LIMIT 8").fetchall()]
+    autopsies = [dict(r) for r in store.conn.execute("SELECT * FROM autopsy_reports ORDER BY js_files_scanned DESC LIMIT 30").fetchall()]
     roster_a: list[dict[str, Any]] = []
     autopsy_scores: list[int] = []
     for a in autopsies:
@@ -745,6 +896,8 @@ def run_redteam_gauntlet(
         if res_u["status"] == "EXECUTED_BY_REDTEAM":
             _record_kill(store, str(a["target_host"]), "autopsy_reports", str(a["target_host"]), res_u["killed_by_knife"], res_u["kill_reason"], res_u["primary_source_evidence"])
             killed += 1
+            continue
+        if res_u["status"] != "SURVIVED_REDTEAM":
             continue
         autopsy_scores.append(int(res_u["blood_score"]))
         routes = json.loads(a["api_routes_json"] or "[]")
@@ -881,22 +1034,59 @@ def run_redteam_gauntlet(
         ))
         survived += 1
 
-    # 8. SEC Form ADV / D Stealth OmegaAlpha Outliers (M1 -> M2 packet)
-    adv_grav = [
+    # 8. SEC Form ADV / D / Gravity OmegaAlpha Outliers (Red-Team filtered via K2/K3/K4/K5)
+    grav_candidates = [
         dict(r)
         for r in store.conn.execute(
-            "SELECT * FROM gravity_anomalies WHERE omega_alpha IS NOT NULL ORDER BY omega_alpha DESC LIMIT 12"
+            "SELECT * FROM gravity_anomalies WHERE omega_alpha IS NOT NULL ORDER BY omega_alpha DESC LIMIT 25"
         ).fetchall()
     ]
+    adv_grav: list[dict[str, Any]] = []
+    grav_scores: list[int] = []
+    for gr in grav_candidates:
+        try:
+            ev_g = json.loads(str(gr.get("evidence_json") or "{}"))
+        except json.JSONDecodeError:
+            ev_g = {}
+        g_anchors: list[str] = []
+        if ev_g.get("source_url"):
+            g_anchors.append(str(ev_g["source_url"]))
+        elif gr.get("source_table") == "form_adv_d_stealth":
+            g_anchors.append("sec.gov:form_adv")
+        elif gr.get("source_table") == "gov_outliers":
+            g_anchors.append("usaspending.gov:award")
+        if gr.get("headcount_source") and str(gr["headcount_source"]) != "unavailable":
+            g_anchors.append(str(gr["headcount_source"]))
+        if gr.get("media_mentions_90d") is not None:
+            g_anchors.append(f"media_index:90d={gr['media_mentions_90d']}")
+        res_g = verify_single_target(
+            target_type="record",
+            identifier=str(gr.get("anomaly_key") or gr.get("entity_name") or ""),
+            context={
+                "channel": "gravity_anomalies",
+                "source_table": gr.get("source_table"),
+                "cash_usd": gr.get("cash_usd"),
+                "headcount": gr.get("headcount"),
+                "media_mentions_90d": gr.get("media_mentions_90d"),
+                "omega_alpha": gr.get("omega_alpha"),
+                "idiot_index": gr.get("idiot_index"),
+                "source_url": ev_g.get("source_url") or "",
+                "primary_anchors": g_anchors,
+            },
+            store=store,
+        )
+        if res_g["status"] == "EXECUTED_BY_REDTEAM":
+            _record_kill(store, str(gr["anomaly_key"]), "gravity_anomalies", str(gr["entity_name"]), res_g["killed_by_knife"], res_g["kill_reason"], res_g["primary_source_evidence"])
+            killed += 1
+            continue
+        if res_g["status"] == "SURVIVED_REDTEAM":
+            adv_grav.append(gr)
+            grav_scores.append(int(res_g["blood_score"]))
+
     if adv_grav:
         top_oa = float(adv_grav[0]["omega_alpha"] or 0.0)
         top_c = float(adv_grav[0]["cash_usd"] or 0.0)
-        g_score = _compute_dynamic_blood_score(
-            cash_usd=top_c,
-            omega_alpha=top_oa,
-            structural_edges=float(len(adv_grav)),
-            distinct_sources_count=2,
-        )
+        g_score = max(grav_scores)
         packets.append(_upsert_kill_packet(
             store,
             packet_id="kp_gravity_omega_alpha_stealth",
@@ -921,7 +1111,7 @@ def run_redteam_gauntlet(
             ],
             attack_blueprint={"step1": "Target ultra-lean operational pain points with high-margin software/data/clearing automation."},
             redteam_verdict={"status": "SURVIVED_5_KNIVES", "survivors": len(adv_grav)},
-            evidence={"source": "SEC Form ADV/D + HN Algolia + GDELT + News + treg"},
+            evidence={"source": "SEC Form ADV/D/10-K + HN Algolia + GDELT + News + treg"},
         ))
         survived += 1
 

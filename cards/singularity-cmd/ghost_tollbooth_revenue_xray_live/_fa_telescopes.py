@@ -452,6 +452,7 @@ def run_live_saas_js_api_autopsy(
                 uconst = json.loads(r["unit_econ_constants_json"] or "{}")
                 wb = json.loads(r["wayback_pricing_json"] or "{}")
                 bp = json.loads(r["clone_blueprint_json"] or "{}")
+                pdiff = wb.get("price_diff") if isinstance(wb.get("price_diff"), dict) else {}
                 items.append({
                     "target_host": r["target_host"],
                     "target_url": r["target_url"],
@@ -462,6 +463,11 @@ def run_live_saas_js_api_autopsy(
                     "unit_econ_constants": uconst,
                     "wayback_snapshot_count": int(wb.get("snapshot_count") or 0),
                     "wayback_price_hike": bool(wb.get("price_hike_detected")),
+                    "wayback_price_hike_ge_25pct": bool(wb.get("price_hike_detected")),
+                    "wayback_price_hike_pct": wb.get("price_hike_pct"),
+                    "wayback_chosen_path": wb.get("chosen_path") or pdiff.get("probed_path") or "",
+                    "wayback_oldest_month": pdiff.get("oldest_month"),
+                    "wayback_newest_month": pdiff.get("newest_month"),
                     "moat_assessment": bp.get("moat_assessment", ""),
                     "updated_at": r["updated_at"],
                 })
@@ -481,10 +487,46 @@ def run_live_saas_js_api_autopsy(
             return rep, True, ""
 
         if mode == "wayback_price_history":
-            wb = _fa_autopsy.fetch_wayback_pricing_history(validated_url, timeout=8.0)
-            if not wb.get("ok") and not wb.get("snapshots"):
+            try:
+                wb = _fa_autopsy.fetch_wayback_pricing_history(validated_url, timeout=12.0)
+            except Exception as exc:
+                wb = {"ok": False, "snapshots": [], "error": str(exc)}
+            if not wb.get("snapshots"):
+                # Clean Vault fallback when live archive.org CDX is throttled/empty for a previously autopsied host
+                import urllib.parse as _up
+
+                host = (_up.urlparse(validated_url).hostname or "").lower()
+                if host:
+                    try:
+                        arow = vstore.conn.execute(
+                            "SELECT wayback_pricing_json FROM autopsy_reports WHERE target_host=?",
+                            (host,),
+                        ).fetchone()
+                        if arow:
+                            cached_wb = json.loads(arow["wayback_pricing_json"] or "{}")
+                            if cached_wb.get("snapshots"):
+                                wb = {**cached_wb, "ok": True, "source": "vault_autopsy_fallback"}
+                    except Exception:
+                        pass
+            if not wb.get("ok") or not wb.get("snapshots"):
                 return wb, False, str(wb.get("error") or "no_wayback_snapshots")
-            return wb, True, ""
+            pdiff = wb.get("price_diff") if isinstance(wb.get("price_diff"), dict) else {}
+            hpct = wb.get("price_hike_pct")
+            hike_ge_25 = bool(wb.get("price_hike_detected")) or (hpct is not None and float(hpct) >= 25.0)
+            enriched_wb = {
+                **wb,
+                "price_hike_detected": hike_ge_25,
+                "price_hike_ge_25pct": hike_ge_25,
+                "price_hike_threshold_pct": 25.0,
+                "price_hike_pct": hpct,
+                "oldest_month": pdiff.get("oldest_month"),
+                "newest_month": pdiff.get("newest_month"),
+                "oldest_prices_usd": pdiff.get("oldest_prices_usd") or [],
+                "newest_prices_usd": pdiff.get("newest_prices_usd") or [],
+                "oldest_archive_url": pdiff.get("oldest_archive_url") or "",
+                "newest_archive_url": pdiff.get("newest_archive_url") or "",
+            }
+            return enriched_wb, True, ""
 
         rep = _fa_autopsy.run_live_autopsy(
             validated_url,
@@ -509,6 +551,106 @@ def run_live_saas_js_api_autopsy(
         compute_fn=_compute,
         url_fields=("url",),
     )
+
+
+def _enrich_ticker_context_from_vault(
+    vstore: _fa_store.VaultStore,
+    tkr: str,
+    req: dict[str, Any],
+) -> dict[str, Any]:
+    """Hydrate missing SEC/IEEPA/FDA/Item4.02 Vault metadata for ticker redteam verification."""
+    ctx = dict(req)
+    try:
+        ir = vstore.conn.execute(
+            "SELECT * FROM ieepa_residuals WHERE ticker=? ORDER BY has_factory_clause DESC, COALESCE(refund_claimed_usd, 0) DESC LIMIT 1",
+            (tkr,),
+        ).fetchone()
+    except Exception:
+        ir = None
+    if ir:
+        ctx.setdefault("channel", "ieepa_residuals")
+        if ir["entity_name"] and not ctx.get("entity_name"):
+            ctx["entity_name"] = ir["entity_name"]
+        if ir["market_cap_usd"] and not ctx.get("market_cap_usd"):
+            ctx["market_cap_usd"] = float(ir["market_cap_usd"])
+        if ir["refund_claimed_usd"] is not None and ctx.get("refund_claimed_usd") is None:
+            ctx["refund_claimed_usd"] = float(ir["refund_claimed_usd"])
+        if ir["refund_to_mcap_ratio"] is not None and ctx.get("refund_to_mcap_ratio") is None:
+            ctx["refund_to_mcap_ratio"] = float(ir["refund_to_mcap_ratio"])
+        if ir["has_factory_clause"] and not ctx.get("has_factory_clause"):
+            ctx["has_factory_clause"] = int(ir["has_factory_clause"])
+        if ir["ieepa_sentence"] and not ctx.get("ieepa_sentence"):
+            ctx["ieepa_sentence"] = ir["ieepa_sentence"]
+        if ir["filing_url"] and not ctx.get("filing_url"):
+            ctx["filing_url"] = ir["filing_url"]
+
+    try:
+        fr = vstore.conn.execute(
+            "SELECT * FROM fda_prv_residuals WHERE ticker=? LIMIT 1",
+            (tkr,),
+        ).fetchone()
+    except Exception:
+        fr = None
+    if fr:
+        ctx.setdefault("channel", "fda_prv_residuals")
+        if fr["entity_name"] and not ctx.get("entity_name"):
+            ctx["entity_name"] = fr["entity_name"]
+        if fr["market_cap_usd"] and not ctx.get("market_cap_usd"):
+            ctx["market_cap_usd"] = float(fr["market_cap_usd"])
+        if fr["est_prv_usd"] and not ctx.get("est_prv_usd"):
+            ctx["est_prv_usd"] = float(fr["est_prv_usd"])
+
+    try:
+        b402 = vstore.conn.execute(
+            "SELECT * FROM sec_item402_blowups WHERE ticker=? ORDER BY file_date DESC LIMIT 1",
+            (tkr,),
+        ).fetchone()
+    except Exception:
+        b402 = None
+    if b402:
+        ctx.setdefault("channel", "sec_item402_blowups")
+        if b402["entity_name"] and not ctx.get("entity_name"):
+            ctx["entity_name"] = b402["entity_name"]
+        if b402["market_cap_usd"] and not ctx.get("market_cap_usd"):
+            ctx["market_cap_usd"] = float(b402["market_cap_usd"])
+        if b402["item_code"] and not ctx.get("item_code"):
+            ctx["item_code"] = b402["item_code"]
+        if b402["filing_url"] and not ctx.get("filing_url"):
+            ctx["filing_url"] = b402["filing_url"]
+    return ctx
+
+
+def _vault_redteam_kill_fallback(
+    vstore: _fa_store.VaultStore,
+    tkr: str,
+    live_verdict: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Fallback to persisted primary-source SEC redteam_kills if live SEC EFTS is temporarily unreachable."""
+    try:
+        rk = vstore.conn.execute(
+            "SELECT * FROM redteam_kills WHERE target_key=? ORDER BY killed_at DESC LIMIT 1",
+            (tkr,),
+        ).fetchone()
+    except Exception:
+        rk = None
+    if not rk:
+        return None
+    knife = str(rk["killed_by_knife"] or "")
+    if not knife.startswith(("K1_", "K2_", "K4_")):
+        return None
+    return {
+        "status": "EXECUTED_BY_REDTEAM",
+        "target": tkr,
+        "target_type": "ticker",
+        "channel": str(rk["channel"] or "vault_redteam_kills"),
+        "killed_by_knife": knife,
+        "kill_reason": f"{rk['kill_reason']} [vault_sec_fallback]",
+        "primary_source_evidence": str(rk["primary_source_evidence"] or ""),
+        "blood_score": 0,
+        "fallback_source": "vault_redteam_kills",
+        "live_check_status": str(live_verdict.get("status") or ""),
+        "knives": [{"knife": knife, "passed": False, "detail": str(rk["kill_reason"] or "")}],
+    }
 
 
 def run_dark_matter_redteam_radar(
@@ -673,11 +815,16 @@ def run_dark_matter_redteam_radar(
                 return {}, False, "missing_ticker_or_url"
             if tkr:
                 tkr = _fa_security.validate_ticker(tkr)
+                enriched_ctx = _enrich_ticker_context_from_vault(vstore, tkr, req)
                 verdict = (
-                    redteam_fn("ticker", tkr, req)
+                    redteam_fn("ticker", tkr, enriched_ctx)
                     if redteam_fn is not None
-                    else _fa_redteam.verify_single_target(target_type="ticker", identifier=tkr, context=req, store=vstore)
+                    else _fa_redteam.verify_single_target(target_type="ticker", identifier=tkr, context=enriched_ctx, store=vstore)
                 )
+                if redteam_fn is None and verdict.get("status") != "EXECUTED_BY_REDTEAM":
+                    fb_kill = _vault_redteam_kill_fallback(vstore, tkr, verdict)
+                    if fb_kill is not None:
+                        verdict = fb_kill
             else:
                 validated_u = _fa_security.safe_public_https_url(target_url, resolve_dns=True)
                 verdict = (

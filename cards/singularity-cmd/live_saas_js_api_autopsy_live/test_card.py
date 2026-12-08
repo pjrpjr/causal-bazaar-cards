@@ -39,6 +39,15 @@ class TestCard(unittest.TestCase):
             self.assertFalse(r_ssrf["ok"])
             self.assertEqual(r_ssrf["billing"]["price_micros_effective"], 0)
 
+            orig_wb = mod._fa_telescopes._fa_autopsy.fetch_wayback_pricing_history
+            try:
+                mod._fa_telescopes._fa_autopsy.fetch_wayback_pricing_history = lambda u, timeout=12.0: {"ok": True, "snapshots": []}
+                r_wb_void = mod.handle({"mode": "wayback_price_history", "url": "https://empty-wb.example.com/pricing"}, ctx)
+                self.assertFalse(r_wb_void["ok"])
+                self.assertEqual(r_wb_void["billing"]["price_micros_effective"], 0)
+            finally:
+                mod._fa_telescopes._fa_autopsy.fetch_wayback_pricing_history = orig_wb
+
 
 if __name__ == "__main__":
     unittest.main()
