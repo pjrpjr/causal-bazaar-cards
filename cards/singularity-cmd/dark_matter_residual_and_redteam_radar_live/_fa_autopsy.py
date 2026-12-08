@@ -814,8 +814,22 @@ def run_live_autopsy(
 
 
 def save_autopsy_report(store: _fa_store.VaultStore, report: dict[str, Any]) -> None:
-    """Persist live autopsy result into vault autopsy_reports table."""
+    """Persist live autopsy result into vault autopsy_reports table, preserving verified Wayback data on skipped runs."""
     now = _fa_security.utc_now_iso()
+    wb_obj = report.get("wayback_pricing") or {}
+    wb_json = json.dumps(wb_obj, ensure_ascii=False)
+    if isinstance(wb_obj, dict) and wb_obj.get("skipped") is True:
+        prev_row = store.conn.execute(
+            "SELECT wayback_pricing_json FROM autopsy_reports WHERE target_host = ?",
+            (report["target_host"],),
+        ).fetchone()
+        if prev_row is not None and prev_row[0]:
+            try:
+                prev_wb = json.loads(str(prev_row[0]))
+                if isinstance(prev_wb, dict) and prev_wb.get("ok") is True:
+                    wb_json = str(prev_row[0])
+            except Exception:
+                pass
     store.conn.execute(
         """
         INSERT INTO autopsy_reports(
@@ -829,7 +843,13 @@ def save_autopsy_report(store: _fa_store.VaultStore, report: dict[str, Any]) -> 
           api_routes_json=excluded.api_routes_json, feature_flags_json=excluded.feature_flags_json,
           public_configs_json=excluded.public_configs_json, outsourced_stack_json=excluded.outsourced_stack_json,
           unit_econ_constants_json=excluded.unit_econ_constants_json,
-          wayback_pricing_json=excluded.wayback_pricing_json, clone_blueprint_json=excluded.clone_blueprint_json,
+          wayback_pricing_json=CASE
+            WHEN excluded.wayback_pricing_json LIKE '%"skipped": true%'
+                 AND autopsy_reports.wayback_pricing_json LIKE '%"ok": true%'
+            THEN autopsy_reports.wayback_pricing_json
+            ELSE excluded.wayback_pricing_json
+          END,
+          clone_blueprint_json=excluded.clone_blueprint_json,
           updated_at=excluded.updated_at
         """,
         (
@@ -841,7 +861,7 @@ def save_autopsy_report(store: _fa_store.VaultStore, report: dict[str, Any]) -> 
             json.dumps(report.get("public_configs") or [], ensure_ascii=False),
             json.dumps(report.get("outsourced_stack") or [], ensure_ascii=False),
             json.dumps(report.get("unit_econ_constants") or {}, ensure_ascii=False),
-            json.dumps(report.get("wayback_pricing") or {}, ensure_ascii=False),
+            wb_json,
             json.dumps(report.get("clone_blueprint") or {}, ensure_ascii=False),
             now,
         ),
