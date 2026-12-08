@@ -118,6 +118,19 @@ def parse_foia_agency_components(payload: dict[str, Any]) -> list[dict[str, Any]
     return out
 
 
+def _extract_jsonapi_next_url(payload: Any) -> str:
+    """Safely extract pagination links.next whether FOIA.gov returns a string or JSON:API {'href': ...} dict."""
+    if not isinstance(payload, dict):
+        return ""
+    links = payload.get("links")
+    if not isinstance(links, dict):
+        return ""
+    nxt = links.get("next")
+    if isinstance(nxt, dict):
+        nxt = nxt.get("href") or nxt.get("url") or ""
+    return str(nxt or "").strip()
+
+
 def fetch_foia_agency_directory(
     *,
     cache_dir: Path | None = None,
@@ -169,20 +182,17 @@ def fetch_foia_agency_directory(
     components = parse_foia_agency_components(payload)
 
     # Support FOIA.gov JSON:API pagination when caller requests >50 rows or unfiltered directory
-    next_url = ((payload.get("links") or {}).get("next") or "").strip() if isinstance(payload, dict) else ""
-    if isinstance(next_url, dict):
-        next_url = str(next_url.get("href") or "").strip()
+    seen_urls: set[str] = {url}
+    next_url = _extract_jsonapi_next_url(payload)
     hops = 0
-    while next_url and len(components) < int(limit) and hops < 4 and http_get_fn is None:
+    while next_url and next_url not in seen_urls and len(components) < int(limit) and hops < 4:
+        seen_urls.add(next_url)
         hops += 1
         try:
             nxt_txt = getter(next_url, timeout)
             nxt_payload = json.loads(nxt_txt)
             components.extend(parse_foia_agency_components(nxt_payload))
-            nxt_link = ((nxt_payload.get("links") or {}).get("next") or "") if isinstance(nxt_payload, dict) else ""
-            if isinstance(nxt_link, dict):
-                nxt_link = str(nxt_link.get("href") or "")
-            next_url = str(nxt_link).strip()
+            next_url = _extract_jsonapi_next_url(nxt_payload)
         except Exception:
             break
     if int(limit) > 0:
